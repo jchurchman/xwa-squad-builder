@@ -189,8 +189,9 @@ func TestImportXWAPointsCreatesPublishedXWAVersion(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	const label = "50P 2.1.1 (yasb @b252228)"
-	created, err := st.ImportXWAPoints(ctx, label, amg.Pilots, amg.Upgrades, testImportTime)
+	const label = "50P 2.1.1 @bb6f2af"
+	effectiveDate := time.Date(2026, 10, 11, 0, 0, 0, 0, time.UTC)
+	created, err := st.ImportXWAPoints(ctx, label, effectiveDate, amg.Pilots, amg.Upgrades, testImportTime)
 	if err != nil || !created {
 		t.Fatalf("ImportXWAPoints = %v, %v; want true, nil", created, err)
 	}
@@ -198,14 +199,15 @@ func TestImportXWAPointsCreatesPublishedXWAVersion(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got.Label != label || got.MaxListPoints != 50 || len(got.Pilots) != 4 {
-		t.Errorf("xwa version = %q %d with %d pilots, want %q 50 with 4", got.Label, got.MaxListPoints, len(got.Pilots), label)
+	if got.Label != label || got.EffectiveDate != "2026-10-11" || got.MaxListPoints != 50 || len(got.Pilots) != 4 {
+		t.Errorf("xwa version = %q %q %d with %d pilots, want %q 2026-10-11 50 with 4",
+			got.Label, got.EffectiveDate, got.MaxListPoints, len(got.Pilots), label)
 	}
 	if amgVersion, err := st.LatestPublishedPointsVersion(ctx, "amg"); err != nil || amgVersion.Label != testAMGLabel {
 		t.Errorf("amg version = %v, %v; want it unchanged", amgVersion, err)
 	}
 
-	created, err = st.ImportXWAPoints(ctx, label, amg.Pilots, amg.Upgrades, testImportTime)
+	created, err = st.ImportXWAPoints(ctx, label, effectiveDate, amg.Pilots, amg.Upgrades, testImportTime)
 	if err != nil || created {
 		t.Errorf("second ImportXWAPoints = %v, %v; want false, nil", created, err)
 	}
