@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 
 import { FACTION_XWS } from '@/constants';
 import type { Ship, Upgrade } from '@/gen/xwa/cards/v1/cards_pb';
-import type { SquadShip } from '@/rules/upgradeRules';
+import { getPilotSlots, type SquadShip } from '@/rules/upgradeRules';
 import { selectList } from '@/state/selectors/list';
 
 import { useAppSelector } from './state';
@@ -51,7 +51,7 @@ function listStateToSquad(
       }
     }
 
-    const slots = points.pilots.get(pilot.xws)?.slots ?? [];
+    const slots = getPilotSlots(pilot, points.pilots.get(pilot.xws)?.slots ?? []);
     return [{ id: shipId, pilot, ship, slots, upgrades }];
   });
 }

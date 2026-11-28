@@ -21,7 +21,10 @@ export interface SquadShip {
   id: string;
   pilot: Pilot;
   ship: Ship;
-  /** Upgrade slots from the points version, repeats included. Empty for standard loadout pilots. */
+  /**
+   * Upgrade slots from the points version plus any the ship ability grants, repeats included.
+   * Empty for standard loadout pilots.
+   */
   slots: string[];
   /** Equipped upgrades by slot. Standard loadout upgrades are keyed by their own IDs. */
   upgrades: Record<SlotId, Upgrade>;
@@ -43,6 +46,20 @@ function getSlotOrderIndex(slotType: string): number {
 
 function slotTypeToSlotIdPrefix(slotType: string): string {
   return slotType.toLowerCase().replace(/\s+/g, SLOT_ID_SEPARATOR);
+}
+
+/**
+ * A pilot's upgrade slots: those the points version lists, plus the slot its ship ability grants.
+ * Neither points source lists the Weapon Hardpoint or Versatile Frame slot; the card data names it
+ * as the pilot's ship ability instead. Standard loadout pilots have no slots.
+ */
+export function getPilotSlots(pilot: Pilot, pointsSlots: string[]): string[] {
+  if (pilot.standardLoadout.length > 0) {
+    return [];
+  }
+  return Object.keys(MULTI_TYPE_SLOTS).includes(pilot.shipAbility)
+    ? [...pointsSlots, pilot.shipAbility]
+    : pointsSlots;
 }
 
 /** Upgrade slots in display order, each with a stable ID. */

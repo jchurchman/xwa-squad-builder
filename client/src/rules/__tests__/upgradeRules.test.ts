@@ -17,6 +17,7 @@ import { indexPointsVersion } from '@/rules/pointsRules';
 import {
   canEquipUpgrade,
   getClaimedSlots,
+  getPilotSlots,
   getShipSlots,
   getUpgradeOptions,
   type SlotContext,
@@ -119,6 +120,32 @@ function makeContext(squad: SquadShip[], overrides: Partial<SlotContext> = {}): 
     ...overrides,
   };
 }
+
+describe('getPilotSlots', () => {
+  const pointsSlots = ['Talent', 'Modification'];
+  const makePilot = (init: MessageInitShape<typeof PilotSchema>) =>
+    create(PilotSchema, { name: 'Pilot', xws: 'pilot', ...init });
+
+  it.each(['Weapon Hardpoint', 'Versatile Frame'])(
+    'adds a %s slot from the ship ability',
+    (ability) => {
+      expect(getPilotSlots(makePilot({ shipAbility: ability }), pointsSlots)).toEqual([
+        'Talent',
+        'Modification',
+        ability,
+      ]);
+    }
+  );
+
+  it('adds nothing for other ship abilities', () => {
+    expect(getPilotSlots(makePilot({ shipAbility: 'Co-Pilot' }), pointsSlots)).toEqual(pointsSlots);
+  });
+
+  it('gives standard loadout pilots no slots', () => {
+    const pilot = makePilot({ shipAbility: 'Weapon Hardpoint', standardLoadout: ['ioncannon'] });
+    expect(getPilotSlots(pilot, [])).toEqual([]);
+  });
+});
 
 describe('getShipSlots', () => {
   it('orders slots by type and numbers repeats', () => {
