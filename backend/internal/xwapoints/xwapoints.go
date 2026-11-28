@@ -195,7 +195,7 @@ func loadUpgradeCosts(fsys fs.FS, path string, cards []carddata.Upgrade, points 
 	priced := map[string]string{} // card XWS ID -> XWA ID
 	for _, xwaID := range slices.Sorted(maps.Keys(entries)) {
 		u := entries[xwaID]
-		card, err := matchUpgrade(u, cards)
+		card, err := matchUpgrade(xwaID, u, cards)
 		if err != nil {
 			return fmt.Errorf("upgrade %q in %s: %w", xwaID, path, err)
 		}
@@ -240,8 +240,10 @@ func upgradeFormats(u upgradeEntry) []string {
 
 // matchUpgrade finds the card an XWA upgrade prices: the card with its front side's name and
 // primary slot. Among several, it prefers cards that are not standard-loadout-only, then cards
-// with the same faction restriction.
-func matchUpgrade(u upgradeEntry, cards []carddata.Upgrade) (carddata.Upgrade, error) {
+// with the same faction restriction, then the card with XWA's ID. The card data names some two-sided cards after neither side
+// (e.g. "Pivot Wing", or "Palpatine/Sidious"), so with no card of that name it takes the card with
+// XWA's ID and the same primary slot.
+func matchUpgrade(xwaID string, u upgradeEntry, cards []carddata.Upgrade) (carddata.Upgrade, error) {
 	if len(u.Slots) == 0 {
 		return carddata.Upgrade{}, fmt.Errorf("no slots")
 	}
@@ -254,17 +256,23 @@ func matchUpgrade(u upgradeEntry, cards []carddata.Upgrade) (carddata.Upgrade, e
 			candidates = append(candidates, card)
 		}
 	}
+	if len(candidates) == 0 {
+		candidates = slices.DeleteFunc(slices.Clone(cards), func(c carddata.Upgrade) bool {
+			return c.XWS != xwaID || len(c.Slots) == 0 || c.Slots[0] != slot
+		})
+	}
 	candidates = narrow(candidates, func(c carddata.Upgrade) bool { return !c.StandardLoadoutOnly })
 	factions := upgradeEntryFactions(u)
 	candidates = narrow(candidates, func(c carddata.Upgrade) bool {
 		return slices.Equal(cardFactions(c), factions)
 	})
+	candidates = narrow(candidates, func(c carddata.Upgrade) bool { return c.XWS == xwaID })
 
 	switch len(candidates) {
 	case 1:
 		return candidates[0], nil
 	case 0:
-		return carddata.Upgrade{}, fmt.Errorf("no card named %q with slot %q", name, slot)
+		return carddata.Upgrade{}, fmt.Errorf("no card named %q or with ID %q with slot %q", name, xwaID, slot)
 	default:
 		var ids []string
 		for _, c := range candidates {

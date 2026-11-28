@@ -44,9 +44,13 @@ var testCards = []carddata.Upgrade{
 	{XWS: "landocalrissian", Name: "Lando Calrissian", Slots: []string{"Crew"}, Restrictions: rebels()},
 	{XWS: "landocalrissian-crew", Name: "Lando Calrissian", Slots: []string{"Crew"}, Restrictions: scum()},
 	{XWS: "landocalrissian-armedanddangerous", Name: "Lando Calrissian", Slots: []string{"Crew"}, StandardLoadoutOnly: true},
-	{XWS: "pivotwing", Name: "Pivot Wing (Open)", Slots: []string{"Configuration"}},
+	// Named after neither side, so only XWA's ID finds it.
+	{XWS: "pivotwing", Name: "Pivot Wing", Slots: []string{"Configuration"}},
 	{XWS: "proximitymines", Name: "Proximity Mines", Slots: []string{"Device"}},
 	{XWS: "delta7b", Name: "Delta-7B", Slots: []string{"Configuration"}},
+	// Same name, slot, and faction: only XWA's ID tells them apart.
+	{XWS: "maul", Name: "Maul", Slots: []string{"Crew"}, Restrictions: scum()},
+	{XWS: "maul-crew", Name: "Maul", Slots: []string{"Crew"}, Restrictions: scum()},
 }
 
 func testFS(upgrades string) fstest.MapFS {
@@ -73,6 +77,10 @@ const testUpgrades = `{
 		"restrictions": [{"factions": ["rebelalliance"]}]},
 	"pivotwing": {"name": "Pivot Wing (Open) / + \nPivot Wing (Closed)", "cost": 0,
 		"slots": ["Configuration"], "standard": true, "extended": true, "epic": true, "restrictions": []},
+	"maul": {"name": "Maul", "cost": 12, "slots": ["Crew"], "standard": true, "extended": true,
+		"epic": true, "restrictions": [{"factions": ["scumandvillainy"]}]},
+	"maul-crew": {"name": "Maul", "cost": 10, "slots": ["Crew"], "standard": true, "extended": true,
+		"epic": true, "restrictions": [{"factions": ["scumandvillainy"]}]},
 	"proximitymines": {"name": "Proximity Mines", "cost": 5, "slots": ["Payload"],
 		"standard": true, "extended": true, "epic": true, "restrictions": []}
 }`
@@ -99,6 +107,8 @@ func TestLoad(t *testing.T) {
 			{UpgradeXWS: "bobafett", Cost: intPtr(7), Formats: all},
 			{UpgradeXWS: "landocalrissian-crew", Cost: intPtr(7), Formats: all},
 			{UpgradeXWS: "landocalrissian", Cost: intPtr(2), Formats: notStandard},
+			{UpgradeXWS: "maul", Cost: intPtr(12), Formats: all},
+			{UpgradeXWS: "maul-crew", Cost: intPtr(10), Formats: all},
 			{UpgradeXWS: "pivotwing", Cost: intPtr(0), Formats: all},
 			{UpgradeXWS: "proximitymines", Cost: intPtr(5), Formats: all},
 			{UpgradeXWS: "delta7b"},
