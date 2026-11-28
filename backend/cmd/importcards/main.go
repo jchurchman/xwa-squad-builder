@@ -57,7 +57,7 @@ func run(ctx context.Context, dbPath, pinPath string) error {
 
 		log.Printf("downloading %s@%s", pin.Repo, pin.Commit)
 		client := &http.Client{Timeout: downloadTimeout}
-		if root, err = carddata.Download(ctx, client, parsed, tmp); err != nil {
+		if root, err = carddata.Download(ctx, client, parsed, carddata.DataDir, tmp); err != nil {
 			return err
 		}
 	} else {

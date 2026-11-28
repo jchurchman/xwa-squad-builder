@@ -30,9 +30,12 @@ func ParsePin(s string) (Pin, error) {
 	return Pin{Repo: repo, Commit: commit}, nil
 }
 
-// Download fetches the pinned commit as a tarball, extracts its data/ directory into destDir,
-// and returns the path to use with Load.
-func Download(ctx context.Context, client *http.Client, pin Pin, destDir string) (string, error) {
+// DataDir is the directory of the card data repository that Load reads.
+const DataDir = "data"
+
+// Download fetches the pinned commit as a tarball, extracts its top-level directory dir (e.g.
+// DataDir) into destDir, and returns the path of the extracted repository root.
+func Download(ctx context.Context, client *http.Client, pin Pin, dir, destDir string) (string, error) {
 	url := fmt.Sprintf("%s/%s/tar.gz/%s", codeloadBaseURL, pin.Repo, pin.Commit)
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
@@ -48,12 +51,12 @@ func Download(ctx context.Context, client *http.Client, pin Pin, destDir string)
 		return "", fmt.Errorf("downloading %s: %s", url, res.Status)
 	}
 
-	return extractData(res.Body, destDir)
+	return extractDir(res.Body, dir, destDir)
 }
 
-// extractData unpacks the files under <top-level dir>/data/ from a gzipped tarball and returns
+// extractDir unpacks the files under <top-level dir>/<dir>/ from a gzipped tarball and returns
 // the path of the extracted top-level directory.
-func extractData(r io.Reader, destDir string) (string, error) {
+func extractDir(r io.Reader, dir, destDir string) (string, error) {
 	gz, err := gzip.NewReader(r)
 	if err != nil {
 		return "", fmt.Errorf("reading tarball: %w", err)
@@ -75,7 +78,7 @@ func extractData(r io.Reader, destDir string) (string, error) {
 		}
 
 		top, rest, ok := strings.Cut(header.Name, "/")
-		if !ok || !strings.HasPrefix(rest, "data/") {
+		if !ok || !strings.HasPrefix(rest, dir+"/") {
 			continue
 		}
 		root = top
@@ -90,7 +93,7 @@ func extractData(r io.Reader, destDir string) (string, error) {
 	}
 
 	if root == "" {
-		return "", errors.New("tarball contains no data/ directory")
+		return "", fmt.Errorf("tarball contains no %s/ directory", dir)
 	}
 	return filepath.Join(destDir, root), nil
 }
