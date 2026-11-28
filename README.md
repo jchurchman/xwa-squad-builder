@@ -49,9 +49,9 @@ proxies `/api` to the backend.
 - **Client changes** reload in the browser automatically.
 - **Go changes** need a restart: stop `make dev` and start it again.
 - **`.proto` changes:** run `make generate`, then restart.
-- **Card data changes** (`backend/cards.version` or `backend/internal/store/schema.sql`): run
-  `make import` again. To import from a local checkout of the card data fork, set
-  `CARD_DATA_PATH` to its path.
+- **Card data or points changes** (`backend/cards.version`, `backend/points.version`, or
+  `backend/internal/store/schema.sql`): run `make import` again. To import from a local checkout,
+  set `CARD_DATA_PATH` (card data fork) or `XWA_POINTS_PATH` (XWA's points) to its path.
 
 ## More
 

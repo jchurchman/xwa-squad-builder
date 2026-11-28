@@ -23,7 +23,7 @@ backend-dev:
 client-dev:
 	cd client && npm run dev
 
-import: ## load the pinned card data and its AMG points into backend/xwa.db
+import: ## load the pinned card data, its AMG points, and XWA's points into backend/xwa.db
 	cd backend && go run ./cmd/importcards
 
 generate: ## lint proto/ and regenerate Go and TypeScript code

@@ -32,14 +32,14 @@ func makeTarball(t *testing.T, files map[string]string) *bytes.Buffer {
 	return &buf
 }
 
-func TestExtractDataKeepsOnlyDataDirectory(t *testing.T) {
+func TestExtractDirKeepsOnlyThatDirectory(t *testing.T) {
 	dest := t.TempDir()
 	tarball := makeTarball(t, map[string]string{
 		"xwing-data2-abc/data/manifest.json": "{}",
 		"xwing-data2-abc/README.md":          "readme",
 	})
 
-	root, err := extractData(tarball, dest)
+	root, err := extractDir(tarball, DataDir, dest)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -54,12 +54,20 @@ func TestExtractDataKeepsOnlyDataDirectory(t *testing.T) {
 	}
 }
 
-func TestExtractDataRejectsPathTraversal(t *testing.T) {
+func TestExtractDirRejectsPathTraversal(t *testing.T) {
 	tarball := makeTarball(t, map[string]string{
 		"xwing-data2-abc/data/../../../escaped.txt": "nope",
 	})
 
-	if _, err := extractData(tarball, t.TempDir()); err == nil {
+	if _, err := extractDir(tarball, DataDir, t.TempDir()); err == nil {
 		t.Fatal("expected an error for an entry escaping the destination")
+	}
+}
+
+func TestExtractDirRequiresThatDirectory(t *testing.T) {
+	tarball := makeTarball(t, map[string]string{"xwing-points-abc/README.md": "readme"})
+
+	if _, err := extractDir(tarball, "XWA", t.TempDir()); err == nil {
+		t.Fatal("expected an error for a tarball without the directory")
 	}
 }

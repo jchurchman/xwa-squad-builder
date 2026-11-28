@@ -8,3 +8,10 @@ func TestAMGPointsLabel(t *testing.T) {
 		t.Errorf("amgPointsLabel = %q, want %q", got, want)
 	}
 }
+
+func TestXWAPointsLabel(t *testing.T) {
+	got := xwaPointsLabel("50P 2.1.1", "bb6f2af0123456789abcdef0123456789abcdef0")
+	if want := "50P 2.1.1 @bb6f2af"; got != want {
+		t.Errorf("xwaPointsLabel = %q, want %q", got, want)
+	}
+}

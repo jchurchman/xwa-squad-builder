@@ -1,0 +1,182 @@
+package xwapoints
+
+import (
+	"reflect"
+	"strings"
+	"testing"
+	"testing/fstest"
+	"time"
+
+	"github.com/jchurchman/xwa-squad-builder/backend/internal/carddata"
+)
+
+const (
+	testRevisions = `{"current_revision": "XWA/50P211/revision.json"}`
+	testRevision  = `{
+		"effective_date": "October 11, 2026",
+		"format": "50P2.1.1_20261011 ",
+		"files": {
+			"rebelalliance": "XWA/50P211/rebelalliance.json",
+			"upgrades": "XWA/50P211/upgrades.json"
+		}
+	}`
+	testPilots = `{"T-65 X-wing": {
+		"lukeskywalker": {"cost": 6, "loadout": 10, "slots": ["Talent", "Payload"],
+			"standard": "Yes", "extended": "Yes", "epic": "Yes"},
+		"bluesquadronescort": {"cost": 4, "loadout": 4, "slots": [],
+			"standard": "No", "extended": "Yes", "epic": "Yes"}
+	}}`
+)
+
+func rebels() []carddata.RestrictionGroup {
+	return []carddata.RestrictionGroup{{Factions: []string{"rebelalliance"}}}
+}
+
+func scum() []carddata.RestrictionGroup {
+	return []carddata.RestrictionGroup{{Factions: []string{"scumandvillainy"}}}
+}
+
+// testCards includes cards whose XWS IDs XWA swaps (Boba Fett) and same-named cards that only
+// their faction tells apart (Lando Calrissian).
+var testCards = []carddata.Upgrade{
+	{XWS: "bobafett", Name: "Boba Fett", Slots: []string{"Crew"}, Restrictions: scum()},
+	{XWS: "bobafett-gunner", Name: "Boba Fett", Slots: []string{"Gunner"}},
+	{XWS: "landocalrissian", Name: "Lando Calrissian", Slots: []string{"Crew"}, Restrictions: rebels()},
+	{XWS: "landocalrissian-crew", Name: "Lando Calrissian", Slots: []string{"Crew"}, Restrictions: scum()},
+	{XWS: "landocalrissian-armedanddangerous", Name: "Lando Calrissian", Slots: []string{"Crew"}, StandardLoadoutOnly: true},
+	// Named after neither side, so only XWA's ID finds it.
+	{XWS: "pivotwing", Name: "Pivot Wing", Slots: []string{"Configuration"}},
+	{XWS: "proximitymines", Name: "Proximity Mines", Slots: []string{"Device"}},
+	{XWS: "delta7b", Name: "Delta-7B", Slots: []string{"Configuration"}},
+	// Same name, slot, and faction: only XWA's ID tells them apart.
+	{XWS: "maul", Name: "Maul", Slots: []string{"Crew"}, Restrictions: scum()},
+	{XWS: "maul-crew", Name: "Maul", Slots: []string{"Crew"}, Restrictions: scum()},
+}
+
+func testFS(upgrades string) fstest.MapFS {
+	return fstest.MapFS{
+		"XWA/points-revisions.json":     {Data: []byte(testRevisions)},
+		"XWA/50P211/revision.json":      {Data: []byte(testRevision)},
+		"XWA/50P211/rebelalliance.json": {Data: []byte(testPilots)},
+		"XWA/50P211/upgrades.json":      {Data: []byte(upgrades)},
+	}
+}
+
+const testUpgrades = `{
+	"bobafett": {"name": "Boba Fett", "cost": 4, "slots": ["Gunner"],
+		"standard": true, "extended": true, "epic": true,
+		"restrictions": [{"factions": ["separatistalliance", "scumandvillainy"]}]},
+	"bobafett-crew": {"name": "Boba Fett", "cost": 7, "slots": ["Crew"],
+		"standard": true, "extended": true, "epic": true,
+		"restrictions": [{"factions": ["scumandvillainy"]}]},
+	"landocalrissian-crew": {"name": "Lando Calrissian", "cost": 7, "slots": ["Crew"],
+		"standard": true, "extended": true, "epic": true,
+		"restrictions": [{"factions": ["scumandvillainy"]}]},
+	"landocalrissian-crew-rebel": {"name": "Lando Calrissian", "cost": 2, "slots": ["Crew"],
+		"standard": false, "extended": true, "epic": true,
+		"restrictions": [{"factions": ["rebelalliance"]}]},
+	"pivotwing": {"name": "Pivot Wing (Open) / + \nPivot Wing (Closed)", "cost": 0,
+		"slots": ["Configuration"], "standard": true, "extended": true, "epic": true, "restrictions": []},
+	"maul": {"name": "Maul", "cost": 12, "slots": ["Crew"], "standard": true, "extended": true,
+		"epic": true, "restrictions": [{"factions": ["scumandvillainy"]}]},
+	"maul-crew": {"name": "Maul", "cost": 10, "slots": ["Crew"], "standard": true, "extended": true,
+		"epic": true, "restrictions": [{"factions": ["scumandvillainy"]}]},
+	"proximitymines": {"name": "Proximity Mines", "cost": 5, "slots": ["Payload"],
+		"standard": true, "extended": true, "epic": true, "restrictions": []}
+}`
+
+func intPtr(v int) *int { return &v }
+
+func TestLoad(t *testing.T) {
+	got, err := Load(testFS(testUpgrades), testCards)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	all := []string{carddata.FormatStandard, carddata.FormatExtended, carddata.FormatEpic}
+	notStandard := []string{carddata.FormatExtended, carddata.FormatEpic}
+	want := &Points{
+		Release:       "50P 2.1.1",
+		EffectiveDate: time.Date(2026, 10, 11, 0, 0, 0, 0, time.UTC),
+		Pilots: []carddata.PilotCost{
+			{PilotXWS: "bluesquadronescort", Cost: 4, Loadout: 4, Slots: []string{}, Formats: notStandard},
+			{PilotXWS: "lukeskywalker", Cost: 6, Loadout: 10, Slots: []string{"Talent", "Device"}, Formats: all},
+		},
+		Upgrades: []carddata.UpgradeCost{
+			{UpgradeXWS: "bobafett-gunner", Cost: intPtr(4), Formats: all},
+			{UpgradeXWS: "bobafett", Cost: intPtr(7), Formats: all},
+			{UpgradeXWS: "landocalrissian-crew", Cost: intPtr(7), Formats: all},
+			{UpgradeXWS: "landocalrissian", Cost: intPtr(2), Formats: notStandard},
+			{UpgradeXWS: "maul", Cost: intPtr(12), Formats: all},
+			{UpgradeXWS: "maul-crew", Cost: intPtr(10), Formats: all},
+			{UpgradeXWS: "pivotwing", Cost: intPtr(0), Formats: all},
+			{UpgradeXWS: "proximitymines", Cost: intPtr(5), Formats: all},
+			{UpgradeXWS: "delta7b"},
+		},
+		Renamed: []Rename{
+			{XWAID: "bobafett", CardXWS: "bobafett-gunner"},
+			{XWAID: "bobafett-crew", CardXWS: "bobafett"},
+			{XWAID: "landocalrissian-crew-rebel", CardXWS: "landocalrissian"},
+		},
+		Unpriced: []string{"delta7b"},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("Load =\n%+v\nwant\n%+v", got, want)
+	}
+}
+
+func TestLoadRejectsUpgradesItCannotMatch(t *testing.T) {
+	tests := []struct {
+		name     string
+		upgrades string
+		wantErr  string
+	}{
+		{
+			name:     "no card",
+			upgrades: `{"x": {"name": "Unknown", "slots": ["Crew"]}}`,
+			wantErr:  `no card named "Unknown"`,
+		},
+		{
+			name:     "several cards",
+			upgrades: `{"x": {"name": "Lando Calrissian", "slots": ["Crew"]}}`,
+			wantErr:  `several cards named "Lando Calrissian"`,
+		},
+		{
+			name: "two entries for one card",
+			upgrades: `{"a": {"name": "Delta-7B", "slots": ["Configuration"]},
+				"b": {"name": "Delta-7B", "slots": ["Configuration"]}}`,
+			wantErr: `both match card "delta7b"`,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := Load(testFS(tt.upgrades), testCards)
+			if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
+				t.Errorf("Load error = %v, want one containing %q", err, tt.wantErr)
+			}
+		})
+	}
+}
+
+func TestLoadRejectsUnknownPilotFormatFlag(t *testing.T) {
+	fsys := testFS(`{}`)
+	fsys["XWA/50P211/rebelalliance.json"] = &fstest.MapFile{Data: []byte(`{"T-65 X-wing": {
+		"lukeskywalker": {"standard": "yes", "extended": "Yes", "epic": "Yes"}}}`)}
+
+	if _, err := Load(fsys, nil); err == nil || !strings.Contains(err.Error(), `standard is "yes"`) {
+		t.Errorf("Load error = %v, want one naming the standard flag", err)
+	}
+}
+
+func TestFormatToRelease(t *testing.T) {
+	tests := []struct{ in, want string }{
+		{in: "50P2.1.1_20261011 ", want: "50P 2.1.1"},
+		{in: "50P2.0", want: "50P 2.0"},
+		{in: "BV5_2024", want: "BV5"},
+	}
+	for _, tt := range tests {
+		if got := formatToRelease(tt.in); got != tt.want {
+			t.Errorf("formatToRelease(%q) = %q, want %q", tt.in, got, tt.want)
+		}
+	}
+}
