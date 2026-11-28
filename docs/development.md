@@ -12,7 +12,7 @@ Run from the repository root:
 
 ```bash
 make install      # install the client's npm packages (client/), including ESLint and Prettier
-make import       # download the pinned card data into backend/xwa.db and record its AMG points (run once, and after changing cards.version or store/schema.sql)
+make import       # download the pinned card data into backend/xwa.db and record its AMG and XWA points (run once, and after changing cards.version, points.version, or store/schema.sql)
 make dev          # Go backend on :3001 and client on http://localhost:5173 (proxies /api to :3001)
 make generate     # lint proto/ and regenerate Go + TypeScript code after editing a .proto file
 make test         # client tests (Vitest) then backend vet and tests
@@ -58,9 +58,11 @@ check and tests run only here.
 
 ## Card data
 
-`backend/cards.version` pins the commit of the card data fork to import. To import from a local
-checkout of the fork instead of downloading, set `CARD_DATA_PATH` to its path when running
-`make import`. A local import loads the cards but skips the AMG points version.
+`backend/cards.version` pins the commit of the card data fork to import, and
+`backend/points.version` the commit of XWA's points repository. To import from a local checkout
+instead of downloading, set `CARD_DATA_PATH` or `XWA_POINTS_PATH` to its path when running
+`make import`. A local card import loads the cards but records no points versions; a local XWA
+points import checks the points against the cards but records no XWA version.
 
 ## Verification
 

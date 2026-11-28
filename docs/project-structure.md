@@ -19,6 +19,8 @@
 - **Card definitions:** the [jchurchman/xwing-data2](https://github.com/jchurchman/xwing-data2) fork,
   keyed by [XWS](https://github.com/elistevens/xws-spec) IDs. `backend/cards.version` pins the
   commit to import.
+- **XWA points:** [eirikmun/xwing-points](https://github.com/eirikmun/xwing-points), XWA's points
+  repository. `backend/points.version` pins the commit to import.
 
 ## Layout
 
@@ -39,11 +41,12 @@ client/              React app; owns the npm packages and the ESLint, Prettier, 
     types/           client-side TypeScript types
 backend/             Go server
   cards.version      pinned commit of the card data fork
+  points.version     pinned commit of XWA's points repository
   cmd/server/        API server
-  cmd/importcards/   card data import
+  cmd/importcards/   card data and points import
   gen/               generated from proto/; do not edit
-  internal/          carddata (read the fork), store (SQLite), cardservice and pointsservice
-                     (API handlers)
+  internal/          carddata (read the fork), xwapoints (read XWA's points), store (SQLite),
+                     cardservice and pointsservice (API handlers)
 proto/               Connect RPC API definitions (buf.yaml, buf.gen.yaml at the repo root)
 docs/                architecture decisions, open questions, conventions
 ```

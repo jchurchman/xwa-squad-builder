@@ -123,9 +123,8 @@ restricted_entries (version_id, faction, kind, ship_or_type, name, max_copies)
   which cards are legal: `formats` on each pilot and upgrade row lists the formats it may be used
   in (`standard`, `extended`, `epic`).
   - AMG rows take `formats` from xwing-data2's `standard`, `extended`, and `epic` flags.
-  - XWA's points documents price every card, Epic ones included, without marking legality. Until
-    they do, XWA rows take legality from AMG's flags: `epic` from `epic`, and (working
-    assumption, since XWA has no rotation) `standard` from AMG's `extended`.
+  - XWA rows take `formats` from the `standard`, `extended`, and `epic` flags in XWA's points
+    repository, as XWA sets them.
 
 **Lifecycle:** draft → testing → draft → testing → … → published.
 
@@ -145,6 +144,20 @@ restricted_entries (version_id, faction, kind, ship_or_type, name, max_copies)
   commit. Standard-loadout-only upgrades have no cost row. Cards AMG never released, such as
   XWA-only cards in the fork, have no AMG cost and no AMG format flag; they get a row that is legal
   in no format.
+- XWA's points are imported as `source = xwa` versions from the current release of XWA's points
+  repository ([eirikmun/xwing-points](https://github.com/eirikmun/xwing-points)), pinned by
+  `backend/points.version`, with `max_list_points` 50. **Temporary:** they are published as-is
+  until XWA's points team edits drafts here. `make import` records one per pinned commit,
+  labeled with XWA's release and the commit, e.g. `50P 2.1.1 @bb6f2af`, so a fix XWA makes to a
+  release in place becomes a new version. A local import (`XWA_POINTS_PATH`, or
+  `CARD_DATA_PATH`) only checks the points against the cards.
+  - Pilots match cards by XWS ID. Upgrades match by their front side's name and primary slot,
+    then by preferring cards that are not standard-loadout-only, the same faction restriction,
+    and XWA's ID, because XWA's upgrade IDs sometimes name a different card (XWA's `r2d2` is the
+    card data's `r2d2-crew`). The import logs every upgrade whose IDs differ.
+  - Card upgrades XWA does not price get a row legal in no format. XWA's `Payload` slot is the
+    card data's `Device`.
+  - Not imported yet: XWA's restricted list (`restricted` counts) and its upgrade restrictions.
 - Points tables are never dropped by the card import. Changing them needs a migration
   (`backend/internal/store/points_schema.sql`).
 
