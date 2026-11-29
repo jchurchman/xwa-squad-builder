@@ -22,9 +22,9 @@ export const FACTION_XWS: Record<Faction, string> = Object.freeze({
   [FACTION.SEPARATISTS]: 'separatistalliance',
 });
 
-// TODO: Take the points source from a query parameter, defaulting to the latest XWA version, once
-// XWA points are imported. Only AMG has a published points version so far.
-export const POINTS_SOURCE = 'amg';
+// TODO: Take the points source from a query parameter, defaulting to the latest XWA version, so
+// AMG's points stay reachable.
+export const POINTS_SOURCE = 'xwa';
 
 /** List formats. URL-safe, and the format names points versions use (docs/architecture.md, D4). */
 export const FORMAT = {
@@ -35,9 +35,9 @@ export const FORMAT = {
 
 export const DEFAULT_FORMAT = FORMAT.STANDARD;
 
-// The formats AMG points offer, in display order. XWA has only Standard and Epic; switch this
-// along with POINTS_SOURCE.
-export const FORMAT_ORDER = Object.freeze([FORMAT.STANDARD, FORMAT.EXTENDED, FORMAT.EPIC]);
+// The formats XWA points offer, in display order. XWA's data also flags Extended legality, but XWA
+// plays only Standard and Epic. AMG offers all three; switch this along with POINTS_SOURCE.
+export const FORMAT_ORDER = Object.freeze([FORMAT.STANDARD, FORMAT.EPIC]);
 
 // The query parameter that holds the list's format, e.g. "?format=extended".
 export const FORMAT_PARAM = 'format';
