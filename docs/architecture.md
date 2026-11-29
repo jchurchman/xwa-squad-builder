@@ -124,7 +124,7 @@ restricted_entries (version_id, faction, kind, ship_or_type, name, max_copies)
   in (`standard`, `extended`, `epic`).
   - AMG rows take `formats` from xwing-data2's `standard`, `extended`, and `epic` flags.
   - XWA rows take `formats` from the `standard`, `extended`, and `epic` flags in XWA's points
-    repository, as XWA sets them.
+    repository, as XWA sets them. The client offers only Standard and Epic for XWA lists.
 
 **Lifecycle:** draft → testing → draft → testing → … → published.
 
