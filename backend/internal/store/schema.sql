@@ -38,5 +38,6 @@ CREATE TABLE upgrades (
   limited INTEGER NOT NULL,
   standard_loadout_only INTEGER NOT NULL,
   slots TEXT NOT NULL,
-  restrictions TEXT NOT NULL
+  restrictions TEXT NOT NULL,
+  grants TEXT NOT NULL
 );
