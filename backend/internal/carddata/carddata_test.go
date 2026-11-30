@@ -120,13 +120,14 @@ func TestLoadUpgrades(t *testing.T) {
 		{XWS: "combatboardingtube", Name: "Combat Boarding Tube", Slots: []string{"Command"}},
 		{
 			XWS: "delta7b", Name: "Delta-7B", Slots: []string{"Configuration"},
-			// Front side only; the stat grant and the linked action are not read, and the
-			// lower-case slot is spelled as Luke's Astromech slot is.
+			// Front side only; the linked action is not read, and the lower-case slot is
+			// spelled as Luke's Astromech slot is.
 			Grants: Grants{
 				Actions:    []Action{{Type: "Boost", Difficulty: "White"}},
 				Arcs:       []string{"Single Turret Arc"},
 				ForceSides: []string{"dark"},
 				Slots:      []SlotGrant{{Slot: "Astromech", Amount: 2}, {Slot: "Crew", Amount: -1}},
+				Stats:      []StatGrant{{Stat: "attack", Amount: 1, Arc: "Front Arc"}, {Stat: "force", Amount: 1}},
 			},
 		},
 	}

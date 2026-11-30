@@ -48,6 +48,7 @@ var (
 			Arcs:       []string{"Single Turret Arc"},
 			ForceSides: []string{"dark"},
 			Slots:      []carddata.SlotGrant{{Slot: "Crew", Amount: -1}},
+			Stats:      []carddata.StatGrant{{Stat: "attack", Amount: 1, Arc: "Front Arc"}, {Stat: "hull", Amount: 1}},
 		},
 	}
 	testOzzel = carddata.Upgrade{

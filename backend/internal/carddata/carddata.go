@@ -59,13 +59,22 @@ type Upgrade struct {
 	Grants              Grants
 }
 
-// Grants is what an upgrade gives the ship that equips it. Stat changes (hull, shields, and so
-// on) are not read, since nothing uses them yet.
+// Grants is what an upgrade gives the ship that equips it.
 type Grants struct {
 	Actions    []Action    `json:"actions,omitempty"`
 	Arcs       []string    `json:"arcs,omitempty"`
 	ForceSides []string    `json:"forceSides,omitempty"`
 	Slots      []SlotGrant `json:"slots,omitempty"`
+	Stats      []StatGrant `json:"stats,omitempty"`
+}
+
+// StatGrant changes one of the ship's stats by Amount, e.g. Hull Upgrade's hull +1. Force a Force
+// grant gives is recorded as the "force" stat.
+type StatGrant struct {
+	Stat   string `json:"stat"`
+	Amount int    `json:"amount"`
+	// Arc names the attack an "attack" change applies to, e.g. "Front Arc".
+	Arc string `json:"arc,omitempty"`
 }
 
 // SlotGrant adds Amount slots of a type to a ship, or removes them when Amount is negative.
@@ -178,6 +187,9 @@ const (
 	grantForce  = "force"
 	grantSlot   = "slot"
 	grantStat   = "stat"
+
+	// forceStat is the stat a Force grant's amount changes.
+	forceStat = "force"
 )
 
 // rawGrant mirrors xwing-data2's grant format. Unknown keys are rejected, as for restrictions.
@@ -362,6 +374,7 @@ func addGrant(grants *Grants, raw json.RawMessage) error {
 		}
 		if err = json.Unmarshal(g.Value, &force); err == nil {
 			grants.ForceSides = append(grants.ForceSides, force.Side...)
+			grants.Stats = append(grants.Stats, StatGrant{Stat: forceStat, Amount: g.Amount})
 		}
 	case grantSlot:
 		var slot string
@@ -369,6 +382,10 @@ func addGrant(grants *Grants, raw json.RawMessage) error {
 			grants.Slots = append(grants.Slots, SlotGrant{Slot: slot, Amount: g.Amount})
 		}
 	case grantStat:
+		var stat string
+		if err = json.Unmarshal(g.Value, &stat); err == nil {
+			grants.Stats = append(grants.Stats, StatGrant{Stat: stat, Amount: g.Amount, Arc: g.Arc})
+		}
 	default:
 		return fmt.Errorf("unknown grant type %q", g.Type)
 	}
