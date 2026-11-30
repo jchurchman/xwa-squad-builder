@@ -157,8 +157,31 @@ interface RestrictionCondition {
   isMet: (args: RestrictionCheckArgs) => boolean;
 }
 
-function getShipActions({ pilot, ship }: SquadShip): Action[] {
-  return pilot.shipActions.length > 0 ? pilot.shipActions : ship.actions;
+function getEquippedUpgrades(squadShip: SquadShip): Upgrade[] {
+  return Object.values(squadShip.upgrades);
+}
+
+/** The ship's actions: the pilot's or ship's own, plus those its upgrades grant. */
+function getShipActions(squadShip: SquadShip): Action[] {
+  const { pilot, ship } = squadShip;
+  const own = pilot.shipActions.length > 0 ? pilot.shipActions : ship.actions;
+  return [...own, ...getEquippedUpgrades(squadShip).flatMap((u) => u.grants?.actions ?? [])];
+}
+
+/** The arcs the ship attacks in: its own, plus those its upgrades grant. */
+function getShipArcs(squadShip: SquadShip): string[] {
+  return [
+    ...squadShip.ship.arcs,
+    ...getEquippedUpgrades(squadShip).flatMap((u) => u.grants?.arcs ?? []),
+  ];
+}
+
+/** The ship's Force sides: the pilot's, plus those its upgrades grant. */
+function getShipForceSides(squadShip: SquadShip): string[] {
+  return [
+    ...squadShip.pilot.forceSides,
+    ...getEquippedUpgrades(squadShip).flatMap((u) => u.grants?.forceSides ?? []),
+  ];
 }
 
 /** Solitary: no other ship may have an upgrade of the same type. */
@@ -212,11 +235,11 @@ const RESTRICTION_CONDITIONS: RestrictionCondition[] = [
   },
   {
     appliesTo: (group) => group.arcs.length > 0,
-    isMet: ({ group, thisShip }) => includesAny(thisShip.ship.arcs, group.arcs),
+    isMet: ({ group, thisShip }) => includesAny(getShipArcs(thisShip), group.arcs),
   },
   {
     appliesTo: (group) => group.forceSides.length > 0,
-    isMet: ({ group, thisShip }) => includesAny(thisShip.pilot.forceSides, group.forceSides),
+    isMet: ({ group, thisShip }) => includesAny(getShipForceSides(thisShip), group.forceSides),
   },
   {
     appliesTo: (group) => group.solitary,

@@ -254,6 +254,8 @@ entry in the data:
     keywords, ship abilities, names in the squad, equipped slot types, arcs, Force side,
     solitary, the `limited` copy count by name across pilots and upgrades, and room for
     upgrades that occupy more than one slot. Code: `client/src/rules/upgradeRules.ts`.
+  - Actions, arcs, and Force sides include what the ship's other equipped upgrades grant (their
+    `grants`), but not what the upgrade being checked grants itself.
   - Not enforced yet: `standardized` and `non-limited`. Both are about the whole list rather than
     one ship, and belong with list validation.
 - **Points-version rules** use data from the points version:
