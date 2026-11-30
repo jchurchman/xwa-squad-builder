@@ -75,6 +75,25 @@ message Upgrade {
   bool standard_loadout_only = 5;
   // A ship can equip the upgrade only if it meets every group.
   repeated RestrictionGroup restrictions = 6;
+  // What the upgrade gives the ship that equips it, from its first side.
+  UpgradeGrants grants = 7;
+}
+
+// What an upgrade gives the ship that equips it. Stat changes are not included yet.
+message UpgradeGrants {
+  repeated Action actions = 1;
+  // Arcs the ship gains an attack in, e.g. "Single Turret Arc".
+  repeated string arcs = 2;
+  // "light" and/or "dark".
+  repeated string force_sides = 3;
+  repeated SlotGrant slots = 4;
+}
+
+// Upgrade slots an upgrade adds to a ship, or removes when amount is negative.
+message SlotGrant {
+  // e.g. "Crew".
+  string slot = 1;
+  int32 amount = 2;
 }
 
 // A ship meets a group if it meets at least one of the conditions set in it.

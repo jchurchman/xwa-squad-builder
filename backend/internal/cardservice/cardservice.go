@@ -94,6 +94,7 @@ func upgradeToProto(u carddata.Upgrade) *cardsv1.Upgrade {
 		Slots:               u.Slots,
 		Limited:             int32(u.Limited),
 		StandardLoadoutOnly: u.StandardLoadoutOnly,
+		Grants:              grantsToProto(u.Grants),
 	}
 	for _, g := range u.Restrictions {
 		out.Restrictions = append(out.Restrictions, &cardsv1.RestrictionGroup{
@@ -111,6 +112,19 @@ func upgradeToProto(u carddata.Upgrade) *cardsv1.Upgrade {
 			Standardized:  g.Standardized,
 			NonLimited:    g.NonLimited,
 		})
+	}
+	return out
+}
+
+func grantsToProto(g carddata.Grants) *cardsv1.UpgradeGrants {
+	out := &cardsv1.UpgradeGrants{
+		Actions:    actionsToProto(g.Actions),
+		Arcs:       g.Arcs,
+		ForceSides: g.ForceSides,
+		Slots:      make([]*cardsv1.SlotGrant, 0, len(g.Slots)),
+	}
+	for _, s := range g.Slots {
+		out.Slots = append(out.Slots, &cardsv1.SlotGrant{Slot: s.Slot, Amount: int32(s.Amount)})
 	}
 	return out
 }
