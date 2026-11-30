@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io/fs"
+	"strings"
 )
 
 const (
@@ -55,6 +56,22 @@ type Upgrade struct {
 	Limited             int
 	StandardLoadoutOnly bool
 	Restrictions        []RestrictionGroup
+	Grants              Grants
+}
+
+// Grants is what an upgrade gives the ship that equips it. Stat changes (hull, shields, and so
+// on) are not read, since nothing uses them yet.
+type Grants struct {
+	Actions    []Action    `json:"actions,omitempty"`
+	Arcs       []string    `json:"arcs,omitempty"`
+	ForceSides []string    `json:"forceSides,omitempty"`
+	Slots      []SlotGrant `json:"slots,omitempty"`
+}
+
+// SlotGrant adds Amount slots of a type to a ship, or removes them when Amount is negative.
+type SlotGrant struct {
+	Slot   string `json:"slot"`
+	Amount int    `json:"amount"`
 }
 
 // RestrictionGroup is met when at least one of its conditions is met. An upgrade's groups must
@@ -129,8 +146,9 @@ type upgradeEntry struct {
 	Limited             int    `json:"limited"`
 	StandardLoadoutOnly bool   `json:"standardLoadoutOnly"`
 	Sides               []struct {
-		Type  string   `json:"type"`
-		Slots []string `json:"slots"`
+		Type   string            `json:"type"`
+		Slots  []string          `json:"slots"`
+		Grants []json.RawMessage `json:"grants"`
 	} `json:"sides"`
 	Restrictions []json.RawMessage `json:"restrictions"`
 }
@@ -153,6 +171,24 @@ type rawRestriction struct {
 	NonLimited  *bool    `json:"non-limited"`
 }
 
+// Grant types in xwing-data2's grants.
+const (
+	grantAction = "action"
+	grantArc    = "arc"
+	grantForce  = "force"
+	grantSlot   = "slot"
+	grantStat   = "stat"
+)
+
+// rawGrant mirrors xwing-data2's grant format. Unknown keys are rejected, as for restrictions.
+type rawGrant struct {
+	Type   string          `json:"type"`
+	Value  json.RawMessage `json:"value"`
+	Amount int             `json:"amount"`
+	// Arc is the arc of a stat grant that changes an attack.
+	Arc string `json:"arc"`
+}
+
 // Load reads the manifest and every ship and upgrade file it lists. fsys must be rooted at the
 // top of the xwing-data2 repository (the directory containing data/).
 func Load(fsys fs.FS) (*Cards, error) {
@@ -166,6 +202,10 @@ func Load(fsys fs.FS) (*Cards, error) {
 		return nil, err
 	}
 	upgrades, err := loadUpgrades(fsys, m)
+	if err != nil {
+		return nil, err
+	}
+	upgrades, err = canonicalizeSlotGrants(upgrades, pilots)
 	if err != nil {
 		return nil, err
 	}
@@ -288,15 +328,99 @@ func upgradeEntryToUpgrade(u upgradeEntry) (Upgrade, error) {
 		}
 		upgrade.Restrictions = append(upgrade.Restrictions, group)
 	}
+	for _, raw := range u.Sides[0].Grants {
+		if err := addGrant(&upgrade.Grants, raw); err != nil {
+			return Upgrade{}, err
+		}
+	}
 	return upgrade, nil
 }
 
-func parseRestriction(raw json.RawMessage) (RestrictionGroup, error) {
+// addGrant adds one grant to grants. A linked action is not granted on its own, as ship actions
+// are read the same way.
+func addGrant(grants *Grants, raw json.RawMessage) error {
+	var g rawGrant
+	if err := decodeStrict(raw, &g); err != nil {
+		return fmt.Errorf("parsing grant %s: %w", raw, err)
+	}
+
+	var err error
+	switch g.Type {
+	case grantAction:
+		var action Action
+		if err = json.Unmarshal(g.Value, &action); err == nil {
+			grants.Actions = append(grants.Actions, action)
+		}
+	case grantArc:
+		var arc string
+		if err = json.Unmarshal(g.Value, &arc); err == nil {
+			grants.Arcs = append(grants.Arcs, arc)
+		}
+	case grantForce:
+		var force struct {
+			Side []string `json:"side"`
+		}
+		if err = json.Unmarshal(g.Value, &force); err == nil {
+			grants.ForceSides = append(grants.ForceSides, force.Side...)
+		}
+	case grantSlot:
+		var slot string
+		if err = json.Unmarshal(g.Value, &slot); err == nil {
+			grants.Slots = append(grants.Slots, SlotGrant{Slot: slot, Amount: g.Amount})
+		}
+	case grantStat:
+	default:
+		return fmt.Errorf("unknown grant type %q", g.Type)
+	}
+	if err != nil {
+		return fmt.Errorf("parsing %s grant %s: %w", g.Type, raw, err)
+	}
+	return nil
+}
+
+// canonicalizeSlotGrants returns upgrades with each granted slot spelled the way the cards' own
+// slots are, since the data sometimes writes them in lower case (e.g. "cannon"). A slot no card has
+// is an error.
+func canonicalizeSlotGrants(upgrades []Upgrade, pilots []Pilot) ([]Upgrade, error) {
+	canonical := map[string]string{}
+	addSlots := func(slots []string) {
+		for _, slot := range slots {
+			canonical[strings.ToLower(slot)] = slot
+		}
+	}
+	for _, p := range pilots {
+		addSlots(p.Slots)
+	}
+	for _, u := range upgrades {
+		addSlots(u.Slots)
+	}
+
+	out := make([]Upgrade, len(upgrades))
+	for i, u := range upgrades {
+		var slots []SlotGrant
+		for _, grant := range u.Grants.Slots {
+			slot, ok := canonical[strings.ToLower(grant.Slot)]
+			if !ok {
+				return nil, fmt.Errorf("upgrade %q grants unknown slot %q", u.XWS, grant.Slot)
+			}
+			slots = append(slots, SlotGrant{Slot: slot, Amount: grant.Amount})
+		}
+		u.Grants.Slots = slots
+		out[i] = u
+	}
+	return out, nil
+}
+
+// decodeStrict decodes raw into v, rejecting keys v does not have.
+func decodeStrict(raw json.RawMessage, v any) error {
 	dec := json.NewDecoder(bytes.NewReader(raw))
 	dec.DisallowUnknownFields()
+	return dec.Decode(v)
+}
 
+func parseRestriction(raw json.RawMessage) (RestrictionGroup, error) {
 	var r rawRestriction
-	if err := dec.Decode(&r); err != nil {
+	if err := decodeStrict(raw, &r); err != nil {
 		return RestrictionGroup{}, fmt.Errorf("parsing restriction %s: %w", raw, err)
 	}
 
