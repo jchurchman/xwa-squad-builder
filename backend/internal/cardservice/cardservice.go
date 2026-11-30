@@ -122,9 +122,13 @@ func grantsToProto(g carddata.Grants) *cardsv1.UpgradeGrants {
 		Arcs:       g.Arcs,
 		ForceSides: g.ForceSides,
 		Slots:      make([]*cardsv1.SlotGrant, 0, len(g.Slots)),
+		Stats:      make([]*cardsv1.StatGrant, 0, len(g.Stats)),
 	}
 	for _, s := range g.Slots {
 		out.Slots = append(out.Slots, &cardsv1.SlotGrant{Slot: s.Slot, Amount: int32(s.Amount)})
+	}
+	for _, s := range g.Stats {
+		out.Stats = append(out.Stats, &cardsv1.StatGrant{Stat: s.Stat, Amount: int32(s.Amount), Arc: s.Arc})
 	}
 	return out
 }

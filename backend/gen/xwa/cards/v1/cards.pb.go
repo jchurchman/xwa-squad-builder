@@ -549,7 +549,7 @@ func (x *Upgrade) GetGrants() *UpgradeGrants {
 	return nil
 }
 
-// What an upgrade gives the ship that equips it. Stat changes are not included yet.
+// What an upgrade gives the ship that equips it.
 type UpgradeGrants struct {
 	state   protoimpl.MessageState `protogen:"open.v1"`
 	Actions []*Action              `protobuf:"bytes,1,rep,name=actions,proto3" json:"actions,omitempty"`
@@ -558,6 +558,7 @@ type UpgradeGrants struct {
 	// "light" and/or "dark".
 	ForceSides    []string     `protobuf:"bytes,3,rep,name=force_sides,json=forceSides,proto3" json:"force_sides,omitempty"`
 	Slots         []*SlotGrant `protobuf:"bytes,4,rep,name=slots,proto3" json:"slots,omitempty"`
+	Stats         []*StatGrant `protobuf:"bytes,5,rep,name=stats,proto3" json:"stats,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -620,6 +621,13 @@ func (x *UpgradeGrants) GetSlots() []*SlotGrant {
 	return nil
 }
 
+func (x *UpgradeGrants) GetStats() []*StatGrant {
+	if x != nil {
+		return x.Stats
+	}
+	return nil
+}
+
 // Upgrade slots an upgrade adds to a ship, or removes when amount is negative.
 type SlotGrant struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -674,6 +682,69 @@ func (x *SlotGrant) GetAmount() int32 {
 	return 0
 }
 
+// A change to one of the ship's stats, e.g. hull +1. A negative amount lowers it.
+type StatGrant struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// "hull", "shields", "agility", "attack", "energy", or "force".
+	Stat   string `protobuf:"bytes,1,opt,name=stat,proto3" json:"stat,omitempty"`
+	Amount int32  `protobuf:"varint,2,opt,name=amount,proto3" json:"amount,omitempty"`
+	// The attack an "attack" change applies to, e.g. "Front Arc". Empty for other stats.
+	Arc           string `protobuf:"bytes,3,opt,name=arc,proto3" json:"arc,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StatGrant) Reset() {
+	*x = StatGrant{}
+	mi := &file_xwa_cards_v1_cards_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StatGrant) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StatGrant) ProtoMessage() {}
+
+func (x *StatGrant) ProtoReflect() protoreflect.Message {
+	mi := &file_xwa_cards_v1_cards_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StatGrant.ProtoReflect.Descriptor instead.
+func (*StatGrant) Descriptor() ([]byte, []int) {
+	return file_xwa_cards_v1_cards_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *StatGrant) GetStat() string {
+	if x != nil {
+		return x.Stat
+	}
+	return ""
+}
+
+func (x *StatGrant) GetAmount() int32 {
+	if x != nil {
+		return x.Amount
+	}
+	return 0
+}
+
+func (x *StatGrant) GetArc() string {
+	if x != nil {
+		return x.Arc
+	}
+	return ""
+}
+
 // A ship meets a group if it meets at least one of the conditions set in it.
 type RestrictionGroup struct {
 	state    protoimpl.MessageState `protogen:"open.v1"`
@@ -701,7 +772,7 @@ type RestrictionGroup struct {
 
 func (x *RestrictionGroup) Reset() {
 	*x = RestrictionGroup{}
-	mi := &file_xwa_cards_v1_cards_proto_msgTypes[10]
+	mi := &file_xwa_cards_v1_cards_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -713,7 +784,7 @@ func (x *RestrictionGroup) String() string {
 func (*RestrictionGroup) ProtoMessage() {}
 
 func (x *RestrictionGroup) ProtoReflect() protoreflect.Message {
-	mi := &file_xwa_cards_v1_cards_proto_msgTypes[10]
+	mi := &file_xwa_cards_v1_cards_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -726,7 +797,7 @@ func (x *RestrictionGroup) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RestrictionGroup.ProtoReflect.Descriptor instead.
 func (*RestrictionGroup) Descriptor() ([]byte, []int) {
-	return file_xwa_cards_v1_cards_proto_rawDescGZIP(), []int{10}
+	return file_xwa_cards_v1_cards_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *RestrictionGroup) GetFactions() []string {
@@ -867,16 +938,21 @@ const file_xwa_cards_v1_cards_proto_rawDesc = "" +
 	"\alimited\x18\x04 \x01(\x05R\alimited\x122\n" +
 	"\x15standard_loadout_only\x18\x05 \x01(\bR\x13standardLoadoutOnly\x12B\n" +
 	"\frestrictions\x18\x06 \x03(\v2\x1e.xwa.cards.v1.RestrictionGroupR\frestrictions\x123\n" +
-	"\x06grants\x18\a \x01(\v2\x1b.xwa.cards.v1.UpgradeGrantsR\x06grants\"\xa3\x01\n" +
+	"\x06grants\x18\a \x01(\v2\x1b.xwa.cards.v1.UpgradeGrantsR\x06grants\"\xd2\x01\n" +
 	"\rUpgradeGrants\x12.\n" +
 	"\aactions\x18\x01 \x03(\v2\x14.xwa.cards.v1.ActionR\aactions\x12\x12\n" +
 	"\x04arcs\x18\x02 \x03(\tR\x04arcs\x12\x1f\n" +
 	"\vforce_sides\x18\x03 \x03(\tR\n" +
 	"forceSides\x12-\n" +
-	"\x05slots\x18\x04 \x03(\v2\x17.xwa.cards.v1.SlotGrantR\x05slots\"7\n" +
+	"\x05slots\x18\x04 \x03(\v2\x17.xwa.cards.v1.SlotGrantR\x05slots\x12-\n" +
+	"\x05stats\x18\x05 \x03(\v2\x17.xwa.cards.v1.StatGrantR\x05stats\"7\n" +
 	"\tSlotGrant\x12\x12\n" +
 	"\x04slot\x18\x01 \x01(\tR\x04slot\x12\x16\n" +
-	"\x06amount\x18\x02 \x01(\x05R\x06amount\"\xaa\x03\n" +
+	"\x06amount\x18\x02 \x01(\x05R\x06amount\"I\n" +
+	"\tStatGrant\x12\x12\n" +
+	"\x04stat\x18\x01 \x01(\tR\x04stat\x12\x16\n" +
+	"\x06amount\x18\x02 \x01(\x05R\x06amount\x12\x10\n" +
+	"\x03arc\x18\x03 \x01(\tR\x03arc\"\xaa\x03\n" +
 	"\x10RestrictionGroup\x12\x1a\n" +
 	"\bfactions\x18\x01 \x03(\tR\bfactions\x12\x14\n" +
 	"\x05ships\x18\x02 \x03(\tR\x05ships\x12\x14\n" +
@@ -911,7 +987,7 @@ func file_xwa_cards_v1_cards_proto_rawDescGZIP() []byte {
 	return file_xwa_cards_v1_cards_proto_rawDescData
 }
 
-var file_xwa_cards_v1_cards_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
+var file_xwa_cards_v1_cards_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_xwa_cards_v1_cards_proto_goTypes = []any{
 	(*ListShipsRequest)(nil),     // 0: xwa.cards.v1.ListShipsRequest
 	(*ListShipsResponse)(nil),    // 1: xwa.cards.v1.ListShipsResponse
@@ -923,7 +999,8 @@ var file_xwa_cards_v1_cards_proto_goTypes = []any{
 	(*Upgrade)(nil),              // 7: xwa.cards.v1.Upgrade
 	(*UpgradeGrants)(nil),        // 8: xwa.cards.v1.UpgradeGrants
 	(*SlotGrant)(nil),            // 9: xwa.cards.v1.SlotGrant
-	(*RestrictionGroup)(nil),     // 10: xwa.cards.v1.RestrictionGroup
+	(*StatGrant)(nil),            // 10: xwa.cards.v1.StatGrant
+	(*RestrictionGroup)(nil),     // 11: xwa.cards.v1.RestrictionGroup
 }
 var file_xwa_cards_v1_cards_proto_depIdxs = []int32{
 	4,  // 0: xwa.cards.v1.ListShipsResponse.ships:type_name -> xwa.cards.v1.Ship
@@ -931,20 +1008,21 @@ var file_xwa_cards_v1_cards_proto_depIdxs = []int32{
 	5,  // 2: xwa.cards.v1.Ship.pilots:type_name -> xwa.cards.v1.Pilot
 	6,  // 3: xwa.cards.v1.Ship.actions:type_name -> xwa.cards.v1.Action
 	6,  // 4: xwa.cards.v1.Pilot.ship_actions:type_name -> xwa.cards.v1.Action
-	10, // 5: xwa.cards.v1.Upgrade.restrictions:type_name -> xwa.cards.v1.RestrictionGroup
+	11, // 5: xwa.cards.v1.Upgrade.restrictions:type_name -> xwa.cards.v1.RestrictionGroup
 	8,  // 6: xwa.cards.v1.Upgrade.grants:type_name -> xwa.cards.v1.UpgradeGrants
 	6,  // 7: xwa.cards.v1.UpgradeGrants.actions:type_name -> xwa.cards.v1.Action
 	9,  // 8: xwa.cards.v1.UpgradeGrants.slots:type_name -> xwa.cards.v1.SlotGrant
-	6,  // 9: xwa.cards.v1.RestrictionGroup.actions:type_name -> xwa.cards.v1.Action
-	0,  // 10: xwa.cards.v1.CardService.ListShips:input_type -> xwa.cards.v1.ListShipsRequest
-	2,  // 11: xwa.cards.v1.CardService.ListUpgrades:input_type -> xwa.cards.v1.ListUpgradesRequest
-	1,  // 12: xwa.cards.v1.CardService.ListShips:output_type -> xwa.cards.v1.ListShipsResponse
-	3,  // 13: xwa.cards.v1.CardService.ListUpgrades:output_type -> xwa.cards.v1.ListUpgradesResponse
-	12, // [12:14] is the sub-list for method output_type
-	10, // [10:12] is the sub-list for method input_type
-	10, // [10:10] is the sub-list for extension type_name
-	10, // [10:10] is the sub-list for extension extendee
-	0,  // [0:10] is the sub-list for field type_name
+	10, // 9: xwa.cards.v1.UpgradeGrants.stats:type_name -> xwa.cards.v1.StatGrant
+	6,  // 10: xwa.cards.v1.RestrictionGroup.actions:type_name -> xwa.cards.v1.Action
+	0,  // 11: xwa.cards.v1.CardService.ListShips:input_type -> xwa.cards.v1.ListShipsRequest
+	2,  // 12: xwa.cards.v1.CardService.ListUpgrades:input_type -> xwa.cards.v1.ListUpgradesRequest
+	1,  // 13: xwa.cards.v1.CardService.ListShips:output_type -> xwa.cards.v1.ListShipsResponse
+	3,  // 14: xwa.cards.v1.CardService.ListUpgrades:output_type -> xwa.cards.v1.ListUpgradesResponse
+	13, // [13:15] is the sub-list for method output_type
+	11, // [11:13] is the sub-list for method input_type
+	11, // [11:11] is the sub-list for extension type_name
+	11, // [11:11] is the sub-list for extension extendee
+	0,  // [0:11] is the sub-list for field type_name
 }
 
 func init() { file_xwa_cards_v1_cards_proto_init() }
@@ -952,14 +1030,14 @@ func file_xwa_cards_v1_cards_proto_init() {
 	if File_xwa_cards_v1_cards_proto != nil {
 		return
 	}
-	file_xwa_cards_v1_cards_proto_msgTypes[10].OneofWrappers = []any{}
+	file_xwa_cards_v1_cards_proto_msgTypes[11].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_xwa_cards_v1_cards_proto_rawDesc), len(file_xwa_cards_v1_cards_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   11,
+			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -110,6 +110,7 @@ func TestListUpgradesConvertsGrants(t *testing.T) {
 			Arcs:       []string{"Single Turret Arc"},
 			ForceSides: []string{"dark"},
 			Slots:      []carddata.SlotGrant{{Slot: "Sensor", Amount: 1}, {Slot: "Crew", Amount: -1}},
+			Stats:      []carddata.StatGrant{{Stat: "attack", Amount: 1, Arc: "Front Arc"}},
 		},
 	}}})
 
@@ -125,5 +126,9 @@ func TestListUpgradesConvertsGrants(t *testing.T) {
 	slots := grants.GetSlots()
 	if len(slots) != 2 || slots[0].GetSlot() != "Sensor" || slots[1].GetAmount() != -1 {
 		t.Errorf("slot grants = %v, want Sensor +1 and Crew -1", slots)
+	}
+	stats := grants.GetStats()
+	if len(stats) != 1 || stats[0].GetStat() != "attack" || stats[0].GetAmount() != 1 || stats[0].GetArc() != "Front Arc" {
+		t.Errorf("stat grants = %v, want Front Arc attack +1", stats)
 	}
 }

@@ -79,7 +79,7 @@ message Upgrade {
   UpgradeGrants grants = 7;
 }
 
-// What an upgrade gives the ship that equips it. Stat changes are not included yet.
+// What an upgrade gives the ship that equips it.
 message UpgradeGrants {
   repeated Action actions = 1;
   // Arcs the ship gains an attack in, e.g. "Single Turret Arc".
@@ -87,6 +87,7 @@ message UpgradeGrants {
   // "light" and/or "dark".
   repeated string force_sides = 3;
   repeated SlotGrant slots = 4;
+  repeated StatGrant stats = 5;
 }
 
 // Upgrade slots an upgrade adds to a ship, or removes when amount is negative.
@@ -94,6 +95,15 @@ message SlotGrant {
   // e.g. "Crew".
   string slot = 1;
   int32 amount = 2;
+}
+
+// A change to one of the ship's stats, e.g. hull +1. A negative amount lowers it.
+message StatGrant {
+  // "hull", "shields", "agility", "attack", "energy", or "force".
+  string stat = 1;
+  int32 amount = 2;
+  // The attack an "attack" change applies to, e.g. "Front Arc". Empty for other stats.
+  string arc = 3;
 }
 
 // A ship meets a group if it meets at least one of the conditions set in it.
