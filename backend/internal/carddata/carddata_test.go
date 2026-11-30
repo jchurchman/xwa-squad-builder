@@ -42,7 +42,20 @@ const testUpgrades = `[
 		"xws": "combatboardingtube", "name": "Combat Boarding Tube", "cost": {"value": "?"}, "epic": true,
 		"sides": [{"type": "Command", "slots": ["Command"]}]
 	},
-	{"xws": "delta7b", "name": "Delta-7B", "sides": [{"type": "Configuration", "slots": ["Configuration"]}]}
+	{
+		"xws": "delta7b", "name": "Delta-7B",
+		"sides": [
+			{"type": "Configuration", "slots": ["Configuration"], "grants": [
+				{"type": "stat", "value": "attack", "arc": "Front Arc", "amount": 1},
+				{"type": "action", "value": {"type": "Boost", "difficulty": "White", "linked": {"type": "Lock", "difficulty": "Red"}}},
+				{"type": "arc", "value": "Single Turret Arc"},
+				{"type": "force", "value": {"side": ["dark"]}, "amount": 1},
+				{"type": "slot", "value": "astromech", "amount": 2},
+				{"type": "slot", "value": "Crew", "amount": -1}
+			]},
+			{"type": "Configuration", "grants": [{"type": "action", "value": {"type": "Evade"}}]}
+		]
+	}
 ]`
 
 func testFS() fstest.MapFS {
@@ -105,7 +118,18 @@ func TestLoadUpgrades(t *testing.T) {
 		},
 		{XWS: "admiralozzel", Name: "Admiral Ozzel", Slots: []string{"Command", "Crew"}, Limited: 1, StandardLoadoutOnly: true},
 		{XWS: "combatboardingtube", Name: "Combat Boarding Tube", Slots: []string{"Command"}},
-		{XWS: "delta7b", Name: "Delta-7B", Slots: []string{"Configuration"}},
+		{
+			XWS: "delta7b", Name: "Delta-7B", Slots: []string{"Configuration"},
+			// Front side only; the linked action is not read, and the lower-case slot is
+			// spelled as Luke's Astromech slot is.
+			Grants: Grants{
+				Actions:    []Action{{Type: "Boost", Difficulty: "White"}},
+				Arcs:       []string{"Single Turret Arc"},
+				ForceSides: []string{"dark"},
+				Slots:      []SlotGrant{{Slot: "Astromech", Amount: 2}, {Slot: "Crew", Amount: -1}},
+				Stats:      []StatGrant{{Stat: "attack", Amount: 1, Arc: "Front Arc"}, {Stat: "force", Amount: 1}},
+			},
+		},
 	}
 	if !reflect.DeepEqual(cards.Upgrades, want) {
 		t.Errorf("upgrades = %+v, want %+v", cards.Upgrades, want)
@@ -200,6 +224,31 @@ func TestLoadRejectsUnknownRestrictions(t *testing.T) {
 	_, err := Load(fsys)
 	if err == nil || !strings.Contains(err.Error(), "pointsBelow") {
 		t.Fatalf("err = %v, want an error naming the unknown restriction", err)
+	}
+}
+
+func TestLoadRejectsGrantsItCannotRead(t *testing.T) {
+	tests := []struct {
+		name    string
+		grant   string
+		wantErr string
+	}{
+		{name: "unknown type", grant: `{"type": "dial", "value": "1"}`, wantErr: `unknown grant type "dial"`},
+		{name: "unknown key", grant: `{"type": "slot", "value": "Crew", "amount": 1, "faction": "x"}`, wantErr: "faction"},
+		{name: "unknown slot", grant: `{"type": "slot", "value": "Hyperdrive", "amount": 1}`, wantErr: `unknown slot "Hyperdrive"`},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			fsys := testFS()
+			fsys["data/upgrades/crew.json"] = &fstest.MapFile{Data: []byte(
+				`[{"xws": "x", "name": "X", "sides": [{"type": "Crew", "slots": ["Crew"], "grants": [` + tt.grant + `]}]}]`,
+			)}
+
+			_, err := Load(fsys)
+			if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
+				t.Fatalf("err = %v, want one containing %q", err, tt.wantErr)
+			}
+		})
 	}
 }
 

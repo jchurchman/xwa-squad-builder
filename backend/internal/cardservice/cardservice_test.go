@@ -101,3 +101,34 @@ func TestListUpgradesConvertsRestrictions(t *testing.T) {
 		t.Errorf("non_limited = %v, want explicitly false", groups[1].NonLimited)
 	}
 }
+
+func TestListUpgradesConvertsGrants(t *testing.T) {
+	svc := New(fakeCards{upgrades: []carddata.Upgrade{{
+		XWS: "havoc", Name: "Havoc", Slots: []string{"Title"},
+		Grants: carddata.Grants{
+			Actions:    []carddata.Action{{Type: "Boost", Difficulty: "White"}},
+			Arcs:       []string{"Single Turret Arc"},
+			ForceSides: []string{"dark"},
+			Slots:      []carddata.SlotGrant{{Slot: "Sensor", Amount: 1}, {Slot: "Crew", Amount: -1}},
+			Stats:      []carddata.StatGrant{{Stat: "attack", Amount: 1, Arc: "Front Arc"}},
+		},
+	}}})
+
+	res, err := svc.ListUpgrades(context.Background(), &cardsv1.ListUpgradesRequest{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	grants := res.GetUpgrades()[0].GetGrants()
+	if grants.GetActions()[0].GetType() != "Boost" || grants.GetArcs()[0] != "Single Turret Arc" ||
+		grants.GetForceSides()[0] != "dark" {
+		t.Errorf("unexpected grants %v", grants)
+	}
+	slots := grants.GetSlots()
+	if len(slots) != 2 || slots[0].GetSlot() != "Sensor" || slots[1].GetAmount() != -1 {
+		t.Errorf("slot grants = %v, want Sensor +1 and Crew -1", slots)
+	}
+	stats := grants.GetStats()
+	if len(stats) != 1 || stats[0].GetStat() != "attack" || stats[0].GetAmount() != 1 || stats[0].GetArc() != "Front Arc" {
+		t.Errorf("stat grants = %v, want Front Arc attack +1", stats)
+	}
+}

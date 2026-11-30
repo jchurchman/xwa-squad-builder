@@ -43,6 +43,13 @@ var (
 		Restrictions: []carddata.RestrictionGroup{
 			{Factions: []string{"scumandvillainy"}, Names: []string{"Darth Vader"}},
 		},
+		Grants: carddata.Grants{
+			Actions:    []carddata.Action{{Type: "Calculate", Difficulty: "White"}},
+			Arcs:       []string{"Single Turret Arc"},
+			ForceSides: []string{"dark"},
+			Slots:      []carddata.SlotGrant{{Slot: "Crew", Amount: -1}},
+			Stats:      []carddata.StatGrant{{Stat: "attack", Amount: 1, Arc: "Front Arc"}, {Stat: "hull", Amount: 1}},
+		},
 	}
 	testOzzel = carddata.Upgrade{
 		XWS: "admiralozzel", Name: "Admiral Ozzel", Slots: []string{"Command", "Crew"},
