@@ -286,6 +286,10 @@ function hasRoomForExtraSlots(upgrade: Upgrade, thisShip: SquadShip, slotId: Slo
   });
 }
 
+// TODO: Recheck equipped upgrades when the squad changes. This runs only when an upgrade is
+// chosen, so an upgrade stays equipped after what it needed is gone: e.g. removing the upgrade
+// that granted a required action, or removing Darth Vader with 0-0-0 equipped. Belongs with
+// list validation.
 /** Whether the upgrade can go in the slot, given the rest of the squad. */
 export function canEquipUpgrade(upgrade: Upgrade, context: SlotContext): boolean {
   const squad = getSquadWithoutSlot(context);
