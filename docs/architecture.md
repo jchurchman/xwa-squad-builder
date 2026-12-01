@@ -256,6 +256,9 @@ entry in the data:
     upgrades that occupy more than one slot. Code: `client/src/rules/upgradeRules.ts`.
   - Actions, arcs, and Force sides include what the ship's other equipped upgrades grant (their
     `grants`), but not what the upgrade being checked grants itself.
+  - A ship's slots are its pilot's slots plus or minus what its equipped upgrades grant (e.g.
+    Havoc adds a Sensor slot and removes a Crew slot). A removed slot is the last of its type; an
+    upgrade left without its slot is dropped from the list and its cost.
   - Not enforced yet: `standardized` and `non-limited`. Both are about the whole list rather than
     one ship, and belong with list validation.
 - **Points-version rules** use data from the points version:
