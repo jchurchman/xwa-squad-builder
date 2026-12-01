@@ -6,6 +6,7 @@ import {
   PilotSchema,
   RestrictionGroupSchema,
   ShipSchema,
+  SlotGrantSchema,
   UpgradeGrantsSchema,
   UpgradeSchema,
 } from '@/gen/xwa/cards/v1/cards_pb';
@@ -17,6 +18,7 @@ import {
 import { indexPointsVersion } from '@/rules/pointsRules';
 import {
   canEquipUpgrade,
+  fitUpgradesToGrantedSlots,
   getClaimedSlots,
   getPilotSlots,
   getShipSlots,
@@ -145,6 +147,68 @@ describe('getPilotSlots', () => {
   it('gives standard loadout pilots no slots', () => {
     const pilot = makePilot({ shipAbility: 'Weapon Hardpoint', standardLoadout: ['ioncannon'] });
     expect(getPilotSlots(pilot, [])).toEqual([]);
+  });
+});
+
+describe('fitUpgradesToGrantedSlots', () => {
+  const makeSlotGranting = (xws: string, slot: string, grants: [string, number][]) =>
+    makeUpgrade({
+      grants: create(UpgradeGrantsSchema, {
+        slots: grants.map(([type, amount]) => create(SlotGrantSchema, { amount, slot: type })),
+      }),
+      name: xws,
+      slots: [slot],
+      xws,
+    });
+  const arsenal = makeSlotGranting('arsenal', 'Configuration', [
+    ['Torpedo', 1],
+    ['Missile', 1],
+  ]);
+  const havoc = makeSlotGranting('havoc', 'Title', [
+    ['Sensor', 1],
+    ['Crew', -1],
+  ]);
+  const torpedo = makeUpgrade({ name: 'Proton Torpedoes', slots: ['Torpedo'], xws: 'pt' });
+
+  it('adds the slots an upgrade grants, keeping what is in them', () => {
+    const upgrades = { 'configuration-0': arsenal, 'torpedo-0': torpedo };
+    expect(fitUpgradesToGrantedSlots(['Configuration'], upgrades)).toEqual({
+      slots: ['Configuration', 'Torpedo', 'Missile'],
+      upgrades,
+    });
+  });
+
+  it('removes the last slot of a type, dropping the upgrade in it', () => {
+    const upgrades = { 'crew-0': chewbaccaCrew, 'crew-1': hanCrew, 'title-0': havoc };
+    expect(fitUpgradesToGrantedSlots(['Crew', 'Crew', 'Title'], upgrades)).toEqual({
+      slots: ['Crew', 'Title', 'Sensor'],
+      upgrades: { 'crew-0': chewbaccaCrew, 'title-0': havoc },
+    });
+  });
+
+  it('drops upgrades whose granted slot is gone', () => {
+    expect(fitUpgradesToGrantedSlots(['Configuration'], { 'torpedo-0': torpedo })).toEqual({
+      slots: ['Configuration'],
+      upgrades: {},
+    });
+  });
+
+  it('repeats until dropping upgrades changes nothing', () => {
+    // Havoc removes the Crew slot, dropping the crew that granted the Torpedo slot, and with it
+    // the torpedo.
+    const torpedoCrew = makeSlotGranting('torpedocrew', 'Crew', [['Torpedo', 1]]);
+    const upgrades = { 'crew-0': torpedoCrew, 'title-0': havoc, 'torpedo-0': torpedo };
+    expect(fitUpgradesToGrantedSlots(['Crew', 'Title'], upgrades)).toEqual({
+      slots: ['Title', 'Sensor'],
+      upgrades: { 'title-0': havoc },
+    });
+  });
+
+  it('cannot remove a slot type the ship does not have', () => {
+    expect(fitUpgradesToGrantedSlots(['Title'], { 'title-0': havoc })).toEqual({
+      slots: ['Title', 'Sensor'],
+      upgrades: { 'title-0': havoc },
+    });
   });
 });
 

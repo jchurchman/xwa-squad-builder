@@ -75,6 +75,56 @@ export function getShipSlots(slotTypes: string[]): ShipSlot[] {
 }
 
 /**
+ * Slot types after upgrades add or remove slots, e.g. Havoc's Sensor +1 and Crew -1. A removed slot
+ * is the last one of its type; a type cannot go below none.
+ */
+function getSlotTypesWithGrants(slotTypes: string[], upgrades: Upgrade[]): string[] {
+  const result = [...slotTypes];
+  for (const grant of upgrades.flatMap((upgrade) => upgrade.grants?.slots ?? [])) {
+    for (let added = 0; added < grant.amount; added++) {
+      result.push(grant.slot);
+    }
+    for (let removed = 0; removed < -grant.amount; removed++) {
+      const last = result.lastIndexOf(grant.slot);
+      if (last !== -1) {
+        result.splice(last, 1);
+      }
+    }
+  }
+  return result;
+}
+
+/** The upgrades whose slot is still among the ship's slots. */
+function getUpgradesInSlots(
+  slotTypes: string[],
+  upgrades: Record<SlotId, Upgrade>
+): Record<SlotId, Upgrade> {
+  const slotIds = new Set(getShipSlots(slotTypes).map((slot) => slot.id));
+  return Object.fromEntries(Object.entries(upgrades).filter(([slotId]) => slotIds.has(slotId)));
+}
+
+/**
+ * Fits a ship's equipped upgrades to the slots they grant: the pilot's slots plus or minus each
+ * upgrade's slot grants. An upgrade left without its slot is dropped, e.g. the Crew in the last
+ * Crew slot when Havoc removes one, or a Torpedo when the upgrade that granted its slot is removed.
+ * Dropping an upgrade can change the slots again, so this repeats until nothing changes.
+ */
+export function fitUpgradesToGrantedSlots(
+  pilotSlots: string[],
+  upgrades: Record<SlotId, Upgrade>
+): { slots: string[]; upgrades: Record<SlotId, Upgrade> } {
+  let kept = upgrades;
+  for (;;) {
+    const slots = getSlotTypesWithGrants(pilotSlots, Object.values(kept));
+    const fitted = getUpgradesInSlots(slots, kept);
+    if (Object.keys(fitted).length === Object.keys(kept).length) {
+      return { slots, upgrades: kept };
+    }
+    kept = fitted;
+  }
+}
+
+/**
  * Some upgrades occupy more than one slot. The slot an upgrade is chosen in is its primary slot;
  * each extra slot it needs is filled by the first free slot of that type. Returns which primary
  * slot claims each extra slot.

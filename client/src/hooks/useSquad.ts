@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 
 import { FACTION_XWS } from '@/constants';
 import type { Ship, Upgrade } from '@/gen/xwa/cards/v1/cards_pb';
-import { getPilotSlots, type SquadShip } from '@/rules/upgradeRules';
+import { fitUpgradesToGrantedSlots, getPilotSlots, type SquadShip } from '@/rules/upgradeRules';
 import { selectList } from '@/state/selectors/list';
 
 import { useAppSelector } from './state';
@@ -17,8 +17,9 @@ import type { ListState } from '@/types/state';
 const STANDARD_LOADOUT_SLOT_PREFIX = 'standard-';
 
 /**
- * Resolves the list's XWS IDs to cards, with slots from the points version. Ships without a chosen
- * pilot are left out.
+ * Resolves the list's XWS IDs to cards, with slots from the points version plus those the equipped
+ * upgrades grant. Upgrades left without a slot are dropped. Ships without a chosen pilot are left
+ * out.
  */
 function listStateToSquad(
   list: ListState,
@@ -51,8 +52,12 @@ function listStateToSquad(
       }
     }
 
-    const slots = getPilotSlots(pilot, points.pilots.get(pilot.xws)?.slots ?? []);
-    return [{ id: shipId, pilot, ship, slots, upgrades }];
+    const pilotSlots = getPilotSlots(pilot, points.pilots.get(pilot.xws)?.slots ?? []);
+    if (pilot.standardLoadout.length > 0) {
+      return [{ id: shipId, pilot, ship, slots: pilotSlots, upgrades }];
+    }
+    const fitted = fitUpgradesToGrantedSlots(pilotSlots, upgrades);
+    return [{ id: shipId, pilot, ship, slots: fitted.slots, upgrades: fitted.upgrades }];
   });
 }
 
