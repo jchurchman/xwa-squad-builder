@@ -1,6 +1,18 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "permissions": {
+    "allow": [
+      "Bash(gofmt -l .)",
+      "Bash(npx tsc --noEmit)",
+      "Bash(golangci-lint run ./...)",
+      "Bash(go build ./...)",
+      "Bash(go vet ./...)",
+      "Bash(make lint)",
+      "Bash(go doc *)",
+      "Bash(make format-check)",
+      "Bash(go version)",
+      "Bash(buf lint)"
+    ],
     "ask": [
       "Bash(make build*)",
       "Bash(make client-build*)",
