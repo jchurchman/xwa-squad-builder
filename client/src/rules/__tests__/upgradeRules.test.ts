@@ -6,6 +6,7 @@ import {
   PilotSchema,
   RestrictionGroupSchema,
   ShipSchema,
+  UpgradeGrantsSchema,
   UpgradeSchema,
 } from '@/gen/xwa/cards/v1/cards_pb';
 import {
@@ -209,6 +210,51 @@ describe('canEquipUpgrade', () => {
   it('checks Force side', () => {
     const context = makeContext([makeSquadShip('a', xwing, luke)], { slotId: 'force-power-0' });
     expect(canEquipUpgrade(hate, context)).toBe(false);
+  });
+
+  describe("counts what the ship's other upgrades grant", () => {
+    const makeGranting = (grants: MessageInitShape<typeof UpgradeGrantsSchema>) =>
+      makeUpgrade({
+        grants: create(UpgradeGrantsSchema, grants),
+        name: 'Granting Mod',
+        slots: ['Modification'],
+        xws: 'grantingmod',
+      });
+    const rotateArc = create(ActionSchema, { difficulty: 'White', type: 'Rotate Arc' });
+    const withGrant = (grants: MessageInitShape<typeof UpgradeGrantsSchema>) =>
+      makeContext([makeSquadShip('a', xwing, luke, { 'modification-0': makeGranting(grants) })], {
+        slotId: 'x',
+      });
+
+    it('actions', () => {
+      expect(canEquipUpgrade(l4er5, withGrant({ actions: [rotateArc] }))).toBe(true);
+    });
+
+    it('Force sides', () => {
+      expect(canEquipUpgrade(hate, withGrant({ forceSides: ['dark'] }))).toBe(true);
+    });
+
+    it('arcs', () => {
+      const turretCrew = makeUpgrade({ name: 'Gunner', slots: ['Crew'], xws: 'gunner' }, [
+        { arcs: ['Single Turret Arc'] },
+      ]);
+      expect(canEquipUpgrade(turretCrew, withGrant({}))).toBe(false);
+      expect(canEquipUpgrade(turretCrew, withGrant({ arcs: ['Single Turret Arc'] }))).toBe(true);
+    });
+
+    it("but not the upgrade's own grants", () => {
+      const selfGranting = makeUpgrade(
+        {
+          grants: create(UpgradeGrantsSchema, { actions: [rotateArc] }),
+          name: 'Self Granting',
+          slots: ['Astromech'],
+          xws: 'selfgranting',
+        },
+        [{ actions: [create(ActionSchema, { type: 'Rotate Arc' })] }]
+      );
+      const context = makeContext([makeSquadShip('a', xwing, luke)], { slotId: 'astromech-0' });
+      expect(canEquipUpgrade(selfGranting, context)).toBe(false);
+    });
   });
 
   it('requires another slot type to be filled for "equipped" restrictions', () => {
