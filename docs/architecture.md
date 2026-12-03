@@ -281,7 +281,8 @@ entry in the data:
   - A ship's slots are its pilot's slots plus or minus what its equipped upgrades grant (e.g.
     Havoc adds a Sensor slot and removes a Crew slot). A removed slot is the last of its type, and
     a type cannot go below none (`client/src/rules/upgradeRules.ts:100`). An upgrade left without
-    its slot is dropped from the list and its cost (`client/src/rules/upgradeRules.ts:130`).
+    its slot is dropped from the list and its cost (`client/src/rules/upgradeRules.ts:130`), and
+    from the saved choices, so the slot is empty if it returns (`client/src/rules/upgradeRules.ts:149`).
   - Not enforced yet: `standardized` and `non-limited`. Both are about the whole list rather than
     one ship, and belong with list validation.
 - **Points-version rules** use data from the points version:

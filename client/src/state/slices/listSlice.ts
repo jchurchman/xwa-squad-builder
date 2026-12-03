@@ -50,21 +50,15 @@ const reducers = {
     ship.pilotXws = undefined;
     ship.upgrades = {};
   },
-  chooseUpgrade: (
+  chooseUpgrades: (
     state: ListState,
-    action: PayloadAction<{ shipId: ShipId; slotId: string; upgradeXws: string | undefined }>
+    action: PayloadAction<{ shipId: ShipId; upgrades: Record<string, string> }>
   ) => {
-    const { shipId, slotId, upgradeXws } = action.payload;
-    const ship = state.ships[shipId];
+    const ship = state.ships[action.payload.shipId];
     if (!ship) {
       return;
     }
-    if (upgradeXws) {
-      ship.upgrades[slotId] = upgradeXws;
-    } else {
-      const { [slotId]: _, ...upgrades } = ship.upgrades;
-      ship.upgrades = upgrades;
-    }
+    ship.upgrades = action.payload.upgrades;
   },
   deleteShip: (state: ListState, action: PayloadAction<ShipId>) => {
     const { [action.payload]: _, ...ships } = state.ships;
@@ -81,5 +75,5 @@ const listSlice = createAppSlice({
 });
 
 export default listSlice.reducer;
-export const { addShip, choosePilot, choosePlatform, chooseUpgrade, deleteShip, newList } =
+export const { addShip, choosePilot, choosePlatform, chooseUpgrades, deleteShip, newList } =
   listSlice.actions;
