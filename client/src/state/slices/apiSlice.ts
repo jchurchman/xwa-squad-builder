@@ -29,7 +29,7 @@ export const api = createApi({
         }
       },
     }),
-    listUpgrades: builder.query<Upgrade[], void>({
+    listUpgrades: builder.query<Upgrade[], undefined>({
       queryFn: async () => {
         try {
           const { upgrades } = await cardServiceClient.listUpgrades({});

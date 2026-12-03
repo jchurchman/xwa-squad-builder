@@ -31,7 +31,7 @@ export function FactionSelector() {
     <div className={classes.selectorContainer}>
       {SELECTOR_ORDER.map((faction, idx) => (
         <NavLink
-          className={({ isActive }) => classNames(classes.navLink, { [classes.active]: isActive })}
+          className={({ isActive }) => classNames(classes.navLink, isActive && classes.active)}
           key={idx}
           onClick={() => dispatch(newList())}
           to={{ pathname: `/${lang}/${faction}`, search }}

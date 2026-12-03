@@ -32,6 +32,9 @@ const reducers = {
     action: PayloadAction<{ pilotXws: string | undefined; shipId: ShipId }>
   ) => {
     const ship = state.ships[action.payload.shipId];
+    if (!ship) {
+      return;
+    }
     ship.pilotXws = action.payload.pilotXws;
     ship.upgrades = {};
   },
@@ -40,6 +43,9 @@ const reducers = {
     action: PayloadAction<{ platformXws: string | undefined; shipId: ShipId }>
   ) => {
     const ship = state.ships[action.payload.shipId];
+    if (!ship) {
+      return;
+    }
     ship.platformXws = action.payload.platformXws;
     ship.pilotXws = undefined;
     ship.upgrades = {};
@@ -50,14 +56,19 @@ const reducers = {
   ) => {
     const { shipId, slotId, upgradeXws } = action.payload;
     const ship = state.ships[shipId];
+    if (!ship) {
+      return;
+    }
     if (upgradeXws) {
       ship.upgrades[slotId] = upgradeXws;
     } else {
-      delete ship.upgrades[slotId];
+      const { [slotId]: _, ...upgrades } = ship.upgrades;
+      ship.upgrades = upgrades;
     }
   },
   deleteShip: (state: ListState, action: PayloadAction<ShipId>) => {
-    delete state.ships[action.payload];
+    const { [action.payload]: _, ...ships } = state.ships;
+    state.ships = ships;
     state.shipOrder = state.shipOrder.filter((id) => id !== action.payload);
   },
   newList: () => addShipToState(initialState, createNewShip()),

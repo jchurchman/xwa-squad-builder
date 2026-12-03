@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 
 import { FACTION_XWS } from '@/constants';
-import type { Ship, Upgrade } from '@/gen/xwa/cards/v1/cards_pb';
+import type { Pilot, Ship, Upgrade } from '@/gen/xwa/cards/v1/cards_pb';
 import { fitUpgradesToGrantedSlots, getPilotSlots } from '@/rules/upgradeRules';
 import { selectList } from '@/state/selectors/list';
 
@@ -13,9 +13,34 @@ import { useUpgrades } from './useUpgrades';
 
 import type { PointsIndex } from '@/types/points';
 import type { SquadShip } from '@/types/squad';
-import type { ListState } from '@/types/state';
+import type { ListState, ShipState } from '@/types/state';
 
 const STANDARD_LOADOUT_SLOT_PREFIX = 'standard-';
+
+/** The ship's upgrades by slot ID: the pilot's standard loadout if it has one, else those chosen. */
+function resolveUpgrades(
+  pilot: Pilot,
+  shipState: ShipState,
+  upgradesByXws: Map<string, Upgrade>
+): Record<string, Upgrade> {
+  const upgrades: Record<string, Upgrade> = {};
+  if (pilot.standardLoadout.length > 0) {
+    pilot.standardLoadout.forEach((xws, index) => {
+      const upgrade = upgradesByXws.get(xws);
+      if (upgrade) {
+        upgrades[`${STANDARD_LOADOUT_SLOT_PREFIX}${index}`] = upgrade;
+      }
+    });
+  } else {
+    for (const [slotId, xws] of Object.entries(shipState.upgrades)) {
+      const upgrade = upgradesByXws.get(xws);
+      if (upgrade) {
+        upgrades[slotId] = upgrade;
+      }
+    }
+  }
+  return upgrades;
+}
 
 /**
  * Resolves the list's XWS IDs to cards, with slots from the points version plus those the equipped
@@ -30,29 +55,16 @@ function listStateToSquad(
 ): SquadShip[] {
   return list.shipOrder.flatMap((shipId) => {
     const shipState = list.ships[shipId];
+    if (!shipState) {
+      return [];
+    }
     const ship = ships.find((s) => s.xws === shipState.platformXws);
     const pilot = ship?.pilots.find((p) => p.xws === shipState.pilotXws);
     if (!ship || !pilot) {
       return [];
     }
 
-    const upgrades: Record<string, Upgrade> = {};
-    if (pilot.standardLoadout.length > 0) {
-      pilot.standardLoadout.forEach((xws, index) => {
-        const upgrade = upgradesByXws.get(xws);
-        if (upgrade) {
-          upgrades[`${STANDARD_LOADOUT_SLOT_PREFIX}${index}`] = upgrade;
-        }
-      });
-    } else {
-      for (const [slotId, xws] of Object.entries(shipState.upgrades)) {
-        const upgrade = upgradesByXws.get(xws);
-        if (upgrade) {
-          upgrades[slotId] = upgrade;
-        }
-      }
-    }
-
+    const upgrades = resolveUpgrades(pilot, shipState, upgradesByXws);
     const pilotSlots = getPilotSlots(pilot, points.pilots.get(pilot.xws)?.slots ?? []);
     if (pilot.standardLoadout.length > 0) {
       return [{ id: shipId, pilot, ship, slots: pilotSlots, upgrades }];

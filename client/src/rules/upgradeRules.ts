@@ -172,14 +172,15 @@ export function getClaimedSlots(
   return claimed;
 }
 
-function getPrimarySlotType(upgrade: Upgrade): string {
+function getPrimarySlotType(upgrade: Upgrade): string | undefined {
   return upgrade.slots[0];
 }
 
 /** Whether an upgrade can be chosen in a slot: its primary type is one the slot takes. */
 function fitsSlotType(upgrade: Upgrade, slotType: string): boolean {
   const accepted = MULTI_TYPE_SLOTS[slotType] ?? [slotType];
-  return accepted.includes(getPrimarySlotType(upgrade));
+  const primary = getPrimarySlotType(upgrade);
+  return primary !== undefined && accepted.includes(primary);
 }
 
 /** The squad as it would be if the slot being chosen were empty. */
@@ -188,8 +189,7 @@ function getSquadWithoutSlot(context: SlotContext): SquadShip[] {
     if (squadShip.id !== context.shipId) {
       return squadShip;
     }
-    const upgrades = { ...squadShip.upgrades };
-    delete upgrades[context.slotId];
+    const { [context.slotId]: _, ...upgrades } = squadShip.upgrades;
     return { ...squadShip, upgrades };
   });
 }
@@ -209,7 +209,7 @@ function hasAction(actions: Action[], required: Action): boolean {
   );
 }
 
-function includesAny(values: string[], wanted: string[]): boolean {
+function includesAny(values: (string | undefined)[], wanted: string[]): boolean {
   return wanted.some((value) => values.includes(value));
 }
 
