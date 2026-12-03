@@ -1,5 +1,7 @@
-import { Select, SelectProps } from 'antd';
-import { DefaultOptionType } from 'antd/es/select';
+import { Select } from 'antd';
+
+import type { SelectProps } from 'antd';
+import type { DefaultOptionType } from 'antd/es/select';
 
 interface SearchableSelectProps
   extends Omit<SelectProps<string>, 'onSearch' | 'showSearch' | 'filterOption' | 'onChange'> {

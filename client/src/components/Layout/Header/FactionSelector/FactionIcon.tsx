@@ -21,7 +21,7 @@ export function FactionIcon(props: IconProps) {
         classes.factionIcon,
         classes[faction],
         `xwing-miniatures-font-${faction}`,
-        { [classes.active]: active },
+        active && classes.active,
         className
       )}
     />

@@ -115,10 +115,14 @@ function makeSquadShip(id: string, ship: typeof xwing, pilot: typeof luke, upgra
 }
 
 function makeContext(squad: SquadShip[], overrides: Partial<SlotContext> = {}): SlotContext {
+  const [first] = squad;
+  if (!first) {
+    throw new Error('makeContext needs at least one ship');
+  }
   return {
     factionXws: REBELS,
     format: 'standard',
-    shipId: squad[0].id,
+    shipId: first.id,
     slotId: 'crew-0',
     squad,
     ...overrides,
@@ -357,12 +361,10 @@ describe('canEquipUpgrade', () => {
   });
 
   it('allows only one ship to use an upgrade type when the upgrade is solitary', () => {
-    const squad = [
-      makeSquadShip('a', yt1300, han),
-      makeSquadShip('b', yt1300, han, { 'crew-0': chewbaccaCrew }),
-    ];
+    const withoutCrew = makeSquadShip('a', yt1300, han);
+    const squad = [withoutCrew, makeSquadShip('b', yt1300, han, { 'crew-0': chewbaccaCrew })];
     expect(canEquipUpgrade(solitaryCrew, makeContext(squad))).toBe(false);
-    expect(canEquipUpgrade(solitaryCrew, makeContext([squad[0]]))).toBe(true);
+    expect(canEquipUpgrade(solitaryCrew, makeContext([withoutCrew]))).toBe(true);
   });
 
   it('does not block on restrictions that are not enforced yet', () => {

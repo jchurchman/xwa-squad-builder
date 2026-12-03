@@ -28,10 +28,10 @@ export function useShipUpgradesForm({ shipId }: { shipId: string }) {
     const slots = getShipSlots(squadShip.slots);
     const claimed = getClaimedSlots(slots, squadShip.upgrades);
     return {
-      slots: slots.map((slot) => ({
-        ...slot,
-        claimedBy: claimed[slot.id] ? squadShip.upgrades[claimed[slot.id]]?.name : undefined,
-      })),
+      slots: slots.map((slot) => {
+        const claimant = claimed[slot.id];
+        return { ...slot, claimedBy: claimant ? squadShip.upgrades[claimant]?.name : undefined };
+      }),
       standardLoadout: NO_UPGRADES,
     };
   }, [squadShip]);
