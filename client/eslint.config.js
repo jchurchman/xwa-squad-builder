@@ -7,6 +7,36 @@ import { defineConfig } from 'eslint/config';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
+const DIRECTIVE_PATTERN = /^\s*(eslint-disable|eslint-enable|@ts-expect-error)/;
+
+const localPlugin = {
+  rules: {
+    'no-non-doc-comments': {
+      create(context) {
+        return {
+          Program() {
+            for (const comment of context.sourceCode.getAllComments()) {
+              const isDocComment = comment.type === 'Block' && comment.value.startsWith('*');
+              const isTripleSlash = comment.type === 'Line' && comment.value.startsWith('/');
+              if (!isDocComment && !isTripleSlash && !DIRECTIVE_PATTERN.test(comment.value)) {
+                context.report({ loc: comment.loc, messageId: 'nonDocComment' });
+              }
+            }
+          },
+        };
+      },
+      meta: {
+        messages: {
+          nonDocComment:
+            'Only /** … */ doc comments and tool directives are allowed. See docs/conventions/general.md#comments.',
+        },
+        schema: [],
+        type: 'suggestion',
+      },
+    },
+  },
+};
+
 export default defineConfig([
   {
     ignores: ['node_modules/', 'dist/', 'build/', '**/*.js'],
@@ -30,6 +60,16 @@ export default defineConfig([
     },
   },
   ...tseslint.configs.strict,
+  {
+    files: ['**/*.{ts,tsx}'],
+    ignores: ['src/gen/**'],
+    plugins: {
+      local: localPlugin,
+    },
+    rules: {
+      'local/no-non-doc-comments': 'error',
+    },
+  },
   pluginReact.configs.flat.recommended,
   pluginReact.configs.flat['jsx-runtime'],
   {
