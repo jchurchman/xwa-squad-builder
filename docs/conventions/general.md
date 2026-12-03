@@ -18,10 +18,18 @@
   Fix a violation by extracting a named function or returning early, not by disabling the rule.
 - Do not use index barrel files. Import the file that defines what you need.
 - Client imports from another folder go through the `@/` alias for `client/src`, e.g.
-  `@/components/Header/Header`. Only same-folder imports are relative
+  `@/components/Layout/Layout`. Only same-folder imports are relative
   (`./ShipForm.module.scss`); ESLint rejects `../` and `src/` imports.
-- Colocate code with its only consumer. Move it to a shared location (`components/`, `hooks/`,
-  `types/`) only once a second consumer needs it.
+- Exported code (constants, types, functions, hooks, components) lives in the nearest folder its
+  users share. Moving it never merges files:
+  - A small export (constant, type, helper) used by one file lives in that file. If it sits in a
+    shared home such as `client/src/constants.ts`, move it into its user.
+  - A component or hook used by one file keeps its own file (one component per file, per
+    [react.md](react.md)). If it sits in a shared home such as `hooks/` or `components/`, move it
+    into its user's folder.
+  - Anything used by two or more files lives in the nearest folder its users share. The client
+    keeps its shared homes at the top of `client/src`: `constants.ts`, `types/`, `hooks/`, and
+    `components/`. In practice, shared code moves there.
 
 ## Naming
 
