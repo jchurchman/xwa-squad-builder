@@ -1,6 +1,6 @@
 import { useParams, useSearchParams } from 'react-router';
 
-import { DEFAULT_FORMAT, FACTION, FORMAT_PARAM } from '@/constants';
+import { FACTION, FORMAT, FORMAT_PARAM } from '@/constants';
 import { isFaction } from '@/utils/isFaction';
 import { isFormat } from '@/utils/isFormat';
 
@@ -8,6 +8,7 @@ import type { Faction } from '@/types/faction';
 import type { Format } from '@/types/format';
 
 const DEFAULT_LANG = 'en';
+const DEFAULT_FORMAT = FORMAT.STANDARD;
 
 interface RouteParams {
   faction: Faction;

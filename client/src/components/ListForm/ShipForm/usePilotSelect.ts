@@ -1,15 +1,14 @@
 import { useCallback, useMemo } from 'react';
 
+import { useAppDispatch, useAppSelector } from '@/hooks/state';
+import { useFactionShips } from '@/hooks/useFactionShips';
+import { usePointsVersion } from '@/hooks/usePointsVersion';
+import { useTypedParams } from '@/hooks/useTypedParams';
 import { isPilotLegal } from '@/rules/pointsRules';
 import { selectShipById } from '@/state/selectors/list';
 import { choosePilot } from '@/state/slices/listSlice';
 import { withPoints } from '@/strings/points';
 import { withDisallowedChoice } from '@/utils/withDisallowedChoice';
-
-import { useAppDispatch, useAppSelector } from './state';
-import { useFactionShips } from './useFactionShips';
-import { usePointsVersion } from './usePointsVersion';
-import { useTypedParams } from './useTypedParams';
 
 export function usePilotSelect({ shipId }: { shipId: string }) {
   const dispatch = useAppDispatch();

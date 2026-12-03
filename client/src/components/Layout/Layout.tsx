@@ -1,9 +1,10 @@
 import { Navigate, Outlet, useParams } from 'react-router';
 
-import { Header } from '@/components/Header/Header';
 import { FACTION } from '@/constants';
 import { useTypedParams } from '@/hooks/useTypedParams';
 import { isFaction } from '@/utils/isFaction';
+
+import { Header } from './Header/Header';
 
 import classes from './Layout.module.scss';
 

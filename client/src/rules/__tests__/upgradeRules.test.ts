@@ -24,10 +24,11 @@ import {
   getShipSlots,
   getUpgradeOptions,
   type SlotContext,
-  type SquadShip,
 } from '@/rules/upgradeRules';
 
 import type { MessageInitShape } from '@bufbuild/protobuf';
+
+import type { SquadShip } from '@/types/squad';
 
 const REBELS = 'rebelalliance';
 const SCUM = 'scumandvillainy';

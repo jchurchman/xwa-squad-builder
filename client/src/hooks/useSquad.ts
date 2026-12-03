@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 
 import { FACTION_XWS } from '@/constants';
 import type { Ship, Upgrade } from '@/gen/xwa/cards/v1/cards_pb';
-import { fitUpgradesToGrantedSlots, getPilotSlots, type SquadShip } from '@/rules/upgradeRules';
+import { fitUpgradesToGrantedSlots, getPilotSlots } from '@/rules/upgradeRules';
 import { selectList } from '@/state/selectors/list';
 
 import { useAppSelector } from './state';
@@ -12,6 +12,7 @@ import { useTypedParams } from './useTypedParams';
 import { useUpgrades } from './useUpgrades';
 
 import type { PointsIndex } from '@/types/points';
+import type { SquadShip } from '@/types/squad';
 import type { ListState } from '@/types/state';
 
 const STANDARD_LOADOUT_SLOT_PREFIX = 'standard-';

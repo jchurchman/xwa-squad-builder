@@ -1,8 +1,7 @@
-import { SearchableSelect } from '@/components/common/SearchableSelect';
-import { useShipUpgradesForm } from '@/hooks/useShipUpgradesForm';
-
+import { SearchableSelect } from './SearchableSelect';
 import { StandardLoadoutUpgrades } from './StandardLoadoutUpgrades';
 import { UpgradeSelect } from './UpgradeSelect';
+import { useShipUpgradesForm } from './useShipUpgradesForm';
 
 import classes from './ShipForm.module.scss';
 

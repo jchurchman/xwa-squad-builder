@@ -1,33 +1,54 @@
-import { MULTI_TYPE_SLOTS, SLOT_ORDER } from '@/constants';
-import type { Action, Pilot, RestrictionGroup, Ship, Upgrade } from '@/gen/xwa/cards/v1/cards_pb';
+import type { Action, Pilot, RestrictionGroup, Upgrade } from '@/gen/xwa/cards/v1/cards_pb';
 
 import { getLoadout, getLoadoutPoints, getUpgradeCost, isUpgradeLegal } from './pointsRules';
 
 import type { Format } from '@/types/format';
 import type { PointsIndex } from '@/types/points';
+import type { SlotId, SquadShip } from '@/types/squad';
 
 const SLOT_ID_SEPARATOR = '-';
 
-// e.g. "force-power-0", "crew-1"
-export type SlotId = string;
+// TODO: Slot enum type
+// Display order for upgrade slots, using the slot names from the card data. Borrowed from YASB;
+// slot types YASB did not have are at the end.
+const SLOT_ORDER = Object.freeze([
+  'Talent',
+  'Force Power',
+  'Tactical Relay',
+  'Turret',
+  'Tech',
+  'Sensor',
+  'Cannon',
+  'Torpedo',
+  'Missile',
+  'Weapon Hardpoint',
+  'Versatile Frame',
+  'Crew',
+  'Gunner',
+  'Astromech',
+  'Device',
+  'Illicit',
+  'Modification',
+  'Configuration',
+  'Title',
+  'Command',
+  'Hardpoint',
+  'Cargo',
+  'Team',
+  'Hyperdrive',
+]);
+
+// Slots that take more than one upgrade type: XWA gives some ships one of these in place of a fixed
+// weapon slot (YASB calls them HardpointShip and VersatileShip). A pilot gets one through the ship
+// ability of the same name. Every other slot takes only upgrades of its own type.
+const MULTI_TYPE_SLOTS: Readonly<Record<string, readonly string[]>> = Object.freeze({
+  'Versatile Frame': ['Torpedo', 'Missile'],
+  'Weapon Hardpoint': ['Cannon', 'Torpedo', 'Missile'],
+});
 
 export interface ShipSlot {
   id: SlotId;
   type: string;
-}
-
-/** One ship in the squad, resolved to its cards. */
-export interface SquadShip {
-  id: string;
-  pilot: Pilot;
-  ship: Ship;
-  /**
-   * Upgrade slots from the points version plus any the ship ability grants, repeats included.
-   * Empty for standard loadout pilots.
-   */
-  slots: string[];
-  /** Equipped upgrades by slot. Standard loadout upgrades are keyed by their own IDs. */
-  upgrades: Record<SlotId, Upgrade>;
 }
 
 /** Where an upgrade is being chosen: which faction, format, squad, ship, and slot. */

@@ -22,4 +22,3 @@ export interface ListState {
 
 export type RootState = ReturnType<typeof store.getState>;
 export type GetState = () => RootState;
-export type AppDispatch = typeof store.dispatch;

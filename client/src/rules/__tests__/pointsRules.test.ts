@@ -15,7 +15,8 @@ import {
   isPilotLegal,
   isUpgradeLegal,
 } from '@/rules/pointsRules';
-import type { SquadShip } from '@/rules/upgradeRules';
+
+import type { SquadShip } from '@/types/squad';
 
 const REBELS = 'rebelalliance';
 const SCUM = 'scumandvillainy';

@@ -1,5 +1,6 @@
-import { SearchableSelect } from '@/components/common/SearchableSelect';
 import type { Upgrade } from '@/gen/xwa/cards/v1/cards_pb';
+
+import { SearchableSelect } from './SearchableSelect';
 
 import classes from './ShipForm.module.scss';
 

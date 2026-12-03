@@ -1,9 +1,8 @@
 import { useMemo } from 'react';
 
 import type { Upgrade } from '@/gen/xwa/cards/v1/cards_pb';
+import { useSquad } from '@/hooks/useSquad';
 import { getClaimedSlots, getShipSlots, type ShipSlot } from '@/rules/upgradeRules';
-
-import { useSquad } from './useSquad';
 
 export interface UpgradeSlotDisplay extends ShipSlot {
   /** Name of the upgrade in another slot that also occupies this one. */

@@ -1,6 +1,6 @@
 import { Segmented } from 'antd';
 
-import { useFormatSelect } from '@/hooks/useFormatSelect';
+import { useFormatSelect } from './useFormatSelect';
 
 export function FormatSelect() {
   const { onSelect, options, selected } = useFormatSelect();

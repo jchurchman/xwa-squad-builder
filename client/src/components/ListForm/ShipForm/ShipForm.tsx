@@ -1,13 +1,13 @@
 import { CloseOutlined } from '@ant-design/icons';
 import { Button } from 'antd';
 
-import { SearchableSelect } from '@/components/common/SearchableSelect';
 import { useAppDispatch } from '@/hooks/state';
-import { useShipForm } from '@/hooks/useShipForm';
 import { deleteShip } from '@/state/slices/listSlice';
 import { loadoutLabel } from '@/strings/points';
 
+import { SearchableSelect } from './SearchableSelect';
 import { ShipUpgradesForm } from './ShipUpgradesForm';
+import { useShipForm } from './useShipForm';
 
 import classes from './ShipForm.module.scss';
 

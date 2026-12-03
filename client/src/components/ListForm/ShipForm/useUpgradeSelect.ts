@@ -1,14 +1,13 @@
 import { useCallback, useMemo } from 'react';
 
+import { useAppDispatch, useAppSelector } from '@/hooks/state';
+import { useSquad } from '@/hooks/useSquad';
 import { getUpgradeCost } from '@/rules/pointsRules';
 import { getUpgradeOptions } from '@/rules/upgradeRules';
 import { selectShipById } from '@/state/selectors/list';
 import { chooseUpgrade } from '@/state/slices/listSlice';
 import { withPoints } from '@/strings/points';
 import { withDisallowedChoice } from '@/utils/withDisallowedChoice';
-
-import { useAppDispatch, useAppSelector } from './state';
-import { useSquad } from './useSquad';
 
 interface UpgradeSelectArgs {
   shipId: string;

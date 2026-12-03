@@ -4,7 +4,6 @@ import { useSelector } from 'react-redux';
 
 import { useAppDispatch } from '@/hooks/state';
 import { useFactionShips } from '@/hooks/useFactionShips';
-import { useListPoints } from '@/hooks/useListPoints';
 import { usePointsVersion } from '@/hooks/usePointsVersion';
 import { useTypedParams } from '@/hooks/useTypedParams';
 import { useUpgrades } from '@/hooks/useUpgrades';
@@ -14,6 +13,7 @@ import { listPointsLabel } from '@/strings/points';
 
 import { FormatSelect } from './FormatSelect';
 import { ShipForm } from './ShipForm/ShipForm';
+import { useListPoints } from './useListPoints';
 
 import classes from './ListForm.module.scss';
 
