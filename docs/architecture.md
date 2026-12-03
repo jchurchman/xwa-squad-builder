@@ -167,7 +167,14 @@ restricted_entries (version_id, faction, kind, ship_or_type, name, max_copies)
     no format; a standard-loadout-only card XWA does not price gets no row and is not logged
     (`backend/internal/xwapoints/xwapoints.go:219`). XWA's `Payload` slot is the card data's
     `Device`.
-  - Not imported yet: XWA's restricted list (`restricted` counts) and its upgrade restrictions.
+  - XWA's restricted list is read from the non-zero `restricted` counts on its pilots and
+    upgrades (`backend/internal/xwapoints/xwapoints.go:154`), with XWA's names.
+    - A pilot's entry has its faction file's faction and XWA's ship name.
+    - An upgrade's entry is `Generic`, since the upgrade's own faction restriction already limits
+      who can take it. Its name and type are its front side's, with `Payload` as `Device`.
+    - An entry whose name no card of its kind has fails the import
+      (`backend/internal/store/points.go:54`).
+  - Not imported yet: XWA's upgrade restrictions.
 - Points tables are never dropped by the card import. Changing them needs a migration
   (`backend/internal/store/points_schema.sql`).
 

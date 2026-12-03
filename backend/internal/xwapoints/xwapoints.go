@@ -48,6 +48,8 @@ type Points struct {
 	Renamed []Rename
 	// Unpriced lists the upgrades XWA does not price. They are legal in no format.
 	Unpriced []string
+	// Restricted is XWA's restricted list, named as XWA names the cards.
+	Restricted []carddata.RestrictedEntry
 }
 
 // Rename pairs XWA's ID for an upgrade with the card data's.
@@ -68,12 +70,15 @@ type revision struct {
 
 // pilotEntry is one pilot in a faction file, which maps ship names to pilots by XWS ID.
 type pilotEntry struct {
+	Name     string   `json:"name"`
 	Cost     int      `json:"cost"`
 	Loadout  int      `json:"loadout"`
 	Slots    []string `json:"slots"`
 	Standard string   `json:"standard"`
 	Extended string   `json:"extended"`
 	Epic     string   `json:"epic"`
+	// Restricted is the most copies a list may hold, or 0 for no limit.
+	Restricted int `json:"restricted"`
 }
 
 // upgradeEntry is one upgrade in the upgrades file, which maps XWA's IDs to upgrades.
@@ -87,24 +92,22 @@ type upgradeEntry struct {
 	Restrictions []struct {
 		Factions []string `json:"factions"`
 	} `json:"restrictions"`
+	// Restricted is the most copies a list may hold, or 0 for no limit.
+	Restricted int `json:"restricted"`
 }
 
 // Load reads the current release. XWA's pilot IDs are the card data's; its upgrade IDs sometimes
 // differ (e.g. XWA's "r2d2" is the card data's "r2d2-crew"), so upgrades are matched to cards by
 // name, slot, and faction instead.
 func Load(fsys fs.FS, cards []carddata.Upgrade) (*Points, error) {
-	var revs revisions
-	if err := readJSON(fsys, revisionsPath, &revs); err != nil {
-		return nil, err
-	}
-	var rev revision
-	if err := readJSON(fsys, revs.CurrentRevision, &rev); err != nil {
+	revPath, rev, err := currentRevision(fsys)
+	if err != nil {
 		return nil, err
 	}
 
 	effectiveDate, err := time.Parse(effectiveDateForm, strings.TrimSpace(rev.EffectiveDate))
 	if err != nil {
-		return nil, fmt.Errorf("%s: effective date: %w", revs.CurrentRevision, err)
+		return nil, fmt.Errorf("%s: effective date: %w", revPath, err)
 	}
 	points := &Points{Release: formatToRelease(rev.Format), EffectiveDate: effectiveDate}
 
@@ -121,12 +124,81 @@ func Load(fsys fs.FS, cards []carddata.Upgrade) (*Points, error) {
 
 	upgradesPath, ok := rev.Files[upgradesFile]
 	if !ok {
-		return nil, fmt.Errorf("%s names no %s file", revs.CurrentRevision, upgradesFile)
+		return nil, fmt.Errorf("%s names no %s file", revPath, upgradesFile)
 	}
 	if err := loadUpgradeCosts(fsys, upgradesPath, cards, points); err != nil {
 		return nil, err
 	}
+	if points.Restricted, err = loadRestricted(fsys, rev); err != nil {
+		return nil, err
+	}
 	return points, nil
+}
+
+// currentRevision reads the revision XWA marks current, and returns it with its path.
+func currentRevision(fsys fs.FS) (string, revision, error) {
+	var revs revisions
+	if err := readJSON(fsys, revisionsPath, &revs); err != nil {
+		return "", revision{}, err
+	}
+	var rev revision
+	if err := readJSON(fsys, revs.CurrentRevision, &rev); err != nil {
+		return "", revision{}, err
+	}
+	return revs.CurrentRevision, rev, nil
+}
+
+// loadRestricted reads XWA's restricted list from the pilots' and upgrades' restricted counts.
+// Pilots are restricted in their faction. Upgrades are restricted in every faction, which their
+// own faction restrictions narrow anyway. An upgrade's name and type are its front side's.
+func loadRestricted(fsys fs.FS, rev revision) ([]carddata.RestrictedEntry, error) {
+	var entries []carddata.RestrictedEntry
+	for _, faction := range slices.Sorted(maps.Keys(rev.Files)) {
+		if faction == upgradesFile {
+			continue
+		}
+		var ships map[string]map[string]pilotEntry
+		if err := readJSON(fsys, rev.Files[faction], &ships); err != nil {
+			return nil, err
+		}
+		for _, ship := range slices.Sorted(maps.Keys(ships)) {
+			for _, xws := range slices.Sorted(maps.Keys(ships[ship])) {
+				p := ships[ship][xws]
+				if p.Restricted == 0 {
+					continue
+				}
+				entries = append(entries, carddata.RestrictedEntry{
+					Faction:    faction,
+					Kind:       carddata.RestrictedPilot,
+					ShipOrType: ship,
+					Name:       p.Name,
+					MaxCopies:  p.Restricted,
+				})
+			}
+		}
+	}
+
+	var upgrades map[string]upgradeEntry
+	if err := readJSON(fsys, rev.Files[upgradesFile], &upgrades); err != nil {
+		return nil, err
+	}
+	for _, xwaID := range slices.Sorted(maps.Keys(upgrades)) {
+		u := upgrades[xwaID]
+		if u.Restricted == 0 {
+			continue
+		}
+		if len(u.Slots) == 0 {
+			return nil, fmt.Errorf("restricted upgrade %q has no slots", xwaID)
+		}
+		entries = append(entries, carddata.RestrictedEntry{
+			Faction:    carddata.RestrictedGeneric,
+			Kind:       carddata.RestrictedUpgrade,
+			ShipOrType: slotToCardSlot(frontSide(u.Slots[0])),
+			Name:       frontSide(u.Name),
+			MaxCopies:  u.Restricted,
+		})
+	}
+	return entries, nil
 }
 
 // formatToRelease turns a revision's format, e.g. "50P2.1.1_20261011 ", into the release name

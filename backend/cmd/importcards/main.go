@@ -161,7 +161,9 @@ func importAMGPoints(ctx context.Context, st *store.Store, points carddata.AMGPo
 
 func importXWAPoints(ctx context.Context, st *store.Store, points *xwapoints.Points, pin carddata.Pin) error {
 	label := xwaPointsLabel(points.Release, pin.Commit)
-	created, err := st.ImportXWAPoints(ctx, label, points.EffectiveDate, points.Pilots, points.Upgrades, time.Now())
+	created, err := st.ImportXWAPoints(
+		ctx, label, points.EffectiveDate, points.Pilots, points.Upgrades, points.Restricted, time.Now(),
+	)
 	if err != nil {
 		return err
 	}
@@ -169,8 +171,8 @@ func importXWAPoints(ctx context.Context, st *store.Store, points *xwapoints.Poi
 		log.Printf("XWA points version %q already exists", label)
 		return nil
 	}
-	log.Printf("recorded XWA points version %q: %d pilot and %d upgrade costs",
-		label, len(points.Pilots), len(points.Upgrades))
+	log.Printf("recorded XWA points version %q: %d pilot and %d upgrade costs, %d restricted entries",
+		label, len(points.Pilots), len(points.Upgrades), len(points.Restricted))
 	return nil
 }
 

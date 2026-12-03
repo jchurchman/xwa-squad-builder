@@ -24,14 +24,15 @@ const (
 	xwaMaxListPoints = 50
 )
 
-// costCheck is a query that returns the XWS ID of the first card breaking a rule, or no rows.
-type costCheck struct {
+// cardCheck is a query that returns the XWS ID or name of the first entry breaking a rule, or no
+// rows.
+type cardCheck struct {
 	query   string
 	problem string
 }
 
-// costChecks keep a points version consistent with the card tables, since foreign keys cannot.
-var costChecks = []costCheck{
+// cardChecks keep a points version consistent with the card tables, since foreign keys cannot.
+var cardChecks = []cardCheck{
 	{
 		query:   "SELECT pilot_xws FROM pilot_costs WHERE version_id = ? AND pilot_xws NOT IN (SELECT xws FROM pilots)",
 		problem: "cost for unknown pilot",
@@ -49,31 +50,42 @@ var costChecks = []costCheck{
 			AND xws NOT IN (SELECT upgrade_xws FROM upgrade_costs WHERE version_id = ?)`,
 		problem: "no cost for upgrade",
 	},
+	{
+		query: `SELECT name FROM restricted_entries WHERE version_id = ? AND kind = 'Pilot'
+			AND name NOT IN (SELECT name FROM pilots)`,
+		problem: "restricted pilot with no card",
+	},
+	{
+		query: `SELECT name FROM restricted_entries WHERE version_id = ? AND kind = 'Upgrade'
+			AND name NOT IN (SELECT name FROM upgrades)`,
+		problem: "restricted upgrade with no card",
+	},
 }
 
 // ImportAMGPoints records points as a published AMG points version named label. Labels name the
 // card data commit, so a label that already exists holds the same points: the import then changes
 // nothing and returns false. Run it after ReplaceCards, since it checks costs against the cards.
 func (s *Store) ImportAMGPoints(ctx context.Context, label string, points carddata.AMGPoints, now time.Time) (bool, error) {
-	return s.importPublishedPoints(ctx, sourceAMG, amgMaxListPoints, label, sql.NullString{}, points.Pilots, points.Upgrades, now)
+	return s.importPublishedPoints(ctx, sourceAMG, amgMaxListPoints, label, sql.NullString{}, points.Pilots, points.Upgrades, nil, now)
 }
 
 // ImportXWAPoints records XWA points as a published XWA points version named label, with XWA's
-// 50-point list size and the release's effective date. Like ImportAMGPoints, labels name the commit
-// the points came from, so a label that already exists changes nothing and returns false.
+// 50-point list size, the release's effective date, and its restricted list. Like
+// ImportAMGPoints, labels name the commit the points came from, so a label that already exists
+// changes nothing and returns false.
 func (s *Store) ImportXWAPoints(
 	ctx context.Context, label string, effectiveDate time.Time,
-	pilots []carddata.PilotCost, upgrades []carddata.UpgradeCost, now time.Time,
+	pilots []carddata.PilotCost, upgrades []carddata.UpgradeCost, restricted []carddata.RestrictedEntry, now time.Time,
 ) (bool, error) {
 	date := sql.NullString{String: effectiveDate.Format(time.DateOnly), Valid: true}
-	return s.importPublishedPoints(ctx, sourceXWA, xwaMaxListPoints, label, date, pilots, upgrades, now)
+	return s.importPublishedPoints(ctx, sourceXWA, xwaMaxListPoints, label, date, pilots, upgrades, restricted, now)
 }
 
 // importPublishedPoints records a published points version. effectiveDate is NULL for AMG, whose
 // card data names no release date.
 func (s *Store) importPublishedPoints(
 	ctx context.Context, source string, maxListPoints int, label string, effectiveDate sql.NullString,
-	pilots []carddata.PilotCost, upgrades []carddata.UpgradeCost, now time.Time,
+	pilots []carddata.PilotCost, upgrades []carddata.UpgradeCost, restricted []carddata.RestrictedEntry, now time.Time,
 ) (bool, error) {
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
@@ -109,7 +121,10 @@ func (s *Store) importPublishedPoints(
 	if err := insertUpgradeCosts(ctx, tx, versionID, upgrades); err != nil {
 		return false, err
 	}
-	if err := checkCosts(ctx, tx, versionID); err != nil {
+	if err := insertRestrictedEntries(ctx, tx, versionID, restricted); err != nil {
+		return false, err
+	}
+	if err := checkAgainstCards(ctx, tx, versionID); err != nil {
 		return false, fmt.Errorf("points version %q: %w", label, err)
 	}
 	return true, tx.Commit()
@@ -140,17 +155,30 @@ func insertUpgradeCosts(ctx context.Context, tx *sql.Tx, versionID int64, costs 
 	return nil
 }
 
-func checkCosts(ctx context.Context, tx *sql.Tx, versionID int64) error {
-	for _, check := range costChecks {
-		var xws string
-		err := tx.QueryRowContext(ctx, check.query, versionID).Scan(&xws)
+func insertRestrictedEntries(ctx context.Context, tx *sql.Tx, versionID int64, entries []carddata.RestrictedEntry) error {
+	for _, e := range entries {
+		if _, err := tx.ExecContext(ctx, `
+			INSERT INTO restricted_entries (version_id, faction, kind, ship_or_type, name, max_copies)
+			VALUES (?, ?, ?, ?, ?, ?)`,
+			versionID, e.Faction, e.Kind, e.ShipOrType, e.Name, e.MaxCopies,
+		); err != nil {
+			return fmt.Errorf("inserting restricted %s %q: %w", e.Kind, e.Name, err)
+		}
+	}
+	return nil
+}
+
+func checkAgainstCards(ctx context.Context, tx *sql.Tx, versionID int64) error {
+	for _, check := range cardChecks {
+		var card string
+		err := tx.QueryRowContext(ctx, check.query, versionID).Scan(&card)
 		if err == sql.ErrNoRows {
 			continue
 		}
 		if err != nil {
 			return err
 		}
-		return fmt.Errorf("%s %q", check.problem, xws)
+		return fmt.Errorf("%s %q", check.problem, card)
 	}
 	return nil
 }
@@ -166,6 +194,7 @@ type PointsVersion struct {
 	MaxListPoints int
 	Pilots        []carddata.PilotCost
 	Upgrades      []carddata.UpgradeCost
+	Restricted    []carddata.RestrictedEntry
 }
 
 // LatestPublishedPointsVersion returns source's most recently published points version, or
@@ -192,6 +221,9 @@ func (s *Store) LatestPublishedPointsVersion(ctx context.Context, source string)
 		return nil, err
 	}
 	if v.Upgrades, err = listUpgradeCosts(ctx, s.db, id); err != nil {
+		return nil, err
+	}
+	if v.Restricted, err = listRestrictedEntries(ctx, s.db, id); err != nil {
 		return nil, err
 	}
 	return v, nil
@@ -243,4 +275,24 @@ func listUpgradeCosts(ctx context.Context, db *sql.DB, versionID int64) ([]cardd
 		costs = append(costs, c)
 	}
 	return costs, rows.Err()
+}
+
+func listRestrictedEntries(ctx context.Context, db *sql.DB, versionID int64) ([]carddata.RestrictedEntry, error) {
+	rows, err := db.QueryContext(ctx, `
+		SELECT faction, kind, ship_or_type, name, max_copies FROM restricted_entries
+		WHERE version_id = ? ORDER BY kind, faction, ship_or_type, name`, versionID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var entries []carddata.RestrictedEntry
+	for rows.Next() {
+		var e carddata.RestrictedEntry
+		if err := rows.Scan(&e.Faction, &e.Kind, &e.ShipOrType, &e.Name, &e.MaxCopies); err != nil {
+			return nil, err
+		}
+		entries = append(entries, e)
+	}
+	return entries, rows.Err()
 }

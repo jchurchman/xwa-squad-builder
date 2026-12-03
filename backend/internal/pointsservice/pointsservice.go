@@ -50,12 +50,13 @@ func (s *Service) GetPointsVersion(ctx context.Context, req *pointsv1.GetPointsV
 
 func pointsVersionToProto(v *store.PointsVersion) *pointsv1.PointsVersion {
 	out := &pointsv1.PointsVersion{
-		Source:        v.Source,
-		Label:         v.Label,
-		EffectiveDate: v.EffectiveDate,
-		MaxListPoints: int32(v.MaxListPoints),
-		PilotCosts:    make([]*pointsv1.PilotCost, 0, len(v.Pilots)),
-		UpgradeCosts:  make([]*pointsv1.UpgradeCost, 0, len(v.Upgrades)),
+		Source:            v.Source,
+		Label:             v.Label,
+		EffectiveDate:     v.EffectiveDate,
+		MaxListPoints:     int32(v.MaxListPoints),
+		PilotCosts:        make([]*pointsv1.PilotCost, 0, len(v.Pilots)),
+		UpgradeCosts:      make([]*pointsv1.UpgradeCost, 0, len(v.Upgrades)),
+		RestrictedEntries: make([]*pointsv1.RestrictedEntry, 0, len(v.Restricted)),
 	}
 	for _, p := range v.Pilots {
 		out.PilotCosts = append(out.PilotCosts, &pointsv1.PilotCost{
@@ -68,6 +69,15 @@ func pointsVersionToProto(v *store.PointsVersion) *pointsv1.PointsVersion {
 	}
 	for _, u := range v.Upgrades {
 		out.UpgradeCosts = append(out.UpgradeCosts, upgradeCostToProto(u))
+	}
+	for _, e := range v.Restricted {
+		out.RestrictedEntries = append(out.RestrictedEntries, &pointsv1.RestrictedEntry{
+			Faction:    e.Faction,
+			Kind:       string(e.Kind),
+			ShipOrType: e.ShipOrType,
+			Name:       e.Name,
+			MaxCopies:  int32(e.MaxCopies),
+		})
 	}
 	return out
 }

@@ -74,3 +74,27 @@ func TestGetPointsVersionConvertsCosts(t *testing.T) {
 		t.Errorf("unpriced upgrade = %v, want no cost", unpriced)
 	}
 }
+
+func TestGetPointsVersionConvertsRestrictedEntries(t *testing.T) {
+	svc := New(fakeVersions{version: &store.PointsVersion{
+		Source: "xwa", Label: "50P 2.1.1 @bb6f2af", MaxListPoints: 50,
+		Restricted: []carddata.RestrictedEntry{{
+			Faction: "scumandvillainy", Kind: carddata.RestrictedPilot, ShipOrType: "M3-A Interceptor",
+			Name: "Cartel Spacer", MaxCopies: 3,
+		}},
+	}})
+
+	res, err := svc.GetPointsVersion(context.Background(), &pointsv1.GetPointsVersionRequest{Source: "xwa"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	entries := res.GetVersion().GetRestrictedEntries()
+	if len(entries) != 1 {
+		t.Fatalf("restricted entries = %v, want one", entries)
+	}
+	e := entries[0]
+	if e.GetFaction() != "scumandvillainy" || e.GetKind() != "Pilot" || e.GetShipOrType() != "M3-A Interceptor" ||
+		e.GetName() != "Cartel Spacer" || e.GetMaxCopies() != 3 {
+		t.Errorf("restricted entry = %v, want Cartel Spacer limited to 3 in Scum", e)
+	}
+}

@@ -4,8 +4,8 @@ package xwa.points.v1;
 
 option go_package = "github.com/jchurchman/xwa-squad-builder/backend/gen/xwa/points/v1;pointsv1";
 
-// PointsService serves points versions: costs, loadout values, and upgrade slots for each card
-// (docs/architecture.md, D4).
+// PointsService serves points versions: costs, loadout values, and upgrade slots for each card,
+// and the restricted list (docs/architecture.md, D4).
 service PointsService {
   // GetPointsVersion returns a source's newest published points version.
   rpc GetPointsVersion(GetPointsVersionRequest) returns (GetPointsVersionResponse);
@@ -30,6 +30,8 @@ message PointsVersion {
   int32 max_list_points = 4;
   repeated PilotCost pilot_costs = 5;
   repeated UpgradeCost upgrade_costs = 6;
+  // XWA's restricted list. AMG versions have none.
+  repeated RestrictedEntry restricted_entries = 7;
 }
 
 message PilotCost {
@@ -52,4 +54,18 @@ message UpgradeCost {
   optional int32 cost = 3;
   // Formats the upgrade is legal in: "standard", "extended", "epic".
   repeated string formats = 4;
+}
+
+// A restricted list entry works by card name, not XWS ID: every pilot and upgrade with that name
+// counts toward max_copies.
+message RestrictedEntry {
+  // A faction XWS ID, or "Generic" for every faction.
+  string faction = 1;
+  // "Pilot" or "Upgrade".
+  string kind = 2;
+  // The pilot's ship or the upgrade's type, e.g. "M3-A Interceptor" or "Talent".
+  string ship_or_type = 3;
+  string name = 4;
+  // The most cards with this name a list may hold.
+  int32 max_copies = 5;
 }

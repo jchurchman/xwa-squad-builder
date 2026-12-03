@@ -37,3 +37,16 @@ CREATE TABLE IF NOT EXISTS upgrade_costs (
   formats TEXT NOT NULL,
   PRIMARY KEY (version_id, upgrade_xws, faction)
 );
+
+-- A points version's restricted list (docs/architecture.md, D4). It names cards, not XWS IDs:
+-- every pilot and upgrade with that name counts toward max_copies. faction is a faction XWS ID or
+-- 'Generic' for every faction.
+CREATE TABLE IF NOT EXISTS restricted_entries (
+  version_id INTEGER NOT NULL REFERENCES points_versions (id),
+  faction TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('Pilot', 'Upgrade')),
+  ship_or_type TEXT NOT NULL,
+  name TEXT NOT NULL,
+  max_copies INTEGER NOT NULL CHECK (max_copies > 0),
+  PRIMARY KEY (version_id, faction, kind, ship_or_type, name)
+);
