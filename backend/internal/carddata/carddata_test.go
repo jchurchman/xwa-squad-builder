@@ -143,15 +143,15 @@ func TestLoadAMGPoints(t *testing.T) {
 	want := AMGPoints{
 		DataVersion: "3.9.1",
 		Pilots: []PilotCost{
-			{PilotXWS: "sabinewren-tielnfighter", Cost: 4, Loadout: 8, Formats: []string{FormatEpic}},
+			{PilotXWS: "sabinewren-tielnfighter", Cost: 4, Loadout: 8, Formats: []Format{FormatEpic}},
 			{
 				PilotXWS: "lukeskywalker", Cost: 6, Loadout: 10, Slots: []string{"Force Power", "Astromech"},
-				Formats: []string{FormatStandard, FormatExtended, FormatEpic},
+				Formats: []Format{FormatStandard, FormatExtended, FormatEpic},
 			},
 			{PilotXWS: "blacksquadronace", Cost: 3},
 		},
 		Upgrades: []UpgradeCost{
-			{UpgradeXWS: "000", Cost: intPtr(3), Formats: []string{FormatExtended, FormatEpic}},
+			{UpgradeXWS: "000", Cost: intPtr(3), Formats: []Format{FormatExtended, FormatEpic}},
 			{UpgradeXWS: "combatboardingtube"},
 			{UpgradeXWS: "delta7b"},
 		},

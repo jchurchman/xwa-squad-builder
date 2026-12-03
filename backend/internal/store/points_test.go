@@ -18,14 +18,14 @@ var testImportTime = time.Date(2026, 11, 15, 12, 0, 0, 0, time.UTC)
 // testAMGPoints prices every card in testCards. Admiral Ozzel is standard-loadout-only, so it has
 // no cost.
 func testAMGPoints() carddata.AMGPoints {
-	allFormats := []string{carddata.FormatStandard, carddata.FormatExtended, carddata.FormatEpic}
+	allFormats := []carddata.Format{carddata.FormatStandard, carddata.FormatExtended, carddata.FormatEpic}
 	return carddata.AMGPoints{
 		DataVersion: "3.9.1",
 		Pilots: []carddata.PilotCost{
 			{PilotXWS: "lukeskywalker", Cost: 6, Loadout: 10, Slots: []string{"Force Power", "Astromech"}, Formats: allFormats},
 			{PilotXWS: "bluesquadronescort", Cost: 4, Loadout: 4, Slots: []string{"Astromech"}, Formats: allFormats},
 			{PilotXWS: "sabinewren-tielnfighter", Cost: 4, Formats: allFormats},
-			{PilotXWS: "blacksquadronace", Cost: 3, Loadout: 2, Formats: []string{carddata.FormatEpic}},
+			{PilotXWS: "blacksquadronace", Cost: 3, Loadout: 2, Formats: []carddata.Format{carddata.FormatEpic}},
 		},
 		Upgrades: []carddata.UpgradeCost{{UpgradeXWS: "000", Cost: intPtr(3), Formats: allFormats}},
 	}

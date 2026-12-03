@@ -9,11 +9,14 @@ import (
 // unpricedCost is the cost value the card data gives an upgrade AMG never priced.
 const unpricedCost = `"?"`
 
+// Format is a format a card can be legal in.
+type Format string
+
 // Formats a card can be legal in.
 const (
-	FormatStandard = "standard"
-	FormatExtended = "extended"
-	FormatEpic     = "epic"
+	FormatStandard Format = "standard"
+	FormatExtended Format = "extended"
+	FormatEpic     Format = "epic"
 )
 
 // AMGPoints is AMG's official points as recorded in the card data.
@@ -30,7 +33,7 @@ type PilotCost struct {
 	Cost     int
 	Loadout  int
 	Slots    []string
-	Formats  []string
+	Formats  []Format
 }
 
 // UpgradeCost is an upgrade's entry in a points version.
@@ -40,7 +43,7 @@ type UpgradeCost struct {
 	FactionXWS string
 	// Cost is nil for an upgrade AMG never priced. Such an upgrade is legal in no format.
 	Cost    *int
-	Formats []string
+	Formats []Format
 }
 
 type formatFlags struct {
@@ -157,8 +160,8 @@ func amgUpgradeEntryToCost(u amgUpgradeEntry) (UpgradeCost, error) {
 	return UpgradeCost{UpgradeXWS: u.XWS, Cost: &value, Formats: formatFlagsToFormats(u.formatFlags)}, nil
 }
 
-func formatFlagsToFormats(f formatFlags) []string {
-	var formats []string
+func formatFlagsToFormats(f formatFlags) []Format {
+	var formats []Format
 	if f.Standard {
 		formats = append(formats, FormatStandard)
 	}

@@ -3,6 +3,7 @@ package pointsservice
 import (
 	"context"
 	"errors"
+	"slices"
 	"testing"
 
 	"connectrpc.com/connect/v2"
@@ -46,9 +47,9 @@ func TestGetPointsVersionConvertsCosts(t *testing.T) {
 	three := 3
 	svc := New(fakeVersions{version: &store.PointsVersion{
 		Source: "amg", Label: "xwing-data2 3.9.1 @0dc446f", MaxListPoints: 20,
-		Pilots: []carddata.PilotCost{{PilotXWS: "lukeskywalker", Cost: 6, Loadout: 10, Slots: []string{"Talent"}, Formats: []string{"epic"}}},
+		Pilots: []carddata.PilotCost{{PilotXWS: "lukeskywalker", Cost: 6, Loadout: 10, Slots: []string{"Talent"}, Formats: []carddata.Format{carddata.FormatEpic}}},
 		Upgrades: []carddata.UpgradeCost{
-			{UpgradeXWS: "000", Cost: &three, Formats: []string{"epic"}},
+			{UpgradeXWS: "000", Cost: &three, Formats: []carddata.Format{carddata.FormatEpic}},
 			{UpgradeXWS: "combatboardingtube"},
 		},
 	}})
@@ -61,12 +62,13 @@ func TestGetPointsVersionConvertsCosts(t *testing.T) {
 	if v.GetLabel() != "xwing-data2 3.9.1 @0dc446f" || v.GetMaxListPoints() != 20 {
 		t.Errorf("version = %v", v)
 	}
-	if p := v.GetPilotCosts()[0]; p.GetCost() != 6 || p.GetLoadout() != 10 || p.GetSlots()[0] != "Talent" {
+	if p := v.GetPilotCosts()[0]; p.GetCost() != 6 || p.GetLoadout() != 10 || p.GetSlots()[0] != "Talent" ||
+		!slices.Equal(p.GetFormats(), []string{"epic"}) {
 		t.Errorf("pilot cost = %v", p)
 	}
 	priced, unpriced := v.GetUpgradeCosts()[0], v.GetUpgradeCosts()[1]
-	if priced.Cost == nil || priced.GetCost() != 3 {
-		t.Errorf("priced upgrade = %v, want cost 3", priced)
+	if priced.Cost == nil || priced.GetCost() != 3 || !slices.Equal(priced.GetFormats(), []string{"epic"}) {
+		t.Errorf("priced upgrade = %v, want cost 3 in epic", priced)
 	}
 	if unpriced.Cost != nil {
 		t.Errorf("unpriced upgrade = %v, want no cost", unpriced)

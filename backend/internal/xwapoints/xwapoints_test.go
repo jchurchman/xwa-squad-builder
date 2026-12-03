@@ -93,8 +93,8 @@ func TestLoad(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	all := []string{carddata.FormatStandard, carddata.FormatExtended, carddata.FormatEpic}
-	notStandard := []string{carddata.FormatExtended, carddata.FormatEpic}
+	all := []carddata.Format{carddata.FormatStandard, carddata.FormatExtended, carddata.FormatEpic}
+	notStandard := []carddata.Format{carddata.FormatExtended, carddata.FormatEpic}
 	want := &Points{
 		Release:       "50P 2.1.1",
 		EffectiveDate: time.Date(2026, 10, 11, 0, 0, 0, 0, time.UTC),

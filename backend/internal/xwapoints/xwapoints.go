@@ -165,15 +165,16 @@ func loadPilotCosts(fsys fs.FS, path string) ([]carddata.PilotCost, error) {
 }
 
 // pilotFormats reads a pilot's format flags, which XWA writes as "Yes" or "No".
-func pilotFormats(p pilotEntry) ([]string, error) {
+func pilotFormats(p pilotEntry) ([]carddata.Format, error) {
 	flags := []struct {
-		value, format string
+		value  string
+		format carddata.Format
 	}{
 		{p.Standard, carddata.FormatStandard},
 		{p.Extended, carddata.FormatExtended},
 		{p.Epic, carddata.FormatEpic},
 	}
-	var formats []string
+	var formats []carddata.Format
 	for _, f := range flags {
 		switch f.value {
 		case formatYes:
@@ -224,8 +225,8 @@ func loadUpgradeCosts(fsys fs.FS, path string, cards []carddata.Upgrade, points 
 	return nil
 }
 
-func upgradeFormats(u upgradeEntry) []string {
-	var formats []string
+func upgradeFormats(u upgradeEntry) []carddata.Format {
+	var formats []carddata.Format
 	if u.Standard {
 		formats = append(formats, carddata.FormatStandard)
 	}

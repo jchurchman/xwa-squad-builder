@@ -63,7 +63,7 @@ func pointsVersionToProto(v *store.PointsVersion) *pointsv1.PointsVersion {
 			Cost:     int32(p.Cost),
 			Loadout:  int32(p.Loadout),
 			Slots:    p.Slots,
-			Formats:  p.Formats,
+			Formats:  formatsToProto(p.Formats),
 		})
 	}
 	for _, u := range v.Upgrades {
@@ -73,10 +73,18 @@ func pointsVersionToProto(v *store.PointsVersion) *pointsv1.PointsVersion {
 }
 
 func upgradeCostToProto(u carddata.UpgradeCost) *pointsv1.UpgradeCost {
-	out := &pointsv1.UpgradeCost{UpgradeXws: u.UpgradeXWS, FactionXws: u.FactionXWS, Formats: u.Formats}
+	out := &pointsv1.UpgradeCost{UpgradeXws: u.UpgradeXWS, FactionXws: u.FactionXWS, Formats: formatsToProto(u.Formats)}
 	if u.Cost != nil {
 		cost := int32(*u.Cost)
 		out.Cost = &cost
+	}
+	return out
+}
+
+func formatsToProto(formats []carddata.Format) []string {
+	out := make([]string, 0, len(formats))
+	for _, f := range formats {
+		out = append(out, string(f))
 	}
 	return out
 }
