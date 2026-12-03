@@ -1,5 +1,5 @@
-import { SearchableSelect } from '@/components/common/SearchableSelect';
-import { useUpgradeSelect } from '@/hooks/useUpgradeSelect';
+import { SearchableSelect } from './SearchableSelect';
+import { useUpgradeSelect } from './useUpgradeSelect';
 
 import classes from './ShipForm.module.scss';
 

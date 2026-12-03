@@ -2,8 +2,7 @@ import type { PointsVersion, UpgradeCost } from '@/gen/xwa/points/v1/points_pb';
 
 import type { Format } from '@/types/format';
 import type { PointsIndex } from '@/types/points';
-
-import type { SquadShip } from './upgradeRules';
+import type { SquadShip } from '@/types/squad';
 
 /** The faction ID of an upgrade cost row that applies to every faction. */
 const ALL_FACTIONS = '';

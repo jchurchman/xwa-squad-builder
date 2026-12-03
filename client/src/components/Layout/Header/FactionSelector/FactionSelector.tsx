@@ -1,10 +1,11 @@
 import classNames from 'classnames';
 import { NavLink, useLocation, useParams } from 'react-router';
 
-import { FactionIcon } from '@/components/common/Icons/FactionIcon';
 import { FACTION } from '@/constants';
 import { useAppDispatch } from '@/hooks/state';
 import { newList } from '@/state/slices/listSlice';
+
+import { FactionIcon } from './FactionIcon';
 
 import classes from './FactionSelector.module.scss';
 

@@ -2,9 +2,8 @@ import { useCallback } from 'react';
 import { useSearchParams } from 'react-router';
 
 import { FORMAT_ORDER, FORMAT_PARAM } from '@/constants';
+import { useTypedParams } from '@/hooks/useTypedParams';
 import { FORMAT_NAMES } from '@/strings/formatNames';
-
-import { useTypedParams } from './useTypedParams';
 
 const FORMAT_OPTIONS = FORMAT_ORDER.map((format) => ({
   label: FORMAT_NAMES[format],

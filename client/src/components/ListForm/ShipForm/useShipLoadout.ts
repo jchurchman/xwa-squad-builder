@@ -1,8 +1,7 @@
 import { useMemo } from 'react';
 
+import { useSquad } from '@/hooks/useSquad';
 import { getLoadout, getLoadoutPoints } from '@/rules/pointsRules';
-
-import { useSquad } from './useSquad';
 
 /**
  * A ship's upgrade points and its pilot's loadout value. Undefined without a pilot, and for

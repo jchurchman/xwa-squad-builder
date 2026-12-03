@@ -1,8 +1,7 @@
 import { useMemo } from 'react';
 
+import { useSquad } from '@/hooks/useSquad';
 import { getListPoints } from '@/rules/pointsRules';
-
-import { useSquad } from './useSquad';
 
 /** The list's pilot points and the most the points version allows. */
 export function useListPoints() {

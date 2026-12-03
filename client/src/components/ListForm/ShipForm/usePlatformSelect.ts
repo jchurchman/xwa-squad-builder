@@ -1,15 +1,14 @@
 import { useCallback, useMemo } from 'react';
 
 import type { Ship } from '@/gen/xwa/cards/v1/cards_pb';
+import { useAppDispatch, useAppSelector } from '@/hooks/state';
+import { useFactionShips } from '@/hooks/useFactionShips';
+import { usePointsVersion } from '@/hooks/usePointsVersion';
+import { useTypedParams } from '@/hooks/useTypedParams';
 import { isPilotLegal } from '@/rules/pointsRules';
 import { selectShipById } from '@/state/selectors/list';
 import { choosePlatform } from '@/state/slices/listSlice';
 import { withDisallowedChoice } from '@/utils/withDisallowedChoice';
-
-import { useAppDispatch, useAppSelector } from './state';
-import { useFactionShips } from './useFactionShips';
-import { usePointsVersion } from './usePointsVersion';
-import { useTypedParams } from './useTypedParams';
 
 export function usePlatformSelect({ shipId }: { shipId: string }) {
   const dispatch = useAppDispatch();
