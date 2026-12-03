@@ -7,7 +7,7 @@ import type { SquadShip } from '@/types/squad';
 /** The faction ID of an upgrade cost row that applies to every faction. */
 const ALL_FACTIONS = '';
 
-/** Indexes a points version. With no version, nothing is priced. */
+/** With no version, nothing is priced. */
 export function indexPointsVersion(version: PointsVersion | undefined): PointsIndex {
   const upgrades = new Map<string, Map<string, UpgradeCost>>();
   for (const cost of version?.upgradeCosts ?? []) {
@@ -52,7 +52,6 @@ export function isUpgradeLegal(
   return row?.cost !== undefined && row.formats.includes(format);
 }
 
-/** Whether the points version allows the pilot in the format. */
 export function isPilotLegal(points: PointsIndex, pilotXws: string, format: Format): boolean {
   return points.pilots.get(pilotXws)?.formats.includes(format) ?? false;
 }

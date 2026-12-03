@@ -1,7 +1,4 @@
 // Command server runs the XWA Squad Builder API.
-//
-// TODO: serve the built client from this server too (architecture doc, D10). Until then,
-// `make start` runs the API only.
 package main
 
 import (
@@ -23,7 +20,6 @@ import (
 )
 
 const (
-	// apiPrefix matches the path the client's dev server proxies to this server.
 	apiPrefix         = "/api"
 	defaultPort       = "3001"
 	readHeaderTimeout = 10 * time.Second
@@ -44,7 +40,6 @@ func main() {
 	}
 	defer st.Close()
 
-	// Without card data every request would quietly return nothing, so refuse to start.
 	hasCards, err := st.HasCards(context.Background())
 	if err != nil {
 		log.Fatal(err)

@@ -192,17 +192,17 @@ func loadUpgradeCosts(fsys fs.FS, path string, cards []carddata.Upgrade, points 
 		return err
 	}
 
-	priced := map[string]string{} // card XWS ID -> XWA ID
+	xwaIDByCardXWS := map[string]string{}
 	for _, xwaID := range slices.Sorted(maps.Keys(entries)) {
 		u := entries[xwaID]
 		card, err := matchUpgrade(xwaID, u, cards)
 		if err != nil {
 			return fmt.Errorf("upgrade %q in %s: %w", xwaID, path, err)
 		}
-		if other, ok := priced[card.XWS]; ok {
+		if other, ok := xwaIDByCardXWS[card.XWS]; ok {
 			return fmt.Errorf("upgrades %q and %q in %s both match card %q", other, xwaID, path, card.XWS)
 		}
-		priced[card.XWS] = xwaID
+		xwaIDByCardXWS[card.XWS] = xwaID
 		if card.XWS != xwaID {
 			points.Renamed = append(points.Renamed, Rename{XWAID: xwaID, CardXWS: card.XWS})
 		}
@@ -215,7 +215,7 @@ func loadUpgradeCosts(fsys fs.FS, path string, cards []carddata.Upgrade, points 
 	}
 
 	for _, card := range cards {
-		if _, ok := priced[card.XWS]; ok || card.StandardLoadoutOnly {
+		if _, ok := xwaIDByCardXWS[card.XWS]; ok || card.StandardLoadoutOnly {
 			continue
 		}
 		points.Unpriced = append(points.Unpriced, card.XWS)
@@ -240,9 +240,9 @@ func upgradeFormats(u upgradeEntry) []string {
 
 // matchUpgrade finds the card an XWA upgrade prices: the card with its front side's name and
 // primary slot. Among several, it prefers cards that are not standard-loadout-only, then cards
-// with the same faction restriction, then the card with XWA's ID. The card data names some two-sided cards after neither side
-// (e.g. "Pivot Wing", or "Palpatine/Sidious"), so with no card of that name it takes the card with
-// XWA's ID and the same primary slot.
+// with the same faction restriction, then the card with XWA's ID. The card data names some
+// two-sided cards after neither side (e.g. "Pivot Wing", or "Palpatine/Sidious"), so with no card
+// of that name it takes the card with XWA's ID and the same primary slot.
 func matchUpgrade(xwaID string, u upgradeEntry, cards []carddata.Upgrade) (carddata.Upgrade, error) {
 	if len(u.Slots) == 0 {
 		return carddata.Upgrade{}, fmt.Errorf("no slots")

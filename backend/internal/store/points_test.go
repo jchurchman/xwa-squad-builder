@@ -240,7 +240,6 @@ func TestLatestPublishedPointsVersion(t *testing.T) {
 	if got.Label != "newer" || got.MaxListPoints != 20 || got.EffectiveDate != "" {
 		t.Errorf("version = %q %d %q, want newer 20 \"\"", got.Label, got.MaxListPoints, got.EffectiveDate)
 	}
-	// Rows come back sorted by XWS ID.
 	wantPilots := []string{"blacksquadronace", "bluesquadronescort", "lukeskywalker", "sabinewren-tielnfighter"}
 	for i, p := range got.Pilots {
 		if p.PilotXWS != wantPilots[i] {

@@ -10,9 +10,6 @@ import (
 const unpricedCost = `"?"`
 
 // Formats a card can be legal in.
-//
-// TODO: introduce `type Format string`, type these constants as Format, and use []Format for
-// PilotCost.Formats and UpgradeCost.Formats instead of []string.
 const (
 	FormatStandard = "standard"
 	FormatExtended = "extended"
@@ -97,7 +94,6 @@ func loadAMGPilotCosts(fsys fs.FS, m manifest) ([]PilotCost, error) {
 			for _, p := range sf.Pilots {
 				switch {
 				case p.Cost == nil && len(formatFlagsToFormats(p.formatFlags)) == 0:
-					// Not an AMG card, e.g. one only XWA released: legal in no AMG format.
 					costs = append(costs, PilotCost{PilotXWS: p.XWS})
 				case p.Cost == nil:
 					return nil, fmt.Errorf("pilot %q in %s has no cost", p.XWS, path)

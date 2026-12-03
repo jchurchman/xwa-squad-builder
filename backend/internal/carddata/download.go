@@ -107,7 +107,7 @@ func writeFile(path string, r io.Reader) error {
 		return err
 	}
 	if _, err := io.Copy(f, r); err != nil {
-		_ = f.Close() // the copy error is the one worth returning
+		_ = f.Close()
 		return err
 	}
 	return f.Close()

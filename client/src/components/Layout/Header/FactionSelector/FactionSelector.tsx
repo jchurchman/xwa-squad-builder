@@ -23,7 +23,6 @@ const SELECTOR_ORDER: Faction[] = [
 
 export function FactionSelector() {
   const { lang } = useParams();
-  // Keep the query string (e.g. the format) when switching faction.
   const { search } = useLocation();
   const dispatch = useAppDispatch();
 

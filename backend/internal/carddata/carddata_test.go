@@ -120,8 +120,6 @@ func TestLoadUpgrades(t *testing.T) {
 		{XWS: "combatboardingtube", Name: "Combat Boarding Tube", Slots: []string{"Command"}},
 		{
 			XWS: "delta7b", Name: "Delta-7B", Slots: []string{"Configuration"},
-			// Front side only; the linked action is not read, and the lower-case slot is
-			// spelled as Luke's Astromech slot is.
 			Grants: Grants{
 				Actions:    []Action{{Type: "Boost", Difficulty: "White"}},
 				Arcs:       []string{"Single Turret Arc"},
@@ -152,8 +150,6 @@ func TestLoadAMGPoints(t *testing.T) {
 			},
 			{PilotXWS: "blacksquadronace", Cost: 3},
 		},
-		// Admiral Ozzel is standard-loadout-only, so it has no cost and no row. Combat Boarding Tube
-		// is priced "?" and Delta-7B has no cost and no legal format, so both are unpriced rows.
 		Upgrades: []UpgradeCost{
 			{UpgradeXWS: "000", Cost: intPtr(3), Formats: []string{FormatExtended, FormatEpic}},
 			{UpgradeXWS: "combatboardingtube"},
@@ -167,7 +163,6 @@ func TestLoadAMGPoints(t *testing.T) {
 
 func TestLoadAMGPointsRecordsNonAMGPilotAsIllegal(t *testing.T) {
 	fsys := testFS()
-	// An XWA-only pilot: no AMG cost and no AMG format.
 	fsys["data/pilots/empire/tie.json"] = &fstest.MapFile{Data: []byte(
 		`{"xws": "tielnfighter", "name": "TIE/ln Fighter", "pilots": [{"xws": "zeta5-evacuationofdqar", "name": "Zeta 5", "initiative": 2, "loadout": 6, "slots": ["Talent"], "standard": false, "extended": false, "epic": false}]}`,
 	)}

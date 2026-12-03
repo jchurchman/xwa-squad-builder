@@ -5,7 +5,6 @@ import { pointsServiceClient } from '@/api/pointsService';
 import type { Ship, Upgrade } from '@/gen/xwa/cards/v1/cards_pb';
 import type { PointsVersion } from '@/gen/xwa/points/v1/points_pb';
 
-// Endpoints call the generated Connect clients instead of building HTTP requests themselves.
 export const api = createApi({
   baseQuery: fakeBaseQuery<string>(),
   endpoints: (builder) => ({

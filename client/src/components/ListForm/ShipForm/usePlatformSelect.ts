@@ -18,7 +18,6 @@ export function usePlatformSelect({ shipId }: { shipId: string }) {
   const { format } = useTypedParams();
   const selected = useAppSelector((state) => selectShipById(state, shipId)?.platformXws);
 
-  // Ships with no pilot legal in the format are left out.
   const options = useMemo(() => {
     const toOption = (ship: Ship) => ({ label: ship.name, value: ship.xws });
     const legal = ships

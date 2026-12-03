@@ -18,7 +18,6 @@ import (
 //go:embed schema.sql
 var cardSchema string
 
-// Store wraps the database connection.
 type Store struct {
 	db *sql.DB
 }
@@ -43,7 +42,6 @@ func Open(path string) (*Store, error) {
 	return &Store{db: db}, nil
 }
 
-// Close closes the database.
 func (s *Store) Close() error {
 	return s.db.Close()
 }
@@ -63,7 +61,7 @@ func (s *Store) ReplaceCards(ctx context.Context, cards *carddata.Cards) error {
 	for _, ship := range cards.Ships {
 		if _, err := tx.ExecContext(ctx,
 			"INSERT INTO ships (xws, name, size, actions, arcs) VALUES (?, ?, ?, ?, ?)",
-			ship.XWS, ship.Name, ship.Size, toJSON(ship.Actions), toJSON(ship.Arcs),
+			ship.XWS, ship.Name, ship.Size, mustMarshalJSON(ship.Actions), mustMarshalJSON(ship.Arcs),
 		); err != nil {
 			return fmt.Errorf("inserting ship %q: %w", ship.XWS, err)
 		}
@@ -74,9 +72,9 @@ func (s *Store) ReplaceCards(ctx context.Context, cards *carddata.Cards) error {
 			INSERT INTO pilots (xws, name, initiative, limited, ship_xws, faction_xws, slots,
 				standard_loadout, keywords, ship_ability, ship_actions, force_sides)
 			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-			p.XWS, p.Name, p.Initiative, p.Limited, p.ShipXWS, p.FactionXWS, toJSON(p.Slots),
-			toJSON(p.StandardLoadout), toJSON(p.Keywords), p.ShipAbility, toJSON(p.ShipActions),
-			toJSON(p.ForceSides),
+			p.XWS, p.Name, p.Initiative, p.Limited, p.ShipXWS, p.FactionXWS, mustMarshalJSON(p.Slots),
+			mustMarshalJSON(p.StandardLoadout), mustMarshalJSON(p.Keywords), p.ShipAbility, mustMarshalJSON(p.ShipActions),
+			mustMarshalJSON(p.ForceSides),
 		); err != nil {
 			return fmt.Errorf("inserting pilot %q: %w", p.XWS, err)
 		}
@@ -86,8 +84,8 @@ func (s *Store) ReplaceCards(ctx context.Context, cards *carddata.Cards) error {
 		if _, err := tx.ExecContext(ctx, `
 			INSERT INTO upgrades (xws, name, limited, standard_loadout_only, slots, restrictions, grants)
 			VALUES (?, ?, ?, ?, ?, ?, ?)`,
-			u.XWS, u.Name, u.Limited, u.StandardLoadoutOnly, toJSON(u.Slots), toJSON(u.Restrictions),
-			toJSON(u.Grants),
+			u.XWS, u.Name, u.Limited, u.StandardLoadoutOnly, mustMarshalJSON(u.Slots), mustMarshalJSON(u.Restrictions),
+			mustMarshalJSON(u.Grants),
 		); err != nil {
 			return fmt.Errorf("inserting upgrade %q: %w", u.XWS, err)
 		}
@@ -212,10 +210,9 @@ func decodeJSONColumns(columns ...jsonColumn) error {
 	return nil
 }
 
-func toJSON(v any) string {
+func mustMarshalJSON(v any) string {
 	data, err := json.Marshal(v)
 	if err != nil {
-		// Only plain slices and structs are stored, which always marshal.
 		panic(fmt.Sprintf("marshaling %T: %v", v, err))
 	}
 	return string(data)

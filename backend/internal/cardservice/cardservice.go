@@ -23,7 +23,6 @@ type Service struct {
 	cards CardStore
 }
 
-// New returns a Service backed by cards.
 func New(cards CardStore) *Service {
 	return &Service{cards: cards}
 }
@@ -47,7 +46,6 @@ func (s *Service) ListShips(ctx context.Context, req *cardsv1.ListShipsRequest) 
 	return res, nil
 }
 
-// ListUpgrades returns every upgrade card.
 func (s *Service) ListUpgrades(ctx context.Context, _ *cardsv1.ListUpgradesRequest) (*cardsv1.ListUpgradesResponse, error) {
 	upgrades, err := s.cards.ListUpgrades(ctx)
 	if err != nil {

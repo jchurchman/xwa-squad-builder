@@ -31,6 +31,19 @@
     keeps its shared homes at the top of `client/src`: `constants.ts`, `types/`, `hooks/`, and
     `components/`. In practice, shared code moves there.
 
+## Comments
+
+- Code should explain itself. A comment earns its place only when it carries something the code
+  cannot. When code needs a comment to be understood, rename or extract until it does not.
+- Doc comments (`/** … */` in TypeScript, Go doc comments) stay when they carry a contract the
+  signature cannot: units, invariants, domain meaning, or why a caller should care. One that only
+  restates the name is noise; delete it.
+- Decisions and their reasons go in [architecture.md](../architecture.md), not in comments.
+- Workarounds and "TODO" notes become issues, not comments.
+- Client ESLint (`local/no-non-doc-comments`) rejects every comment except `/** … */` doc comments
+  and tool directives (`eslint-disable…`, `@ts-expect-error`, triple-slash references). Comments
+  recorded in `client/eslint-suppressions.json` predate the rule; they can only be removed.
+
 ## Naming
 
 - Types, interfaces, and components: `PascalCase`

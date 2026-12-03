@@ -61,9 +61,6 @@ func (s *Store) ImportAMGPoints(ctx context.Context, label string, points cardda
 // ImportXWAPoints records XWA points as a published XWA points version named label, with XWA's
 // 50-point list size and the release's effective date. Like ImportAMGPoints, labels name the commit
 // the points came from, so a label that already exists changes nothing and returns false.
-//
-// Temporary: until XWA's points team edits drafts here (D4), XWA points are imported from XWA's
-// points repository, published as-is.
 func (s *Store) ImportXWAPoints(
 	ctx context.Context, label string, effectiveDate time.Time,
 	pilots []carddata.PilotCost, upgrades []carddata.UpgradeCost, now time.Time,
@@ -123,7 +120,7 @@ func insertPilotCosts(ctx context.Context, tx *sql.Tx, versionID int64, costs []
 		if _, err := tx.ExecContext(ctx, `
 			INSERT INTO pilot_costs (version_id, pilot_xws, cost, loadout, slots, formats)
 			VALUES (?, ?, ?, ?, ?, ?)`,
-			versionID, c.PilotXWS, c.Cost, c.Loadout, toJSON(c.Slots), toJSON(c.Formats),
+			versionID, c.PilotXWS, c.Cost, c.Loadout, mustMarshalJSON(c.Slots), mustMarshalJSON(c.Formats),
 		); err != nil {
 			return fmt.Errorf("inserting cost for pilot %q: %w", c.PilotXWS, err)
 		}
@@ -135,7 +132,7 @@ func insertUpgradeCosts(ctx context.Context, tx *sql.Tx, versionID int64, costs 
 	for _, c := range costs {
 		if _, err := tx.ExecContext(ctx, `
 			INSERT INTO upgrade_costs (version_id, upgrade_xws, faction, cost, formats) VALUES (?, ?, ?, ?, ?)`,
-			versionID, c.UpgradeXWS, c.FactionXWS, c.Cost, toJSON(c.Formats),
+			versionID, c.UpgradeXWS, c.FactionXWS, c.Cost, mustMarshalJSON(c.Formats),
 		); err != nil {
 			return fmt.Errorf("inserting cost for upgrade %q: %w", c.UpgradeXWS, err)
 		}

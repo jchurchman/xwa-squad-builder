@@ -199,10 +199,8 @@ describe('fitUpgradesToGrantedSlots', () => {
   });
 
   it('repeats until dropping upgrades changes nothing', () => {
-    // Havoc removes the Crew slot, dropping the crew that granted the Torpedo slot, and with it
-    // the torpedo.
-    const torpedoCrew = makeSlotGranting('torpedocrew', 'Crew', [['Torpedo', 1]]);
-    const upgrades = { 'crew-0': torpedoCrew, 'title-0': havoc, 'torpedo-0': torpedo };
+    const crewGrantingTorpedoSlot = makeSlotGranting('torpedocrew', 'Crew', [['Torpedo', 1]]);
+    const upgrades = { 'crew-0': crewGrantingTorpedoSlot, 'title-0': havoc, 'torpedo-0': torpedo };
     expect(fitUpgradesToGrantedSlots(['Crew', 'Title'], upgrades)).toEqual({
       slots: ['Title', 'Sensor'],
       upgrades: { 'title-0': havoc },
@@ -338,7 +336,6 @@ describe('canEquipUpgrade', () => {
 
   it('enforces name limits across pilots and upgrades', () => {
     const squad = [makeSquadShip('a', yt1300, han)];
-    // The Han Solo pilot is already in the squad, so the Han Solo crew card is not allowed.
     expect(canEquipUpgrade(hanCrew, makeContext(squad))).toBe(false);
     expect(canEquipUpgrade(chewbaccaCrew, makeContext(squad))).toBe(true);
   });
@@ -446,7 +443,6 @@ describe('getUpgradeOptions', () => {
 
   it('lists only upgrades that fit what is left of the loadout, ignoring the slot being chosen', () => {
     const squad = [makeSquadShip('a', yt1300, han, { 'crew-0': hanCrew, 'gunner-0': r2d2 })];
-    // r2d2 uses 4 of the 10 loadout; the 4 in crew-0 is being replaced, so 6 is left.
     expect(getOptionNames(makePoints(10), makeContext(squad))).toEqual(['Chewbacca']);
     expect(getOptionNames(makePoints(9), makeContext(squad))).toEqual([]);
   });
