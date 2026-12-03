@@ -343,7 +343,9 @@ Protobuf files define every request and response. Code generated from them repla
 Setup:
 
 - `.proto` files live in a top-level `proto/` directory.
-- The Buf CLI runs code generation for both languages from one config.
+- The Buf CLI runs code generation for both languages from one config, `buf.gen.yaml`. Its
+  plugins run locally, not from buf.build: the Go plugins are tools in `backend/go.mod`, and
+  `protoc-gen-es` is a dev dependency in `client/package.json`.
 - The client keeps RTK Query for caching. Its endpoints call the generated Connect client from a
   `queryFn` instead of using `fetchBaseQuery`.
 
