@@ -160,7 +160,6 @@ func TestReplaceCardsCanRunTwice(t *testing.T) {
 func TestReplaceCardsRecreatesOutdatedTables(t *testing.T) {
 	ctx := context.Background()
 	st := openTestStore(t)
-	// A ships table from an older schema, missing the name column.
 	if _, err := st.db.ExecContext(ctx, "CREATE TABLE ships (xws TEXT PRIMARY KEY)"); err != nil {
 		t.Fatal(err)
 	}

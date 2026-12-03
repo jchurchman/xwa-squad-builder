@@ -26,8 +26,6 @@ export function ListForm() {
   const shipIds = useSelector(selectShipOrderIds);
   const dispatch = useAppDispatch();
 
-  // A list belongs to one faction. Start a new one whenever the faction in the URL changes,
-  // including through the browser's Back and Forward buttons.
   useEffect(() => {
     dispatch(newList());
   }, [faction, dispatch]);

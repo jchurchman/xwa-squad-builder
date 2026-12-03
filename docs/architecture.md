@@ -237,6 +237,8 @@ Login uses Discord OAuth. Roles are cumulative; each includes everything above i
   link opened by someone who is not a tester shows the list priced with published points.
 - XWS has no field for a points version. If one is needed in exported lists, that is a candidate
   contribution to xws-spec.
+- **A list belongs to one faction.** The client starts a new list whenever the faction in the URL
+  changes, including through the browser's Back and Forward buttons.
 
 ### D8. Rules are declarative data, evaluated in both client and backend — Accepted
 
@@ -300,6 +302,8 @@ Evaluation:
   each ship shows its loadout used. A choice that becomes illegal stays, marked "(not allowed)".
   List size is shown but not enforced. Standard loadout pilots show their fixed upgrades from the
   card data's `standardLoadout`.
+- The client shows upgrade slots in YASB's order, using the card data's slot names; slot types
+  YASB did not have come last.
 
 Open within D8:
 
@@ -330,6 +334,9 @@ hosting possible later:
 - one Go binary that also serves the built client;
 - SQLite through a pure-Go driver (e.g. `modernc.org/sqlite`), so builds need no C toolchain;
 - configuration through environment variables only.
+
+In development, the Vite dev server proxies `/api` to the Go backend, which serves the API under
+that prefix.
 
 ## Not yet addressed
 

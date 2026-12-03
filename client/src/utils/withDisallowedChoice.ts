@@ -1,6 +1,5 @@
 import { notAllowedLabel } from '@/strings/legality';
 
-/** One option in a select, e.g. a pilot or upgrade. */
 interface SelectOption {
   label: string;
   value: string;

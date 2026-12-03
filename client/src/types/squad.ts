@@ -1,6 +1,6 @@
 import type { Pilot, Ship, Upgrade } from '@/gen/xwa/cards/v1/cards_pb';
 
-// e.g. "force-power-0", "crew-1"
+/** A slot type and its index among slots of that type, e.g. "crew-1". */
 export type SlotId = string;
 
 /** One ship in the squad, resolved to its cards. */

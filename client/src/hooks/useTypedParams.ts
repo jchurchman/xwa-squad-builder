@@ -8,6 +8,7 @@ import type { Faction } from '@/types/faction';
 import type { Format } from '@/types/format';
 
 const DEFAULT_LANG = 'en';
+const DEFAULT_FACTION = FACTION.REBELS;
 const DEFAULT_FORMAT = FORMAT.STANDARD;
 
 interface RouteParams {
@@ -21,9 +22,8 @@ export function useTypedParams(): RouteParams {
   const [searchParams] = useSearchParams();
   const format = searchParams.get(FORMAT_PARAM);
 
-  // Layout redirects unknown factions, so the fallback only applies outside the faction routes.
   return {
-    faction: isFaction(params.faction) ? params.faction : FACTION.REBELS,
+    faction: isFaction(params.faction) ? params.faction : DEFAULT_FACTION,
     format: isFormat(format) ? format : DEFAULT_FORMAT,
     lang: params.lang || DEFAULT_LANG,
   };

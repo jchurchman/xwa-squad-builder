@@ -11,7 +11,6 @@ export const FACTION = {
   SEPARATISTS: 'separatist-alliance',
 } as const;
 
-// Maps faction IDs to the XWS faction IDs the backend expects.
 export const FACTION_XWS: Record<Faction, string> = Object.freeze({
   [FACTION.EMPIRE]: 'galacticempire',
   [FACTION.FIRST_ORDER]: 'firstorder',
@@ -29,9 +28,6 @@ export const FORMAT = {
   STANDARD: 'standard',
 } as const;
 
-// The formats XWA points offer, in display order. XWA's data also flags Extended legality, but XWA
-// plays only Standard and Epic. AMG offers all three; switch this along with POINTS_SOURCE.
 export const FORMAT_ORDER = Object.freeze([FORMAT.STANDARD, FORMAT.EPIC]);
 
-// The query parameter that holds the list's format, e.g. "?format=extended".
 export const FORMAT_PARAM = 'format';

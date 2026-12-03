@@ -26,7 +26,6 @@ type Service struct {
 	versions VersionReader
 }
 
-// New returns a Service backed by versions.
 func New(versions VersionReader) *Service {
 	return &Service{versions: versions}
 }

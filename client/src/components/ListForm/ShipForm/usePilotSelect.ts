@@ -18,7 +18,6 @@ export function usePilotSelect({ shipId }: { shipId: string }) {
   const { format } = useTypedParams();
   const ship = useAppSelector((state) => selectShipById(state, shipId));
 
-  // The backend already sorts pilots by initiative, then name.
   const options = useMemo(() => {
     const pilots = ships.find((s) => s.xws === ship?.platformXws)?.pilots ?? [];
     const legal = pilots

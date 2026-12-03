@@ -32,13 +32,12 @@ type Ship struct {
 
 // Pilot is a pilot card. Each pilot belongs to exactly one ship and one faction.
 type Pilot struct {
-	XWS        string
-	Name       string
-	Initiative int
-	Limited    int
-	ShipXWS    string
-	FactionXWS string
-	// Slots are read from the card data until points versions exist (see docs/architecture.md).
+	XWS             string
+	Name            string
+	Initiative      int
+	Limited         int
+	ShipXWS         string
+	FactionXWS      string
 	Slots           []string
 	StandardLoadout []string
 	Keywords        []string

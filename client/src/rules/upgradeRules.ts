@@ -8,10 +8,7 @@ import type { SlotId, SquadShip } from '@/types/squad';
 
 const SLOT_ID_SEPARATOR = '-';
 
-// TODO: Slot enum type
-// Display order for upgrade slots, using the slot names from the card data. Borrowed from YASB;
-// slot types YASB did not have are at the end.
-const SLOT_ORDER = Object.freeze([
+const SLOT_DISPLAY_ORDER = Object.freeze([
   'Talent',
   'Force Power',
   'Tactical Relay',
@@ -38,9 +35,10 @@ const SLOT_ORDER = Object.freeze([
   'Hyperdrive',
 ]);
 
-// Slots that take more than one upgrade type: XWA gives some ships one of these in place of a fixed
-// weapon slot (YASB calls them HardpointShip and VersatileShip). A pilot gets one through the ship
-// ability of the same name. Every other slot takes only upgrades of its own type.
+/**
+ * Slots that take more than one upgrade type. A pilot gets one through its ship ability of the same
+ * name.
+ */
 const MULTI_TYPE_SLOTS: Readonly<Record<string, readonly string[]>> = Object.freeze({
   'Versatile Frame': ['Torpedo', 'Missile'],
   'Weapon Hardpoint': ['Cannon', 'Torpedo', 'Missile'],
@@ -61,8 +59,8 @@ export interface SlotContext {
 }
 
 function getSlotOrderIndex(slotType: string): number {
-  const index = SLOT_ORDER.indexOf(slotType);
-  return index === -1 ? SLOT_ORDER.length : index;
+  const index = SLOT_DISPLAY_ORDER.indexOf(slotType);
+  return index === -1 ? SLOT_DISPLAY_ORDER.length : index;
 }
 
 function slotTypeToSlotIdPrefix(slotType: string): string {
@@ -115,7 +113,6 @@ function getSlotTypesWithGrants(slotTypes: string[], upgrades: Upgrade[]): strin
   return result;
 }
 
-/** The upgrades whose slot is still among the ship's slots. */
 function getUpgradesInSlots(
   slotTypes: string[],
   upgrades: Record<SlotId, Upgrade>
@@ -183,7 +180,6 @@ function fitsSlotType(upgrade: Upgrade, slotType: string): boolean {
   return primary !== undefined && accepted.includes(primary);
 }
 
-/** The squad as it would be if the slot being chosen were empty. */
 function getSquadWithoutSlot(context: SlotContext): SquadShip[] {
   return context.squad.map((squadShip) => {
     if (squadShip.id !== context.shipId) {
@@ -213,7 +209,6 @@ function includesAny(values: (string | undefined)[], wanted: string[]): boolean 
   return wanted.some((value) => values.includes(value));
 }
 
-/** What a restriction condition is checked against. */
 interface RestrictionCheckArgs {
   context: SlotContext;
   group: RestrictionGroup;
@@ -357,11 +352,6 @@ function hasRoomForExtraSlots(upgrade: Upgrade, thisShip: SquadShip, slotId: Slo
   });
 }
 
-// TODO: Recheck equipped upgrades when the squad changes. This runs only when an upgrade is
-// chosen, so an upgrade stays equipped after what it needed is gone: e.g. removing the upgrade
-// that granted a required action, or removing Darth Vader with 0-0-0 equipped. Belongs with
-// list validation.
-/** Whether the upgrade can go in the slot, given the rest of the squad. */
 export function canEquipUpgrade(upgrade: Upgrade, context: SlotContext): boolean {
   const squad = getSquadWithoutSlot(context);
   const thisShip = squad.find((squadShip) => squadShip.id === context.shipId);
