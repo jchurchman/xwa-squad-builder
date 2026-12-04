@@ -224,11 +224,15 @@ func loadPilotCosts(fsys fs.FS, path string) ([]carddata.PilotCost, error) {
 			if err != nil {
 				return nil, fmt.Errorf("pilot %q in %s: %w", xws, path, err)
 			}
+			slots := slotsToCardSlots(p.Slots)
+			if err := carddata.CheckSlots(slots); err != nil {
+				return nil, fmt.Errorf("pilot %q in %s: %w", xws, path, err)
+			}
 			costs = append(costs, carddata.PilotCost{
 				PilotXWS: xws,
 				Cost:     p.Cost,
 				Loadout:  p.Loadout,
-				Slots:    slotsToCardSlots(p.Slots),
+				Slots:    slots,
 				Formats:  formats,
 			})
 		}

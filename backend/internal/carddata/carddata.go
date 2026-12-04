@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"io/fs"
-	"strings"
 )
 
 const (
@@ -216,10 +215,6 @@ func Load(fsys fs.FS) (*Cards, error) {
 	if err != nil {
 		return nil, err
 	}
-	upgrades, err = canonicalizeSlotGrants(upgrades, pilots)
-	if err != nil {
-		return nil, err
-	}
 	amgPoints, err := loadAMGPoints(fsys, m)
 	if err != nil {
 		return nil, err
@@ -250,6 +245,9 @@ func loadShipsAndPilots(fsys fs.FS, m manifest) ([]Ship, []Pilot, error) {
 					return nil, nil, fmt.Errorf("duplicate pilot xws %q in %s (first seen in %s)", p.XWS, path, previous)
 				}
 				seenPilots[p.XWS] = path
+				if err := CheckSlots(p.Slots); err != nil {
+					return nil, nil, fmt.Errorf("pilot %q in %s: %w", p.XWS, path, err)
+				}
 
 				pilots = append(pilots, pilotEntryToPilot(p, sf.XWS, faction.Faction))
 			}
@@ -324,6 +322,9 @@ func upgradeEntryToUpgrade(u upgradeEntry) (Upgrade, error) {
 	if len(slots) == 0 {
 		slots = []string{u.Sides[0].Type}
 	}
+	if err := CheckSlots(slots); err != nil {
+		return Upgrade{}, err
+	}
 
 	upgrade := Upgrade{
 		XWS:                 u.XWS,
@@ -378,7 +379,11 @@ func addGrant(grants *Grants, raw json.RawMessage) error {
 	case grantSlot:
 		var slot string
 		if err = json.Unmarshal(g.Value, &slot); err == nil {
-			grants.Slots = append(grants.Slots, SlotGrant{Slot: slot, Amount: g.Amount})
+			known, ok := canonicalSlot(slot)
+			if !ok {
+				return fmt.Errorf("grants unknown slot %q", slot)
+			}
+			grants.Slots = append(grants.Slots, SlotGrant{Slot: known, Amount: g.Amount})
 		}
 	case grantStat:
 		var stat string
@@ -392,39 +397,6 @@ func addGrant(grants *Grants, raw json.RawMessage) error {
 		return fmt.Errorf("parsing %s grant %s: %w", g.Type, raw, err)
 	}
 	return nil
-}
-
-// canonicalizeSlotGrants returns upgrades with each granted slot spelled the way the cards' own
-// slots are, since the data sometimes writes them in lower case (e.g. "cannon"). A slot no card has
-// is an error.
-func canonicalizeSlotGrants(upgrades []Upgrade, pilots []Pilot) ([]Upgrade, error) {
-	canonical := map[string]string{}
-	addSlots := func(slots []string) {
-		for _, slot := range slots {
-			canonical[strings.ToLower(slot)] = slot
-		}
-	}
-	for _, p := range pilots {
-		addSlots(p.Slots)
-	}
-	for _, u := range upgrades {
-		addSlots(u.Slots)
-	}
-
-	out := make([]Upgrade, len(upgrades))
-	for i, u := range upgrades {
-		var slots []SlotGrant
-		for _, grant := range u.Grants.Slots {
-			slot, ok := canonical[strings.ToLower(grant.Slot)]
-			if !ok {
-				return nil, fmt.Errorf("upgrade %q grants unknown slot %q", u.XWS, grant.Slot)
-			}
-			slots = append(slots, SlotGrant{Slot: slot, Amount: grant.Amount})
-		}
-		u.Grants.Slots = slots
-		out[i] = u
-	}
-	return out, nil
 }
 
 // decodeStrict decodes raw into v, rejecting keys v does not have.

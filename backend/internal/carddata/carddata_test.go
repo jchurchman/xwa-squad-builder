@@ -230,7 +230,7 @@ func TestLoadRejectsGrantsItCannotRead(t *testing.T) {
 	}{
 		{name: "unknown type", grant: `{"type": "dial", "value": "1"}`, wantErr: `unknown grant type "dial"`},
 		{name: "unknown key", grant: `{"type": "slot", "value": "Crew", "amount": 1, "faction": "x"}`, wantErr: "faction"},
-		{name: "unknown slot", grant: `{"type": "slot", "value": "Hyperdrive", "amount": 1}`, wantErr: `unknown slot "Hyperdrive"`},
+		{name: "unknown slot", grant: `{"type": "slot", "value": "Shield", "amount": 1}`, wantErr: `unknown slot "Shield"`},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -242,6 +242,42 @@ func TestLoadRejectsGrantsItCannotRead(t *testing.T) {
 			_, err := Load(fsys)
 			if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
 				t.Fatalf("err = %v, want one containing %q", err, tt.wantErr)
+			}
+		})
+	}
+}
+
+func TestLoadRejectsUnknownSlots(t *testing.T) {
+	tests := []struct {
+		name, path, data, wantErr string
+	}{
+		{
+			name:    "pilot slot",
+			path:    "data/pilots/rebel/tie.json",
+			data:    `{"xws": "tielnfighter", "name": "TIE/ln Fighter", "pilots": [{"xws": "sabinewren-tielnfighter", "name": "Sabine Wren", "slots": ["Talent", "Shield"]}]}`,
+			wantErr: `pilot "sabinewren-tielnfighter" in data/pilots/rebel/tie.json: unknown slot "Shield"`,
+		},
+		{
+			name:    "upgrade slot",
+			path:    "data/upgrades/crew.json",
+			data:    `[{"xws": "x", "name": "X", "sides": [{"type": "Crew", "slots": ["Crew", "crew"]}]}]`,
+			wantErr: `upgrade "x" in data/upgrades/crew.json: unknown slot "crew"`,
+		},
+		{
+			name:    "upgrade type standing in for its slots",
+			path:    "data/upgrades/crew.json",
+			data:    `[{"xws": "x", "name": "X", "sides": [{"type": "Shield"}]}]`,
+			wantErr: `upgrade "x" in data/upgrades/crew.json: unknown slot "Shield"`,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			fsys := testFS()
+			fsys[tt.path] = &fstest.MapFile{Data: []byte(tt.data)}
+
+			_, err := Load(fsys)
+			if err == nil || err.Error() != tt.wantErr {
+				t.Fatalf("err = %v, want %q", err, tt.wantErr)
 			}
 		})
 	}

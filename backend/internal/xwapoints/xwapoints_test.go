@@ -218,6 +218,16 @@ func TestLoadRestrictedFromPinnedRelease(t *testing.T) {
 	}
 }
 
+func TestLoadRejectsUnknownPilotSlot(t *testing.T) {
+	fsys := testFS(`{}`)
+	fsys["XWA/50P211/rebelalliance.json"] = &fstest.MapFile{Data: []byte(`{"T-65 X-wing": {
+		"lukeskywalker": {"slots": ["Talent", "Shield"], "standard": "Yes", "extended": "Yes", "epic": "Yes"}}}`)}
+
+	if _, err := Load(fsys, nil); err == nil || !strings.Contains(err.Error(), `unknown slot "Shield"`) {
+		t.Errorf("Load error = %v, want one naming the unknown slot", err)
+	}
+}
+
 func TestFormatToRelease(t *testing.T) {
 	tests := []struct{ in, want string }{
 		{in: "50P2.1.1_20261011 ", want: "50P 2.1.1"},

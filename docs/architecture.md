@@ -363,8 +363,11 @@ Evaluation:
   each ship shows its loadout used. A pilot, ship, or upgrade that the format, points version, or loadout makes illegal stays, marked "(not allowed)"; an upgrade whose card restrictions stop being met is removed (above).
   List size is shown but not enforced. Standard loadout pilots show their fixed upgrades from the
   card data's `standardLoadout`.
-- The client shows upgrade slots in YASB's order, using the card data's slot names; slot types
-  YASB did not have come last.
+- The import accepts only the slot names in `Slots` (`backend/internal/carddata/slots.go`), which
+  are the card data's names. Any other name fails the import: in a pilot's or upgrade's slots, in
+  a slot grant (matched ignoring case, since the data writes some in lower case), or in an XWA
+  pilot's slots after `Payload` is mapped to `Device`. The client shows upgrade slots in YASB's
+  order, using the same names.
 
 Open within D8:
 
