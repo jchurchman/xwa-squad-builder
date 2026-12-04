@@ -428,3 +428,73 @@ export function getUpgradeOptions(
     )
     .sort((a, b) => a.name.localeCompare(b.name));
 }
+
+/** Where an upgrade is equipped in the squad. */
+export interface EquippedSlot {
+  shipId: string;
+  slotId: SlotId;
+}
+
+function findDisallowedUpgrade(
+  squad: SquadShip[],
+  factionXws: string,
+  format: Format
+): EquippedSlot | undefined {
+  for (const squadShip of [...squad].reverse()) {
+    if (squadShip.pilot.standardLoadout.length > 0) {
+      continue;
+    }
+    for (const slot of getShipSlots(squadShip.slots).reverse()) {
+      const upgrade = squadShip.upgrades[slot.id];
+      const context = { factionXws, format, shipId: squadShip.id, slotId: slot.id, squad };
+      if (upgrade && !canEquipUpgrade(upgrade, context)) {
+        return { shipId: squadShip.id, slotId: slot.id };
+      }
+    }
+  }
+  return undefined;
+}
+
+function withoutUpgrade(
+  squad: SquadShip[],
+  { shipId, slotId }: EquippedSlot,
+  points: PointsIndex
+): SquadShip[] {
+  return squad.map((squadShip) => {
+    if (squadShip.id !== shipId) {
+      return squadShip;
+    }
+    const { [slotId]: _, ...rest } = squadShip.upgrades;
+    const pilotSlots = getPilotSlots(
+      squadShip.pilot,
+      points.pilots.get(squadShip.pilot.xws)?.slots ?? []
+    );
+    const fitted = fitUpgradesToGrantedSlots(pilotSlots, rest);
+    return { ...squadShip, slots: fitted.slots, upgrades: fitted.upgrades };
+  });
+}
+
+/**
+ * Equipped upgrades that no longer meet their restrictions, limits, or extra slots, in the order to
+ * remove them. The search starts from the last ship's last slot and each removal is applied before
+ * searching again, so an upgrade that relied on a removed upgrade's grants is found too, and of two
+ * copies over their limit only the later one is. Standard loadout upgrades are fixed and never
+ * found.
+ */
+export function getDisallowedUpgrades(
+  squad: SquadShip[],
+  points: PointsIndex,
+  factionXws: string,
+  format: Format
+): EquippedSlot[] {
+  const disallowed: EquippedSlot[] = [];
+  let remaining = squad;
+  for (;;) {
+    const found = findDisallowedUpgrade(remaining, factionXws, format);
+    if (!found) {
+      return disallowed;
+    }
+    disallowed.push(found);
+    remaining = withoutUpgrade(remaining, found, points);
+  }
+}

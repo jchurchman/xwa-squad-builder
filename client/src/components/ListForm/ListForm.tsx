@@ -14,6 +14,7 @@ import { listPointsLabel } from '@/strings/points';
 import { FormatSelect } from './FormatSelect';
 import { ShipForm } from './ShipForm/ShipForm';
 import { useListPoints } from './useListPoints';
+import { useRemoveDisallowedUpgrades } from './useRemoveDisallowedUpgrades';
 
 import classes from './ListForm.module.scss';
 
@@ -25,6 +26,7 @@ export function ListForm() {
   const listPoints = useListPoints();
   const shipIds = useSelector(selectShipOrderIds);
   const dispatch = useAppDispatch();
+  useRemoveDisallowedUpgrades();
 
   useEffect(() => {
     dispatch(newList());

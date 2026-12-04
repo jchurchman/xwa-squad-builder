@@ -21,6 +21,7 @@ import {
   chooseFittedUpgrade,
   fitUpgradesToGrantedSlots,
   getClaimedSlots,
+  getDisallowedUpgrades,
   getPilotSlots,
   getShipSlots,
   getUpgradeOptions,
@@ -424,6 +425,65 @@ describe('canEquipUpgrade', () => {
       expect(canEquipUpgrade(makeRestrictedCrew(met), context)).toBe(true);
       expect(canEquipUpgrade(makeRestrictedCrew(unmet), context)).toBe(false);
     });
+  });
+});
+
+describe('getDisallowedUpgrades', () => {
+  const pointsFor = (...pilots: (typeof luke)[]) =>
+    indexPointsVersion(
+      create(PointsVersionSchema, {
+        pilotCosts: pilots.map((pilot) =>
+          create(PilotCostSchema, { pilotXws: pilot.xws, slots: pilot.slots })
+        ),
+      })
+    );
+  const vader = create(PilotSchema, { limited: 1, name: 'Darth Vader', xws: 'darthvader' });
+  const getDisallowed = (squad: SquadShip[], points = pointsFor(luke, han, vader)) =>
+    getDisallowedUpgrades(squad, points, REBELS, 'standard');
+
+  it('finds an upgrade whose restriction is no longer met', () => {
+    const hanWith000 = makeSquadShip('a', yt1300, han, { 'crew-0': ooo });
+    expect(getDisallowed([hanWith000, makeSquadShip('b', xwing, vader)])).toEqual([]);
+    expect(getDisallowed([hanWith000])).toEqual([{ shipId: 'a', slotId: 'crew-0' }]);
+  });
+
+  it('also finds upgrades that relied on what a disallowed upgrade granted', () => {
+    const scumRotateArc = makeUpgrade(
+      {
+        grants: create(UpgradeGrantsSchema, {
+          actions: [create(ActionSchema, { difficulty: 'White', type: 'Rotate Arc' })],
+        }),
+        name: 'Scum Turret Mod',
+        slots: ['Modification'],
+        xws: 'scumturretmod',
+      },
+      [{ factions: [SCUM] }]
+    );
+    const lukeWithMods = create(PilotSchema, { ...luke, slots: [...luke.slots, 'Modification'] });
+    const squad = [
+      makeSquadShip('a', xwing, lukeWithMods, {
+        'astromech-0': l4er5,
+        'modification-0': scumRotateArc,
+      }),
+    ];
+    expect(getDisallowed(squad, pointsFor(lukeWithMods))).toEqual([
+      { shipId: 'a', slotId: 'modification-0' },
+      { shipId: 'a', slotId: 'astromech-0' },
+    ]);
+  });
+
+  it('keeps the first copy when copies are over their limit', () => {
+    const squad = [
+      makeSquadShip('a', yt1300, han, { 'crew-0': chewbaccaCrew }),
+      makeSquadShip('b', yt1300, han, { 'crew-0': chewbaccaCrew }),
+    ];
+    expect(getDisallowed(squad)).toEqual([{ shipId: 'b', slotId: 'crew-0' }]);
+  });
+
+  it('leaves standard loadout upgrades alone', () => {
+    const standard = create(PilotSchema, { name: 'Standard', standardLoadout: ['000'], xws: 's' });
+    const squad = [{ ...makeSquadShip('a', yt1300, standard), upgrades: { 'standard-0': ooo } }];
+    expect(getDisallowed(squad)).toEqual([]);
   });
 });
 

@@ -313,6 +313,13 @@ entry in the data:
     a type cannot go below none (`client/src/rules/upgradeRules.ts:100`). An upgrade left without
     its slot is dropped from the list and its cost (`client/src/rules/upgradeRules.ts:130`), and
     from the saved choices, so the slot is empty if it returns (`client/src/rules/upgradeRules.ts:149`).
+  - Every change to the squad rechecks every equipped upgrade against these restrictions, the
+    `limited` count, and room for extra slots. One that no longer qualifies is removed from the
+    list, as YASB does: e.g. removing Darth Vader from a Rebel list removes 0-0-0, and removing an
+    upgrade removes the upgrades that needed what it granted. When copies are over their limit,
+    the later ones are removed. Code: `getDisallowedUpgrades` in
+    `client/src/rules/upgradeRules.ts`, applied by
+    `client/src/components/ListForm/useRemoveDisallowedUpgrades.ts`.
   - Not enforced yet: `standardized` and `non-limited`. Both are about the whole list rather than
     one ship, and belong with list validation.
 - **Points-version rules** use data from the points version:
@@ -351,7 +358,7 @@ Evaluation:
   pilot slots and choosable upgrades from the version (see D4). The list's format is the
   `format` query parameter (Standard when missing); only pilots, ships with a legal pilot, and
   upgrades legal in it are offered. Upgrades must also fit what is left of the ship's loadout, and
-  each ship shows its loadout used. A choice that becomes illegal stays, marked "(not allowed)".
+  each ship shows its loadout used. A pilot, ship, or upgrade that the format, points version, or loadout makes illegal stays, marked "(not allowed)"; an upgrade whose card restrictions stop being met is removed (above).
   List size is shown but not enforced. Standard loadout pilots show their fixed upgrades from the
   card data's `standardLoadout`.
 - The client shows upgrade slots in YASB's order, using the card data's slot names; slot types

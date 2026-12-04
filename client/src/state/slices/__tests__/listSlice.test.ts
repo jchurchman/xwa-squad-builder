@@ -4,7 +4,9 @@ import { describe, expect, it } from 'vitest';
 import type { Upgrade } from '@/gen/xwa/cards/v1/cards_pb';
 import { SlotGrantSchema, UpgradeGrantsSchema, UpgradeSchema } from '@/gen/xwa/cards/v1/cards_pb';
 import { chooseFittedUpgrade } from '@/rules/upgradeRules';
-import reducer, { addShip, chooseUpgrades } from '@/state/slices/listSlice';
+import reducer, { addShip, chooseUpgrades, removeUpgrades } from '@/state/slices/listSlice';
+
+import type { ListState } from '@/types/state';
 
 const arsenal = create(UpgradeSchema, {
   grants: create(UpgradeGrantsSchema, {
@@ -47,5 +49,29 @@ describe('chooseUpgrades', () => {
 
     choose('configuration-0', 'arsenal');
     expect(state.ships[shipId]?.upgrades).toEqual({ 'configuration-0': 'arsenal' });
+  });
+});
+
+describe('removeUpgrades', () => {
+  it('removes the named upgrades and keeps the rest', () => {
+    const state: ListState = {
+      shipOrder: ['a', 'b'],
+      ships: {
+        a: { id: 'a', upgrades: { 'crew-0': '000', 'gunner-0': 'hotshotgunner' } },
+        b: { id: 'b', upgrades: { 'crew-0': 'chewbacca' } },
+      },
+    };
+    const next = reducer(
+      state,
+      removeUpgrades([
+        { shipId: 'a', slotId: 'crew-0' },
+        { shipId: 'b', slotId: 'crew-0' },
+        { shipId: 'gone', slotId: 'crew-0' },
+      ])
+    );
+    expect(next.ships).toEqual({
+      a: { id: 'a', upgrades: { 'gunner-0': 'hotshotgunner' } },
+      b: { id: 'b', upgrades: {} },
+    });
   });
 });
