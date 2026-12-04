@@ -3,9 +3,9 @@ import { useCallback, useMemo } from 'react';
 import { useAppDispatch, useAppSelector } from '@/hooks/state';
 import { useSquad } from '@/hooks/useSquad';
 import { getUpgradeCost } from '@/rules/pointsRules';
-import { getUpgradeOptions } from '@/rules/upgradeRules';
+import { chooseFittedUpgrade, getPilotSlots, getUpgradeOptions } from '@/rules/upgradeRules';
 import { selectShipById } from '@/state/selectors/list';
-import { chooseUpgrade } from '@/state/slices/listSlice';
+import { chooseUpgrades } from '@/state/slices/listSlice';
 import { withPoints } from '@/strings/points';
 import { withDisallowedChoice } from '@/utils/withDisallowedChoice';
 
@@ -18,7 +18,9 @@ interface UpgradeSelectArgs {
 export function useUpgradeSelect({ shipId, slotId, slotType }: UpgradeSelectArgs) {
   const dispatch = useAppDispatch();
   const { factionXws, format, isLoading, points, squad, upgrades, upgradesByXws } = useSquad();
-  const selected = useAppSelector((state) => selectShipById(state, shipId)?.upgrades[slotId]);
+  const choices = useAppSelector((state) => selectShipById(state, shipId)?.upgrades);
+  const selected = choices?.[slotId];
+  const pilot = squad.find((ship) => ship.id === shipId)?.pilot;
 
   const options = useMemo(() => {
     const context = { factionXws, format, shipId, slotId, squad };
@@ -43,9 +45,14 @@ export function useUpgradeSelect({ shipId, slotId, slotType }: UpgradeSelectArgs
 
   const onSelect = useCallback(
     (upgradeXws?: string) => {
-      dispatch(chooseUpgrade({ shipId, slotId, upgradeXws }));
+      if (!pilot || !choices) {
+        return;
+      }
+      const pilotSlots = getPilotSlots(pilot, points.pilots.get(pilot.xws)?.slots ?? []);
+      const upgrades = chooseFittedUpgrade(pilotSlots, choices, slotId, upgradeXws, upgradesByXws);
+      dispatch(chooseUpgrades({ shipId, upgrades }));
     },
-    [dispatch, shipId, slotId]
+    [choices, dispatch, pilot, points, shipId, slotId, upgradesByXws]
   );
 
   return { isLoading, onClear: onSelect, onSelect, options, selected };

@@ -1,17 +1,18 @@
 # Generates Go and TypeScript code from proto/. Run `make generate` after editing a .proto file.
-# Plugin versions are pinned so regenerating is reproducible. Keep each in step with its runtime:
-#   protocolbuffers/go -> google.golang.org/protobuf in backend/go.mod
-#   connectrpc/go      -> connectrpc.com/connect/v2 in backend/go.mod
-#   bufbuild/es        -> @bufbuild/protobuf in client/package.json
+# The plugins run locally, so generating needs no access to buf.build:
+#   protoc-gen-go and protoc-gen-connect-go are tools in backend/go.mod, so they always match the
+#     versions of their runtime modules, google.golang.org/protobuf and connectrpc.com/connect/v2.
+#   protoc-gen-es is a dev dependency in client/package.json. Keep it in step with
+#     @bufbuild/protobuf by hand.
 version: v2
 clean: true
 plugins:
-  - remote: buf.build/protocolbuffers/go:v1.36.12
+  - local: [go, -C, backend, tool, protoc-gen-go]
     out: backend/gen
     opt: paths=source_relative
-  - remote: buf.build/connectrpc/go:v2.0.2
+  - local: [go, -C, backend, tool, protoc-gen-connect-go]
     out: backend/gen
     opt: paths=source_relative
-  - remote: buf.build/bufbuild/es:v2.16.0
+  - local: client/node_modules/.bin/protoc-gen-es
     out: client/src/gen
     opt: target=ts

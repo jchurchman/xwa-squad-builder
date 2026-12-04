@@ -18,6 +18,7 @@ import {
 import { indexPointsVersion } from '@/rules/pointsRules';
 import {
   canEquipUpgrade,
+  chooseFittedUpgrade,
   fitUpgradesToGrantedSlots,
   getClaimedSlots,
   getPilotSlots,
@@ -211,6 +212,35 @@ describe('fitUpgradesToGrantedSlots', () => {
     expect(fitUpgradesToGrantedSlots(['Title'], { 'title-0': havoc })).toEqual({
       slots: ['Title', 'Sensor'],
       upgrades: { 'title-0': havoc },
+    });
+  });
+});
+
+describe('chooseFittedUpgrade', () => {
+  const havoc = makeUpgrade({
+    grants: create(UpgradeGrantsSchema, {
+      slots: [create(SlotGrantSchema, { amount: -1, slot: 'Crew' })],
+    }),
+    name: 'Havoc',
+    slots: ['Title'],
+    xws: 'havoc',
+  });
+  const upgradesByXws = new Map(
+    [chewbaccaCrew, hanCrew, havoc].map((upgrade) => [upgrade.xws, upgrade])
+  );
+  const pilotSlots = ['Crew', 'Crew', 'Title'];
+  const crew = { 'crew-0': 'chewbacca', 'crew-1': 'hansolo' };
+
+  it('removes the choice in a slot the new upgrade removes', () => {
+    expect(chooseFittedUpgrade(pilotSlots, crew, 'title-0', 'havoc', upgradesByXws)).toEqual({
+      'crew-0': 'chewbacca',
+      'title-0': 'havoc',
+    });
+  });
+
+  it('clears a slot', () => {
+    expect(chooseFittedUpgrade(pilotSlots, crew, 'crew-1', undefined, upgradesByXws)).toEqual({
+      'crew-0': 'chewbacca',
     });
   });
 });

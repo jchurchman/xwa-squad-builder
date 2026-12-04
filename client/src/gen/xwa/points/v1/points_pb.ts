@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file xwa/points/v1/points.proto.
  */
 export const file_xwa_points_v1_points: GenFile = /*@__PURE__*/
-  fileDesc("Chp4d2EvcG9pbnRzL3YxL3BvaW50cy5wcm90bxINeHdhLnBvaW50cy52MSIpChdHZXRQb2ludHNWZXJzaW9uUmVxdWVzdBIOCgZzb3VyY2UYASABKAkiSQoYR2V0UG9pbnRzVmVyc2lvblJlc3BvbnNlEi0KB3ZlcnNpb24YASABKAsyHC54d2EucG9pbnRzLnYxLlBvaW50c1ZlcnNpb24iwQEKDVBvaW50c1ZlcnNpb24SDgoGc291cmNlGAEgASgJEg0KBWxhYmVsGAIgASgJEhYKDmVmZmVjdGl2ZV9kYXRlGAMgASgJEhcKD21heF9saXN0X3BvaW50cxgEIAEoBRItCgtwaWxvdF9jb3N0cxgFIAMoCzIYLnh3YS5wb2ludHMudjEuUGlsb3RDb3N0EjEKDXVwZ3JhZGVfY29zdHMYBiADKAsyGi54d2EucG9pbnRzLnYxLlVwZ3JhZGVDb3N0Il0KCVBpbG90Q29zdBIRCglwaWxvdF94d3MYASABKAkSDAoEY29zdBgCIAEoBRIPCgdsb2Fkb3V0GAMgASgFEg0KBXNsb3RzGAQgAygJEg8KB2Zvcm1hdHMYBSADKAkiZAoLVXBncmFkZUNvc3QSEwoLdXBncmFkZV94d3MYASABKAkSEwoLZmFjdGlvbl94d3MYAiABKAkSEQoEY29zdBgDIAEoBUgAiAEBEg8KB2Zvcm1hdHMYBCADKAlCBwoFX2Nvc3QydAoNUG9pbnRzU2VydmljZRJjChBHZXRQb2ludHNWZXJzaW9uEiYueHdhLnBvaW50cy52MS5HZXRQb2ludHNWZXJzaW9uUmVxdWVzdBonLnh3YS5wb2ludHMudjEuR2V0UG9pbnRzVmVyc2lvblJlc3BvbnNlQkxaSmdpdGh1Yi5jb20vamNodXJjaG1hbi94d2Etc3F1YWQtYnVpbGRlci9iYWNrZW5kL2dlbi94d2EvcG9pbnRzL3YxO3BvaW50c3YxYgZwcm90bzM");
+  fileDesc("Chp4d2EvcG9pbnRzL3YxL3BvaW50cy5wcm90bxINeHdhLnBvaW50cy52MSIpChdHZXRQb2ludHNWZXJzaW9uUmVxdWVzdBIOCgZzb3VyY2UYASABKAkiSQoYR2V0UG9pbnRzVmVyc2lvblJlc3BvbnNlEi0KB3ZlcnNpb24YASABKAsyHC54d2EucG9pbnRzLnYxLlBvaW50c1ZlcnNpb24i/QEKDVBvaW50c1ZlcnNpb24SDgoGc291cmNlGAEgASgJEg0KBWxhYmVsGAIgASgJEhYKDmVmZmVjdGl2ZV9kYXRlGAMgASgJEhcKD21heF9saXN0X3BvaW50cxgEIAEoBRItCgtwaWxvdF9jb3N0cxgFIAMoCzIYLnh3YS5wb2ludHMudjEuUGlsb3RDb3N0EjEKDXVwZ3JhZGVfY29zdHMYBiADKAsyGi54d2EucG9pbnRzLnYxLlVwZ3JhZGVDb3N0EjoKEnJlc3RyaWN0ZWRfZW50cmllcxgHIAMoCzIeLnh3YS5wb2ludHMudjEuUmVzdHJpY3RlZEVudHJ5Il0KCVBpbG90Q29zdBIRCglwaWxvdF94d3MYASABKAkSDAoEY29zdBgCIAEoBRIPCgdsb2Fkb3V0GAMgASgFEg0KBXNsb3RzGAQgAygJEg8KB2Zvcm1hdHMYBSADKAkiZAoLVXBncmFkZUNvc3QSEwoLdXBncmFkZV94d3MYASABKAkSEwoLZmFjdGlvbl94d3MYAiABKAkSEQoEY29zdBgDIAEoBUgAiAEBEg8KB2Zvcm1hdHMYBCADKAlCBwoFX2Nvc3QiaAoPUmVzdHJpY3RlZEVudHJ5Eg8KB2ZhY3Rpb24YASABKAkSDAoEa2luZBgCIAEoCRIUCgxzaGlwX29yX3R5cGUYAyABKAkSDAoEbmFtZRgEIAEoCRISCgptYXhfY29waWVzGAUgASgFMnQKDVBvaW50c1NlcnZpY2USYwoQR2V0UG9pbnRzVmVyc2lvbhImLnh3YS5wb2ludHMudjEuR2V0UG9pbnRzVmVyc2lvblJlcXVlc3QaJy54d2EucG9pbnRzLnYxLkdldFBvaW50c1ZlcnNpb25SZXNwb25zZUJMWkpnaXRodWIuY29tL2pjaHVyY2htYW4veHdhLXNxdWFkLWJ1aWxkZXIvYmFja2VuZC9nZW4veHdhL3BvaW50cy92MTtwb2ludHN2MWIGcHJvdG8z");
 
 /**
  * @generated from message xwa.points.v1.GetPointsVersionRequest
@@ -87,6 +87,13 @@ export type PointsVersion = Message<"xwa.points.v1.PointsVersion"> & {
    * @generated from field: repeated xwa.points.v1.UpgradeCost upgrade_costs = 6;
    */
   upgradeCosts: UpgradeCost[];
+
+  /**
+   * XWA's restricted list. AMG versions have none.
+   *
+   * @generated from field: repeated xwa.points.v1.RestrictedEntry restricted_entries = 7;
+   */
+  restrictedEntries: RestrictedEntry[];
 };
 
 /**
@@ -180,8 +187,56 @@ export const UpgradeCostSchema: GenMessage<UpgradeCost> = /*@__PURE__*/
   messageDesc(file_xwa_points_v1_points, 4);
 
 /**
- * PointsService serves points versions: costs, loadout values, and upgrade slots for each card
- * (docs/architecture.md, D4).
+ * A restricted list entry works by card name, not XWS ID: every pilot and upgrade with that name
+ * counts toward max_copies.
+ *
+ * @generated from message xwa.points.v1.RestrictedEntry
+ */
+export type RestrictedEntry = Message<"xwa.points.v1.RestrictedEntry"> & {
+  /**
+   * A faction XWS ID, or "Generic" for every faction.
+   *
+   * @generated from field: string faction = 1;
+   */
+  faction: string;
+
+  /**
+   * "Pilot" or "Upgrade".
+   *
+   * @generated from field: string kind = 2;
+   */
+  kind: string;
+
+  /**
+   * The pilot's ship or the upgrade's type, e.g. "M3-A Interceptor" or "Talent".
+   *
+   * @generated from field: string ship_or_type = 3;
+   */
+  shipOrType: string;
+
+  /**
+   * @generated from field: string name = 4;
+   */
+  name: string;
+
+  /**
+   * The most cards with this name a list may hold.
+   *
+   * @generated from field: int32 max_copies = 5;
+   */
+  maxCopies: number;
+};
+
+/**
+ * Describes the message xwa.points.v1.RestrictedEntry.
+ * Use `create(RestrictedEntrySchema)` to create a new message.
+ */
+export const RestrictedEntrySchema: GenMessage<RestrictedEntry> = /*@__PURE__*/
+  messageDesc(file_xwa_points_v1_points, 5);
+
+/**
+ * PointsService serves points versions: costs, loadout values, and upgrade slots for each card,
+ * and the restricted list (docs/architecture.md, D4).
  *
  * @generated from service xwa.points.v1.PointsService
  */

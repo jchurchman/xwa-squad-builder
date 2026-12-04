@@ -1,7 +1,9 @@
 package xwapoints
 
 import (
+	"os"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -23,8 +25,8 @@ const (
 	testPilots = `{"T-65 X-wing": {
 		"lukeskywalker": {"cost": 6, "loadout": 10, "slots": ["Talent", "Payload"],
 			"standard": "Yes", "extended": "Yes", "epic": "Yes"},
-		"bluesquadronescort": {"cost": 4, "loadout": 4, "slots": [],
-			"standard": "No", "extended": "Yes", "epic": "Yes"}
+		"bluesquadronescort": {"name": "Blue Squadron Escort", "cost": 4, "loadout": 4, "slots": [],
+			"standard": "No", "extended": "Yes", "epic": "Yes", "restricted": 2}
 	}}`
 )
 
@@ -82,7 +84,7 @@ const testUpgrades = `{
 	"maul-crew": {"name": "Maul", "cost": 10, "slots": ["Crew"], "standard": true, "extended": true,
 		"epic": true, "restrictions": [{"factions": ["scumandvillainy"]}]},
 	"proximitymines": {"name": "Proximity Mines", "cost": 5, "slots": ["Payload"],
-		"standard": true, "extended": true, "epic": true, "restrictions": []}
+		"standard": true, "extended": true, "epic": true, "restrictions": [], "restricted": 3}
 }`
 
 func intPtr(v int) *int { return &v }
@@ -93,8 +95,8 @@ func TestLoad(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	all := []string{carddata.FormatStandard, carddata.FormatExtended, carddata.FormatEpic}
-	notStandard := []string{carddata.FormatExtended, carddata.FormatEpic}
+	all := []carddata.Format{carddata.FormatStandard, carddata.FormatExtended, carddata.FormatEpic}
+	notStandard := []carddata.Format{carddata.FormatExtended, carddata.FormatEpic}
 	want := &Points{
 		Release:       "50P 2.1.1",
 		EffectiveDate: time.Date(2026, 10, 11, 0, 0, 0, 0, time.UTC),
@@ -119,6 +121,16 @@ func TestLoad(t *testing.T) {
 			{XWAID: "landocalrissian-crew-rebel", CardXWS: "landocalrissian"},
 		},
 		Unpriced: []string{"delta7b"},
+		Restricted: []carddata.RestrictedEntry{
+			{
+				Faction: "rebelalliance", Kind: carddata.RestrictedPilot, ShipOrType: "T-65 X-wing",
+				Name: "Blue Squadron Escort", MaxCopies: 2,
+			},
+			{
+				Faction: carddata.RestrictedGeneric, Kind: carddata.RestrictedUpgrade, ShipOrType: "Device",
+				Name: "Proximity Mines", MaxCopies: 3,
+			},
+		},
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("Load =\n%+v\nwant\n%+v", got, want)
@@ -165,6 +177,44 @@ func TestLoadRejectsUnknownPilotFormatFlag(t *testing.T) {
 
 	if _, err := Load(fsys, nil); err == nil || !strings.Contains(err.Error(), `standard is "yes"`) {
 		t.Errorf("Load error = %v, want one naming the standard flag", err)
+	}
+}
+
+// pinnedRelease is a copy of the release backend/points.version pins.
+const pinnedRelease = "testdata/xwing-points-bb6f2af"
+
+func TestLoadRestrictedFromPinnedRelease(t *testing.T) {
+	fsys := os.DirFS(pinnedRelease)
+	_, rev, err := currentRevision(fsys)
+	if err != nil {
+		t.Fatal(err)
+	}
+	entries, err := loadRestricted(fsys, rev)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	counts := map[carddata.RestrictedKind]int{}
+	for _, e := range entries {
+		counts[e.Kind]++
+	}
+	want := map[carddata.RestrictedKind]int{carddata.RestrictedPilot: 5, carddata.RestrictedUpgrade: 20}
+	if !reflect.DeepEqual(counts, want) {
+		t.Errorf("restricted entries by kind = %v, want %v", counts, want)
+	}
+
+	cartelSpacer := carddata.RestrictedEntry{
+		Faction: "scumandvillainy", Kind: carddata.RestrictedPilot, ShipOrType: "M3-A Interceptor",
+		Name: "Cartel Spacer", MaxCopies: 3,
+	}
+	barrageRockets := carddata.RestrictedEntry{
+		Faction: carddata.RestrictedGeneric, Kind: carddata.RestrictedUpgrade, ShipOrType: "Missile",
+		Name: "Barrage Rockets", MaxCopies: 2,
+	}
+	for _, e := range []carddata.RestrictedEntry{cartelSpacer, barrageRockets} {
+		if !slices.Contains(entries, e) {
+			t.Errorf("restricted entries lack %+v", e)
+		}
 	}
 }
 

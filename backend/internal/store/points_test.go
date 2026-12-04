@@ -18,14 +18,14 @@ var testImportTime = time.Date(2026, 11, 15, 12, 0, 0, 0, time.UTC)
 // testAMGPoints prices every card in testCards. Admiral Ozzel is standard-loadout-only, so it has
 // no cost.
 func testAMGPoints() carddata.AMGPoints {
-	allFormats := []string{carddata.FormatStandard, carddata.FormatExtended, carddata.FormatEpic}
+	allFormats := []carddata.Format{carddata.FormatStandard, carddata.FormatExtended, carddata.FormatEpic}
 	return carddata.AMGPoints{
 		DataVersion: "3.9.1",
 		Pilots: []carddata.PilotCost{
 			{PilotXWS: "lukeskywalker", Cost: 6, Loadout: 10, Slots: []string{"Force Power", "Astromech"}, Formats: allFormats},
 			{PilotXWS: "bluesquadronescort", Cost: 4, Loadout: 4, Slots: []string{"Astromech"}, Formats: allFormats},
 			{PilotXWS: "sabinewren-tielnfighter", Cost: 4, Formats: allFormats},
-			{PilotXWS: "blacksquadronace", Cost: 3, Loadout: 2, Formats: []string{carddata.FormatEpic}},
+			{PilotXWS: "blacksquadronace", Cost: 3, Loadout: 2, Formats: []carddata.Format{carddata.FormatEpic}},
 		},
 		Upgrades: []carddata.UpgradeCost{{UpgradeXWS: "000", Cost: intPtr(3), Formats: allFormats}},
 	}
@@ -191,7 +191,8 @@ func TestImportXWAPointsCreatesPublishedXWAVersion(t *testing.T) {
 
 	const label = "50P 2.1.1 @bb6f2af"
 	effectiveDate := time.Date(2026, 10, 11, 0, 0, 0, 0, time.UTC)
-	created, err := st.ImportXWAPoints(ctx, label, effectiveDate, amg.Pilots, amg.Upgrades, testImportTime)
+	restricted := testRestricted()
+	created, err := st.ImportXWAPoints(ctx, label, effectiveDate, amg.Pilots, amg.Upgrades, restricted, testImportTime)
 	if err != nil || !created {
 		t.Fatalf("ImportXWAPoints = %v, %v; want true, nil", created, err)
 	}
@@ -203,13 +204,66 @@ func TestImportXWAPointsCreatesPublishedXWAVersion(t *testing.T) {
 		t.Errorf("xwa version = %q %q %d with %d pilots, want %q 2026-10-11 50 with 4",
 			got.Label, got.EffectiveDate, got.MaxListPoints, len(got.Pilots), label)
 	}
-	if amgVersion, err := st.LatestPublishedPointsVersion(ctx, "amg"); err != nil || amgVersion.Label != testAMGLabel {
+	if !reflect.DeepEqual(got.Restricted, restricted) {
+		t.Errorf("xwa restricted = %+v, want %+v", got.Restricted, restricted)
+	}
+	amgVersion, err := st.LatestPublishedPointsVersion(ctx, "amg")
+	if err != nil || amgVersion.Label != testAMGLabel {
 		t.Errorf("amg version = %v, %v; want it unchanged", amgVersion, err)
 	}
+	if err == nil && len(amgVersion.Restricted) != 0 {
+		t.Errorf("amg restricted = %+v, want none", amgVersion.Restricted)
+	}
 
-	created, err = st.ImportXWAPoints(ctx, label, effectiveDate, amg.Pilots, amg.Upgrades, testImportTime)
+	created, err = st.ImportXWAPoints(ctx, label, effectiveDate, amg.Pilots, amg.Upgrades, restricted, testImportTime)
 	if err != nil || created {
 		t.Errorf("second ImportXWAPoints = %v, %v; want false, nil", created, err)
+	}
+}
+
+// testRestricted restricts a pilot and an upgrade from testCards, in the order the store reads
+// them back.
+func testRestricted() []carddata.RestrictedEntry {
+	return []carddata.RestrictedEntry{
+		{
+			Faction: "rebelalliance", Kind: carddata.RestrictedPilot, ShipOrType: "T-65 X-wing",
+			Name: "Blue Squadron Escort", MaxCopies: 2,
+		},
+		{Faction: carddata.RestrictedGeneric, Kind: carddata.RestrictedUpgrade, ShipOrType: "Crew", Name: "0-0-0", MaxCopies: 1},
+	}
+}
+
+func TestImportXWAPointsRejectsRestrictedNamesWithoutCards(t *testing.T) {
+	tests := map[string]struct {
+		entry   carddata.RestrictedEntry
+		wantErr string
+	}{
+		"unknown pilot": {
+			entry:   carddata.RestrictedEntry{Faction: "rebelalliance", Kind: carddata.RestrictedPilot, Name: "Nobody", MaxCopies: 1},
+			wantErr: `restricted pilot with no card "Nobody"`,
+		},
+		"upgrade named after a pilot": {
+			entry: carddata.RestrictedEntry{
+				Faction: carddata.RestrictedGeneric, Kind: carddata.RestrictedUpgrade, Name: "Luke Skywalker", MaxCopies: 1,
+			},
+			wantErr: `restricted upgrade with no card "Luke Skywalker"`,
+		},
+	}
+	for name, tt := range tests {
+		t.Run(name, func(t *testing.T) {
+			st := openStoreWithCards(t)
+			amg := testAMGPoints()
+			restricted := []carddata.RestrictedEntry{tt.entry}
+
+			_, err := st.ImportXWAPoints(context.Background(), "50P 2.1.1 @bb6f2af", testImportTime,
+				amg.Pilots, amg.Upgrades, restricted, testImportTime)
+			if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
+				t.Fatalf("err = %v, want it to contain %q", err, tt.wantErr)
+			}
+			if got := countRows(t, st, "points_versions"); got != 0 {
+				t.Errorf("points_versions rows = %d, want 0 after a failed import", got)
+			}
+		})
 	}
 }
 

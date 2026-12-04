@@ -143,6 +143,32 @@ export function fitUpgradesToGrantedSlots(
 }
 
 /**
+ * A ship's upgrade choices (XWS IDs by slot ID) after choosing `upgradeXws` in `slotId`, or clearing
+ * it when undefined. Choices left without a slot are removed, so a slot that later returns is empty.
+ */
+export function chooseFittedUpgrade(
+  pilotSlots: string[],
+  choices: Record<SlotId, string>,
+  slotId: SlotId,
+  upgradeXws: string | undefined,
+  upgradesByXws: Map<string, Upgrade>
+): Record<SlotId, string> {
+  const { [slotId]: _, ...others } = choices;
+  const chosen = upgradeXws ? { ...others, [slotId]: upgradeXws } : others;
+  const upgrades: Record<SlotId, Upgrade> = {};
+  for (const [id, xws] of Object.entries(chosen)) {
+    const upgrade = upgradesByXws.get(xws);
+    if (upgrade) {
+      upgrades[id] = upgrade;
+    }
+  }
+  const fitted = fitUpgradesToGrantedSlots(pilotSlots, upgrades);
+  return Object.fromEntries(
+    Object.entries(fitted.upgrades).map(([id, upgrade]) => [id, upgrade.xws])
+  );
+}
+
+/**
  * Some upgrades occupy more than one slot. The slot an upgrade is chosen in is its primary slot;
  * each extra slot it needs is filled by the first free slot of that type. Returns which primary
  * slot claims each extra slot.

@@ -6,6 +6,10 @@ Go, [golangci-lint](https://golangci-lint.run/), and the
 [Buf CLI](https://buf.build/docs/cli/installation/)
 (`brew install go golangci-lint bufbuild/buf/buf`).
 
+`make generate` runs its code generators locally, so it needs no access to buf.build. The Go
+generators are tools in `backend/go.mod`, which Go fetches on first use. `protoc-gen-es` is a dev
+dependency of the client, so run `make install` first.
+
 ## Commands
 
 Run from the repository root:

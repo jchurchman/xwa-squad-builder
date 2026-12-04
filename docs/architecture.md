@@ -151,13 +151,30 @@ restricted_entries (version_id, faction, kind, ship_or_type, name, max_copies)
   labeled with XWA's release and the commit, e.g. `50P 2.1.1 @bb6f2af`, so a fix XWA makes to a
   release in place becomes a new version. A local import (`XWA_POINTS_PATH`, or
   `CARD_DATA_PATH`) only checks the points against the cards.
-  - Pilots match cards by XWS ID. Upgrades match by their front side's name and primary slot,
-    then by preferring cards that are not standard-loadout-only, the same faction restriction,
-    and XWA's ID, because XWA's upgrade IDs sometimes name a different card (XWA's `r2d2` is the
-    card data's `r2d2-crew`). The import logs every upgrade whose IDs differ.
-  - Card upgrades XWA does not price get a row legal in no format. XWA's `Payload` slot is the
-    card data's `Device`.
-  - Not imported yet: XWA's restricted list (`restricted` counts) and its upgrade restrictions.
+  - Pilots match cards by XWS ID. Upgrades match by name, because XWA's upgrade IDs sometimes
+    name a different card (XWA's `r2d2` is the card data's `r2d2-crew`). Code:
+    `backend/internal/xwapoints/xwapoints.go:247`.
+    - The candidates are the cards with the upgrade's front-side name and front-side primary
+      slot. With none, the candidate is the card with XWA's ID and that primary slot, since the
+      card data names some two-sided cards after neither side (e.g. "Pivot Wing").
+    - Among several candidates, the import prefers cards that are not standard-loadout-only,
+      then cards with the same faction restriction, then the card with XWA's ID. A step that
+      would leave none is skipped. Still several, or none, fails the import.
+    - Two XWA upgrades matching the same card also fail the import
+      (`backend/internal/xwapoints/xwapoints.go:203`).
+  - The import logs every upgrade whose XWA ID differs from its card's, and every card upgrade XWA
+    does not price (`backend/cmd/importcards/main.go:138`). An unpriced card gets a row legal in
+    no format; a standard-loadout-only card XWA does not price gets no row and is not logged
+    (`backend/internal/xwapoints/xwapoints.go:219`). XWA's `Payload` slot is the card data's
+    `Device`.
+  - XWA's restricted list is read from the non-zero `restricted` counts on its pilots and
+    upgrades (`backend/internal/xwapoints/xwapoints.go:154`), with XWA's names.
+    - A pilot's entry has its faction file's faction and XWA's ship name.
+    - An upgrade's entry is `Generic`, since the upgrade's own faction restriction already limits
+      who can take it. Its name and type are its front side's, with `Payload` as `Device`.
+    - An entry whose name no card of its kind has fails the import
+      (`backend/internal/store/points.go:54`).
+  - Not imported yet: XWA's upgrade restrictions.
 - Points tables are never dropped by the card import. Changing them needs a migration
   (`backend/internal/store/points_schema.sql`).
 
@@ -258,9 +275,21 @@ entry in the data:
     upgrades that occupy more than one slot. Code: `client/src/rules/upgradeRules.ts`.
   - Actions, arcs, and Force sides include what the ship's other equipped upgrades grant (their
     `grants`), but not what the upgrade being checked grants itself.
+  - **Grants** are read from an upgrade's front side only
+    (`backend/internal/carddata/carddata.go:342`). A granted action's linked action is not
+    granted, as with ship actions (`backend/internal/carddata/carddata.go:350`). An unknown grant
+    type fails the import.
+  - A Force grant gives its Force sides and changes the `force` stat by its amount
+    (`backend/internal/carddata/carddata.go:370`).
+  - A slot grant's slot name is matched case-insensitively against the slot names pilots and
+    upgrades use, and stored with their spelling, because the cards are inconsistent (the
+    upstream Corsair Refit grants `cannon`). A slot name no pilot or upgrade uses fails the
+    import (`backend/internal/carddata/carddata.go:400`).
   - A ship's slots are its pilot's slots plus or minus what its equipped upgrades grant (e.g.
-    Havoc adds a Sensor slot and removes a Crew slot). A removed slot is the last of its type; an
-    upgrade left without its slot is dropped from the list and its cost.
+    Havoc adds a Sensor slot and removes a Crew slot). A removed slot is the last of its type, and
+    a type cannot go below none (`client/src/rules/upgradeRules.ts:100`). An upgrade left without
+    its slot is dropped from the list and its cost (`client/src/rules/upgradeRules.ts:130`), and
+    from the saved choices, so the slot is empty if it returns (`client/src/rules/upgradeRules.ts:149`).
   - Not enforced yet: `standardized` and `non-limited`. Both are about the whole list rather than
     one ship, and belong with list validation.
 - **Points-version rules** use data from the points version:
@@ -322,7 +351,9 @@ Protobuf files define every request and response. Code generated from them repla
 Setup:
 
 - `.proto` files live in a top-level `proto/` directory.
-- The Buf CLI runs code generation for both languages from one config.
+- The Buf CLI runs code generation for both languages from one config, `buf.gen.yaml`. Its
+  plugins run locally, not from buf.build: the Go plugins are tools in `backend/go.mod`, and
+  `protoc-gen-es` is a dev dependency in `client/package.json`.
 - The client keeps RTK Query for caching. Its endpoints call the generated Connect client from a
   `queryFn` instead of using `fetchBaseQuery`.
 

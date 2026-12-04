@@ -121,8 +121,10 @@ type PointsVersion struct {
 	MaxListPoints int32          `protobuf:"varint,4,opt,name=max_list_points,json=maxListPoints,proto3" json:"max_list_points,omitempty"`
 	PilotCosts    []*PilotCost   `protobuf:"bytes,5,rep,name=pilot_costs,json=pilotCosts,proto3" json:"pilot_costs,omitempty"`
 	UpgradeCosts  []*UpgradeCost `protobuf:"bytes,6,rep,name=upgrade_costs,json=upgradeCosts,proto3" json:"upgrade_costs,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// XWA's restricted list. AMG versions have none.
+	RestrictedEntries []*RestrictedEntry `protobuf:"bytes,7,rep,name=restricted_entries,json=restrictedEntries,proto3" json:"restricted_entries,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *PointsVersion) Reset() {
@@ -193,6 +195,13 @@ func (x *PointsVersion) GetPilotCosts() []*PilotCost {
 func (x *PointsVersion) GetUpgradeCosts() []*UpgradeCost {
 	if x != nil {
 		return x.UpgradeCosts
+	}
+	return nil
+}
+
+func (x *PointsVersion) GetRestrictedEntries() []*RestrictedEntry {
+	if x != nil {
+		return x.RestrictedEntries
 	}
 	return nil
 }
@@ -348,6 +357,88 @@ func (x *UpgradeCost) GetFormats() []string {
 	return nil
 }
 
+// A restricted list entry works by card name, not XWS ID: every pilot and upgrade with that name
+// counts toward max_copies.
+type RestrictedEntry struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// A faction XWS ID, or "Generic" for every faction.
+	Faction string `protobuf:"bytes,1,opt,name=faction,proto3" json:"faction,omitempty"`
+	// "Pilot" or "Upgrade".
+	Kind string `protobuf:"bytes,2,opt,name=kind,proto3" json:"kind,omitempty"`
+	// The pilot's ship or the upgrade's type, e.g. "M3-A Interceptor" or "Talent".
+	ShipOrType string `protobuf:"bytes,3,opt,name=ship_or_type,json=shipOrType,proto3" json:"ship_or_type,omitempty"`
+	Name       string `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
+	// The most cards with this name a list may hold.
+	MaxCopies     int32 `protobuf:"varint,5,opt,name=max_copies,json=maxCopies,proto3" json:"max_copies,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RestrictedEntry) Reset() {
+	*x = RestrictedEntry{}
+	mi := &file_xwa_points_v1_points_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RestrictedEntry) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RestrictedEntry) ProtoMessage() {}
+
+func (x *RestrictedEntry) ProtoReflect() protoreflect.Message {
+	mi := &file_xwa_points_v1_points_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RestrictedEntry.ProtoReflect.Descriptor instead.
+func (*RestrictedEntry) Descriptor() ([]byte, []int) {
+	return file_xwa_points_v1_points_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *RestrictedEntry) GetFaction() string {
+	if x != nil {
+		return x.Faction
+	}
+	return ""
+}
+
+func (x *RestrictedEntry) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+func (x *RestrictedEntry) GetShipOrType() string {
+	if x != nil {
+		return x.ShipOrType
+	}
+	return ""
+}
+
+func (x *RestrictedEntry) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *RestrictedEntry) GetMaxCopies() int32 {
+	if x != nil {
+		return x.MaxCopies
+	}
+	return 0
+}
+
 var File_xwa_points_v1_points_proto protoreflect.FileDescriptor
 
 const file_xwa_points_v1_points_proto_rawDesc = "" +
@@ -356,7 +447,7 @@ const file_xwa_points_v1_points_proto_rawDesc = "" +
 	"\x17GetPointsVersionRequest\x12\x16\n" +
 	"\x06source\x18\x01 \x01(\tR\x06source\"R\n" +
 	"\x18GetPointsVersionResponse\x126\n" +
-	"\aversion\x18\x01 \x01(\v2\x1c.xwa.points.v1.PointsVersionR\aversion\"\x88\x02\n" +
+	"\aversion\x18\x01 \x01(\v2\x1c.xwa.points.v1.PointsVersionR\aversion\"\xd7\x02\n" +
 	"\rPointsVersion\x12\x16\n" +
 	"\x06source\x18\x01 \x01(\tR\x06source\x12\x14\n" +
 	"\x05label\x18\x02 \x01(\tR\x05label\x12%\n" +
@@ -364,7 +455,8 @@ const file_xwa_points_v1_points_proto_rawDesc = "" +
 	"\x0fmax_list_points\x18\x04 \x01(\x05R\rmaxListPoints\x129\n" +
 	"\vpilot_costs\x18\x05 \x03(\v2\x18.xwa.points.v1.PilotCostR\n" +
 	"pilotCosts\x12?\n" +
-	"\rupgrade_costs\x18\x06 \x03(\v2\x1a.xwa.points.v1.UpgradeCostR\fupgradeCosts\"\x86\x01\n" +
+	"\rupgrade_costs\x18\x06 \x03(\v2\x1a.xwa.points.v1.UpgradeCostR\fupgradeCosts\x12M\n" +
+	"\x12restricted_entries\x18\a \x03(\v2\x1e.xwa.points.v1.RestrictedEntryR\x11restrictedEntries\"\x86\x01\n" +
 	"\tPilotCost\x12\x1b\n" +
 	"\tpilot_xws\x18\x01 \x01(\tR\bpilotXws\x12\x12\n" +
 	"\x04cost\x18\x02 \x01(\x05R\x04cost\x12\x18\n" +
@@ -378,7 +470,15 @@ const file_xwa_points_v1_points_proto_rawDesc = "" +
 	"factionXws\x12\x17\n" +
 	"\x04cost\x18\x03 \x01(\x05H\x00R\x04cost\x88\x01\x01\x12\x18\n" +
 	"\aformats\x18\x04 \x03(\tR\aformatsB\a\n" +
-	"\x05_cost2t\n" +
+	"\x05_cost\"\x94\x01\n" +
+	"\x0fRestrictedEntry\x12\x18\n" +
+	"\afaction\x18\x01 \x01(\tR\afaction\x12\x12\n" +
+	"\x04kind\x18\x02 \x01(\tR\x04kind\x12 \n" +
+	"\fship_or_type\x18\x03 \x01(\tR\n" +
+	"shipOrType\x12\x12\n" +
+	"\x04name\x18\x04 \x01(\tR\x04name\x12\x1d\n" +
+	"\n" +
+	"max_copies\x18\x05 \x01(\x05R\tmaxCopies2t\n" +
 	"\rPointsService\x12c\n" +
 	"\x10GetPointsVersion\x12&.xwa.points.v1.GetPointsVersionRequest\x1a'.xwa.points.v1.GetPointsVersionResponseBLZJgithub.com/jchurchman/xwa-squad-builder/backend/gen/xwa/points/v1;pointsv1b\x06proto3"
 
@@ -394,25 +494,27 @@ func file_xwa_points_v1_points_proto_rawDescGZIP() []byte {
 	return file_xwa_points_v1_points_proto_rawDescData
 }
 
-var file_xwa_points_v1_points_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_xwa_points_v1_points_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_xwa_points_v1_points_proto_goTypes = []any{
 	(*GetPointsVersionRequest)(nil),  // 0: xwa.points.v1.GetPointsVersionRequest
 	(*GetPointsVersionResponse)(nil), // 1: xwa.points.v1.GetPointsVersionResponse
 	(*PointsVersion)(nil),            // 2: xwa.points.v1.PointsVersion
 	(*PilotCost)(nil),                // 3: xwa.points.v1.PilotCost
 	(*UpgradeCost)(nil),              // 4: xwa.points.v1.UpgradeCost
+	(*RestrictedEntry)(nil),          // 5: xwa.points.v1.RestrictedEntry
 }
 var file_xwa_points_v1_points_proto_depIdxs = []int32{
 	2, // 0: xwa.points.v1.GetPointsVersionResponse.version:type_name -> xwa.points.v1.PointsVersion
 	3, // 1: xwa.points.v1.PointsVersion.pilot_costs:type_name -> xwa.points.v1.PilotCost
 	4, // 2: xwa.points.v1.PointsVersion.upgrade_costs:type_name -> xwa.points.v1.UpgradeCost
-	0, // 3: xwa.points.v1.PointsService.GetPointsVersion:input_type -> xwa.points.v1.GetPointsVersionRequest
-	1, // 4: xwa.points.v1.PointsService.GetPointsVersion:output_type -> xwa.points.v1.GetPointsVersionResponse
-	4, // [4:5] is the sub-list for method output_type
-	3, // [3:4] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	5, // 3: xwa.points.v1.PointsVersion.restricted_entries:type_name -> xwa.points.v1.RestrictedEntry
+	0, // 4: xwa.points.v1.PointsService.GetPointsVersion:input_type -> xwa.points.v1.GetPointsVersionRequest
+	1, // 5: xwa.points.v1.PointsService.GetPointsVersion:output_type -> xwa.points.v1.GetPointsVersionResponse
+	5, // [5:6] is the sub-list for method output_type
+	4, // [4:5] is the sub-list for method input_type
+	4, // [4:4] is the sub-list for extension type_name
+	4, // [4:4] is the sub-list for extension extendee
+	0, // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_xwa_points_v1_points_proto_init() }
@@ -427,7 +529,7 @@ func file_xwa_points_v1_points_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_xwa_points_v1_points_proto_rawDesc), len(file_xwa_points_v1_points_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   5,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
