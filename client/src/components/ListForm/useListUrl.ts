@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useLocation, useSearchParams } from 'react-router';
 
 import { LIST_PARAM } from '@/constants';
 import { useAppDispatch, useAppSelector } from '@/hooks/state';
@@ -35,19 +35,23 @@ function withListParam(searchParams: URLSearchParams, encoded: string): URLSearc
 }
 
 /**
- * Keeps the list in the URL (docs/architecture.md, D7). When the faction in the URL changes, and
- * on first load, the list is rebuilt from the URL once the faction's cards arrive; after that,
- * every change to the list replaces the URL's list parameter.
+ * Keeps the list in the URL (docs/architecture.md, D7). On first load and after any navigation
+ * this hook did not make itself (a faction link, Back, New list), the list is rebuilt from the URL
+ * once the faction's cards arrive; every change to the list then replaces the URL's list parameter.
+ * `startNewList` navigates to the page without a list, so Back returns to the previous one.
  */
-export function useListUrl(): ListUrlProblems {
+export function useListUrl(): { problems: ListUrlProblems; startNewList: () => void } {
   const dispatch = useAppDispatch();
   const { faction } = useTypedParams();
+  const { key } = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const ships = useFactionShips();
   const upgrades = useUpgrades();
   const pointsVersion = usePointsVersion();
   const list = useAppSelector(selectList);
   const loadedFaction = useRef<Faction | undefined>(undefined);
+  const handledKey = useRef<string | undefined>(undefined);
+  const ownWrites = useRef(new Set<string>());
   const [problems, setProblems] = useState(NO_PROBLEMS);
 
   const urlParam = searchParams.get(LIST_PARAM) ?? '';
@@ -60,9 +64,13 @@ export function useListUrl(): ListUrlProblems {
     !pointsVersion.isError;
 
   useEffect(() => {
-    if (loadedFaction.current !== faction) {
+    if (key !== handledKey.current && ownWrites.current.delete(urlParam)) {
+      handledKey.current = key;
+    }
+    if (loadedFaction.current !== faction || key !== handledKey.current) {
       if (cardsReady) {
         loadedFaction.current = faction;
+        handledKey.current = key;
         const decoded = urlParamToListShips(
           urlParam,
           ships.ships,
@@ -80,12 +88,14 @@ export function useListUrl(): ListUrlProblems {
     }
     const encoded = listStateToUrlParam(list);
     if (encoded !== urlParam) {
+      ownWrites.current.add(encoded);
       setSearchParams((current) => withListParam(current, encoded), { replace: true });
     }
   }, [
     cardsReady,
     dispatch,
     faction,
+    key,
     list,
     pointsVersion.points,
     setSearchParams,
@@ -94,5 +104,9 @@ export function useListUrl(): ListUrlProblems {
     urlParam,
   ]);
 
-  return problems;
+  const startNewList = useCallback(() => {
+    setSearchParams((current) => withListParam(current, ''));
+  }, [setSearchParams]);
+
+  return { problems, startNewList };
 }

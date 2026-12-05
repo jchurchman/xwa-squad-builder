@@ -281,6 +281,10 @@ Login uses Discord OAuth. Roles are cumulative; each includes everything above i
   - The URL names no points version: a link is priced with the points the viewer is served.
   - Every change to the list replaces the `list` parameter, without adding a history entry, so the
     address bar is always a shareable link and a reload keeps the list.
+  - Any other navigation rebuilds the list from the URL, even within one faction: a faction link
+    (including the current faction's), Back and Forward, and New list, which navigates to the page
+    without a `list` parameter. So clicking the current faction or New list starts an empty list,
+    and Back returns to the previous one ([useListUrl.ts](../client/src/components/ListForm/useListUrl.ts)).
   - A pilot the faction does not have, or an upgrade with no card or no slot to go in, is left out,
     and the player is told which XWS IDs were dropped. A dropped pilot takes its upgrades with it.
   - A heavy list (8 ships with 4 upgrades each, at the card data's mean XWS ID lengths) is about
