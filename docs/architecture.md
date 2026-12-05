@@ -316,9 +316,11 @@ entry in the data:
   - Every change to the squad rechecks every equipped upgrade against these restrictions, the
     `limited` count, and room for extra slots. One that no longer qualifies is removed from the
     list, as YASB does: e.g. removing Darth Vader from a Rebel list removes 0-0-0, and removing an
-    upgrade removes the upgrades that needed what it granted. When copies are over their limit,
-    the later ones are removed. Code: `getDisallowedUpgrades` in
-    `client/src/rules/upgradeRules.ts`, applied by
+    upgrade removes the upgrades that needed what it granted, or sat in a slot it granted. When
+    copies are over their limit, upgrades are removed from the end of the list until the rest fit,
+    so the earliest copies are kept. Standard loadout upgrades and pilots are never removed, so an
+    upgrade that clashes with one of those is removed even when it comes first
+    (`client/src/rules/upgradeRules.ts:478`). Applied by
     `client/src/components/ListForm/useRemoveDisallowedUpgrades.ts`.
   - Not enforced yet: `standardized` and `non-limited`. Both are about the whole list rather than
     one ship, and belong with list validation.

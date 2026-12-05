@@ -1,11 +1,10 @@
 import { v4 as uuidv4 } from 'uuid';
 
-import type { EquippedSlot } from '@/rules/upgradeRules';
-
 import { createAppSlice } from './createAppSlice';
 
 import type { PayloadAction } from '@reduxjs/toolkit';
 
+import type { EquippedSlot } from '@/types/squad';
 import type { ListState, ShipId, ShipState } from '@/types/state';
 
 const initialState: ListState = {

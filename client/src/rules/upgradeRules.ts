@@ -4,7 +4,7 @@ import { getLoadout, getLoadoutPoints, getUpgradeCost, isUpgradeLegal } from './
 
 import type { Format } from '@/types/format';
 import type { PointsIndex } from '@/types/points';
-import type { SlotId, SquadShip } from '@/types/squad';
+import type { EquippedSlot, SlotId, SquadShip } from '@/types/squad';
 
 const SLOT_ID_SEPARATOR = '-';
 
@@ -429,11 +429,6 @@ export function getUpgradeOptions(
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-export interface EquippedSlot {
-  shipId: string;
-  slotId: SlotId;
-}
-
 function findDisallowedUpgrade(
   squad: SquadShip[],
   factionXws: string,
@@ -476,8 +471,9 @@ function withoutUpgrade(
 /**
  * Equipped upgrades that no longer meet their restrictions, limits, or extra slots, in the order to
  * remove them. Includes upgrades that relied on another removed upgrade's grants, or sat in a slot
- * it granted; of two copies over their limit, only the later one. Never includes standard loadout
- * upgrades.
+ * it granted. Upgrades are checked from the last ship's last slot backwards, so of copies over their
+ * limit, the earliest that fit are kept. Never includes standard loadout upgrades or pilots, so a
+ * copy that clashes with one of those is removed even when it comes first.
  */
 export function getDisallowedUpgrades(
   squad: SquadShip[],
