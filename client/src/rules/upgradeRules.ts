@@ -4,7 +4,7 @@ import { getLoadout, getLoadoutPoints, getUpgradeCost, isUpgradeLegal } from './
 
 import type { Format } from '@/types/format';
 import type { PointsIndex } from '@/types/points';
-import type { SlotId, SquadShip } from '@/types/squad';
+import type { EquippedSlot, SlotId, SquadShip } from '@/types/squad';
 
 const SLOT_ID_SEPARATOR = '-';
 
@@ -427,4 +427,84 @@ export function getUpgradeOptions(
         canEquipUpgrade(upgrade, context)
     )
     .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+function findDisallowedUpgrade(
+  squad: SquadShip[],
+  factionXws: string,
+  format: Format
+): EquippedSlot | undefined {
+  for (const squadShip of [...squad].reverse()) {
+    if (squadShip.pilot.standardLoadout.length > 0) {
+      continue;
+    }
+    for (const slot of getShipSlots(squadShip.slots).reverse()) {
+      const upgrade = squadShip.upgrades[slot.id];
+      const context = { factionXws, format, shipId: squadShip.id, slotId: slot.id, squad };
+      if (upgrade && !canEquipUpgrade(upgrade, context)) {
+        return { shipId: squadShip.id, slotId: slot.id };
+      }
+    }
+  }
+  return undefined;
+}
+
+function withoutUpgrade(
+  squad: SquadShip[],
+  { shipId, slotId }: EquippedSlot,
+  points: PointsIndex
+): SquadShip[] {
+  return squad.map((squadShip) => {
+    if (squadShip.id !== shipId) {
+      return squadShip;
+    }
+    const { [slotId]: _, ...rest } = squadShip.upgrades;
+    const pilotSlots = getPilotSlots(
+      squadShip.pilot,
+      points.pilots.get(squadShip.pilot.xws)?.slots ?? []
+    );
+    const fitted = fitUpgradesToGrantedSlots(pilotSlots, rest);
+    return { ...squadShip, slots: fitted.slots, upgrades: fitted.upgrades };
+  });
+}
+
+/**
+ * Equipped upgrades that no longer meet their restrictions, limits, or extra slots, in the order to
+ * remove them. Includes upgrades that relied on another removed upgrade's grants, or sat in a slot
+ * it granted. Upgrades are checked from the last ship's last slot backwards, so of copies over their
+ * limit, the earliest that fit are kept. Never includes standard loadout upgrades or pilots, so a
+ * copy that clashes with one of those is removed even when it comes first.
+ */
+export function getDisallowedUpgrades(
+  squad: SquadShip[],
+  points: PointsIndex,
+  factionXws: string,
+  format: Format
+): EquippedSlot[] {
+  const disallowed: EquippedSlot[] = [];
+  let remaining = squad;
+  for (;;) {
+    const found = findDisallowedUpgrade(remaining, factionXws, format);
+    if (!found) {
+      return disallowed;
+    }
+    const next = withoutUpgrade(remaining, found, points);
+    disallowed.push(found, ...getDroppedUpgrades(remaining, next, found));
+    remaining = next;
+  }
+}
+
+function getDroppedUpgrades(
+  before: SquadShip[],
+  after: SquadShip[],
+  removed: EquippedSlot
+): EquippedSlot[] {
+  const was = before.find((squadShip) => squadShip.id === removed.shipId);
+  const now = after.find((squadShip) => squadShip.id === removed.shipId);
+  if (!was || !now) {
+    return [];
+  }
+  return Object.keys(was.upgrades)
+    .filter((slotId) => slotId !== removed.slotId && !(slotId in now.upgrades))
+    .map((slotId) => ({ shipId: removed.shipId, slotId }));
 }

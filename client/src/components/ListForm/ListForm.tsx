@@ -1,40 +1,32 @@
 import { Alert, Button } from 'antd';
-import { useEffect } from 'react';
 import { useSelector } from 'react-redux';
 
 import { useAppDispatch } from '@/hooks/state';
 import { useFactionShips } from '@/hooks/useFactionShips';
 import { usePointsVersion } from '@/hooks/usePointsVersion';
-import { useTypedParams } from '@/hooks/useTypedParams';
 import { useUpgrades } from '@/hooks/useUpgrades';
 import { selectShipOrderIds } from '@/state/selectors/list';
 import { addShip, newList } from '@/state/slices/listSlice';
+import { droppedCardsLabel } from '@/strings/listUrl';
 import { listPointsLabel } from '@/strings/points';
 
 import { FormatSelect } from './FormatSelect';
 import { ShipForm } from './ShipForm/ShipForm';
 import { useListPoints } from './useListPoints';
+import { useListUrl } from './useListUrl';
+import { useRemoveDisallowedUpgrades } from './useRemoveDisallowedUpgrades';
 
 import classes from './ListForm.module.scss';
 
 export function ListForm() {
-  const { faction } = useTypedParams();
   const ships = useFactionShips();
   const upgrades = useUpgrades();
   const pointsVersion = usePointsVersion();
   const listPoints = useListPoints();
   const shipIds = useSelector(selectShipOrderIds);
   const dispatch = useAppDispatch();
-
-  useEffect(() => {
-    dispatch(newList());
-  }, [faction, dispatch]);
-
-  useEffect(() => {
-    if (shipIds.length === 0) {
-      dispatch(newList());
-    }
-  }, [shipIds, dispatch]);
+  const droppedXws = useListUrl();
+  useRemoveDisallowedUpgrades();
 
   return (
     <>
@@ -44,6 +36,7 @@ export function ListForm() {
           type="error"
         />
       )}
+      {droppedXws.length > 0 && <Alert message={droppedCardsLabel(droppedXws)} type="warning" />}
       <Button
         onClick={() => {
           dispatch(newList());

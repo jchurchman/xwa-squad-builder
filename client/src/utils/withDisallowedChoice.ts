@@ -7,8 +7,8 @@ interface SelectOption {
 
 /**
  * The options, plus the current choice marked as not allowed if the options leave it out. A
- * choice can become illegal after other changes (e.g. its required pilot is removed, or the format
- * changes); it stays visible so the player can see and replace it.
+ * choice can become illegal after other changes (e.g. the format changes); it stays visible so the
+ * player can see and replace it.
  */
 export function withDisallowedChoice(
   options: SelectOption[],

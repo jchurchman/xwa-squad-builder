@@ -3,6 +3,11 @@ import type { Pilot, Ship, Upgrade } from '@/gen/xwa/cards/v1/cards_pb';
 /** A slot type and its index among slots of that type, e.g. "crew-1". */
 export type SlotId = string;
 
+export interface EquippedSlot {
+  shipId: string;
+  slotId: SlotId;
+}
+
 /** One ship in the squad, resolved to its cards. */
 export interface SquadShip {
   id: string;

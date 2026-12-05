@@ -15,6 +15,9 @@ export interface ShipState {
   upgrades: Record<string, string>;
 }
 
+/** A ship's choices, without the ID the list gives it. */
+export type ShipChoices = Omit<ShipState, 'id'>;
+
 export interface ListState {
   shipOrder: ShipId[];
   ships: Record<ShipId, ShipState>;

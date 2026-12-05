@@ -267,6 +267,18 @@ Login uses Discord OAuth. Roles are cumulative; each includes everything above i
 
 - **Shared without login:** the whole list is encoded in the URL, as YASB does. No server storage,
   no spam risk, no cleanup.
+  - The faction is in the path, the format is the `format` parameter, and the ships are the `list`
+    parameter: ships separated by `_`, each its pilot's XWS ID followed by slot ID and upgrade XWS
+    ID pairs, all separated by `.`
+    ([listUrl.ts](../client/src/components/ListForm/listUrl.ts)). The platform is the pilot's ship.
+    Ships without a pilot are not written.
+  - The URL names no points version: a link is priced with the points the viewer is served.
+  - Every change to the list replaces the `list` parameter, without adding a history entry, so the
+    address bar is always a shareable link and a reload keeps the list.
+  - A pilot the faction does not have, or an upgrade with no card, is left out, and the player is
+    told which XWS IDs were dropped. A dropped pilot takes its upgrades with it.
+  - A heavy list (8 ships with 4 upgrades each, at the card data's mean XWS ID lengths) is about
+    1,100 characters, under the 2,000 that browsers and chat apps reliably accept.
 - **Saved to an account:** stored in the database as XWS JSON plus the points version ID it was
   built against. When a newer version is published, the app can show how the list changed
   (e.g. "now 4 points over").
@@ -277,8 +289,10 @@ Login uses Discord OAuth. Roles are cumulative; each includes everything above i
   link opened by someone who is not a tester shows the list priced with published points.
 - XWS has no field for a points version. If one is needed in exported lists, that is a candidate
   contribution to xws-spec.
-- **A list belongs to one faction.** The client starts a new list whenever the faction in the URL
-  changes, including through the browser's Back and Forward buttons.
+- **A list belongs to one faction.** The client replaces the list whenever the faction in the URL
+  changes, including through the browser's Back and Forward buttons. The new list is the one the
+  URL's `list` parameter holds, or an empty one: the faction selector's links drop the parameter,
+  and Back returns to the previous faction's URL with its list.
 
 ### D8. Rules are declarative data, evaluated in both client and backend — Accepted
 
@@ -313,6 +327,15 @@ entry in the data:
     a type cannot go below none (`client/src/rules/upgradeRules.ts:100`). An upgrade left without
     its slot is dropped from the list and its cost (`client/src/rules/upgradeRules.ts:130`), and
     from the saved choices, so the slot is empty if it returns (`client/src/rules/upgradeRules.ts:149`).
+  - Every change to the squad rechecks every equipped upgrade against these restrictions, the
+    `limited` count, and room for extra slots. One that no longer qualifies is removed from the
+    list, as YASB does: e.g. removing Darth Vader from a Rebel list removes 0-0-0, and removing an
+    upgrade removes the upgrades that needed what it granted, or sat in a slot it granted. When
+    copies are over their limit, upgrades are removed from the end of the list until the rest fit,
+    so the earliest copies are kept. Standard loadout upgrades and pilots are never removed, so an
+    upgrade that clashes with one of those is removed even when it comes first
+    (`client/src/rules/upgradeRules.ts:478`). Applied by
+    `client/src/components/ListForm/useRemoveDisallowedUpgrades.ts`.
   - Not enforced yet: `standardized` and `non-limited`. Both are about the whole list rather than
     one ship, and belong with list validation.
 - **Points-version rules** use data from the points version:
@@ -351,11 +374,14 @@ Evaluation:
   pilot slots and choosable upgrades from the version (see D4). The list's format is the
   `format` query parameter (Standard when missing); only pilots, ships with a legal pilot, and
   upgrades legal in it are offered. Upgrades must also fit what is left of the ship's loadout, and
-  each ship shows its loadout used. A choice that becomes illegal stays, marked "(not allowed)".
+  each ship shows its loadout used. A pilot, ship, or upgrade that the format, points version, or loadout makes illegal stays, marked "(not allowed)"; an upgrade whose card restrictions stop being met is removed (above).
   List size is shown but not enforced. Standard loadout pilots show their fixed upgrades from the
   card data's `standardLoadout`.
-- The client shows upgrade slots in YASB's order, using the card data's slot names; slot types
-  YASB did not have come last.
+- The import accepts only the slot names in `Slots` (`backend/internal/carddata/slots.go`), which
+  are the card data's names. Any other name fails the import: in a pilot's or upgrade's slots, in
+  a slot grant (matched ignoring case, since the data writes some in lower case), or in an XWA
+  pilot's slots after `Payload` is mapped to `Device`. The client shows upgrade slots in YASB's
+  order, using the same names.
 
 Open within D8:
 

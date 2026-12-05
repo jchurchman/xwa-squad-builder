@@ -31,3 +31,6 @@ export const FORMAT = {
 export const FORMAT_ORDER = Object.freeze([FORMAT.STANDARD, FORMAT.EPIC]);
 
 export const FORMAT_PARAM = 'format';
+
+/** The search parameter that holds the whole list, so a URL can be shared (docs/architecture.md, D7). */
+export const LIST_PARAM = 'list';
