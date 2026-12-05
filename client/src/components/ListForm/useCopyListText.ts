@@ -8,19 +8,22 @@ import { LIST_TEXT_COPIED, LIST_TEXT_COPY_FAILED } from '@/strings/listText';
 import { listToText } from './listText';
 
 /**
- * Copies the list as plain text. Render `contextHolder` to show whether the copy worked.
+ * Copies the list as plain text. Render `contextHolder` to show whether the copy worked. `canCopy`
+ * is false until the cards and points have loaded, since the text would have no costs before then.
  */
 export function useCopyListText() {
   const { faction } = useTypedParams();
-  const { format, points, squad } = useSquad();
+  const { format, isLoading, points, squad } = useSquad();
   const [messageApi, contextHolder] = message.useMessage();
 
-  const copyListText = useCallback(() => {
-    navigator.clipboard
-      .writeText(listToText({ faction, format, points, squad }))
-      .then(() => messageApi.success(LIST_TEXT_COPIED))
-      .catch(() => messageApi.error(LIST_TEXT_COPY_FAILED));
+  const copyListText = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText(listToText({ faction, format, points, squad }));
+      void messageApi.success(LIST_TEXT_COPIED);
+    } catch {
+      void messageApi.error(LIST_TEXT_COPY_FAILED);
+    }
   }, [faction, format, messageApi, points, squad]);
 
-  return { contextHolder, copyListText };
+  return { canCopy: !isLoading, contextHolder, copyListText };
 }

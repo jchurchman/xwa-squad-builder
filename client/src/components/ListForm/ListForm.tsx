@@ -29,7 +29,7 @@ export function ListForm() {
   const dispatch = useAppDispatch();
   const { problems: urlProblems, startNewList } = useListUrl();
   useRemoveDisallowedUpgrades();
-  const { contextHolder, copyListText } = useCopyListText();
+  const { canCopy, contextHolder, copyListText } = useCopyListText();
 
   return (
     <>
@@ -45,7 +45,9 @@ export function ListForm() {
       )}
       <Button onClick={startNewList}>New List</Button>
       {contextHolder}
-      <Button onClick={copyListText}>{COPY_LIST_TEXT}</Button>
+      <Button disabled={!canCopy} onClick={() => void copyListText()}>
+        {COPY_LIST_TEXT}
+      </Button>
       <FormatSelect />
       {listPoints.max > 0 && <div>{listPointsLabel(listPoints.total, listPoints.max)}</div>}
 
