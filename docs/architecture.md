@@ -267,6 +267,18 @@ Login uses Discord OAuth. Roles are cumulative; each includes everything above i
 
 - **Shared without login:** the whole list is encoded in the URL, as YASB does. No server storage,
   no spam risk, no cleanup.
+  - The faction is in the path, the format is the `format` parameter, and the ships are the `list`
+    parameter: ships separated by `_`, each its pilot's XWS ID followed by slot ID and upgrade XWS
+    ID pairs, all separated by `.`
+    ([listUrl.ts](../client/src/components/ListForm/listUrl.ts)). The platform is the pilot's ship.
+    Ships without a pilot are not written.
+  - The URL names no points version: a link is priced with the points the viewer is served.
+  - Every change to the list replaces the `list` parameter, without adding a history entry, so the
+    address bar is always a shareable link and a reload keeps the list.
+  - A pilot the faction does not have, or an upgrade with no card, is left out, and the player is
+    told which XWS IDs were dropped. A dropped pilot takes its upgrades with it.
+  - A heavy list (8 ships with 4 upgrades each, at the card data's mean XWS ID lengths) is about
+    1,100 characters, under the 2,000 that browsers and chat apps reliably accept.
 - **Saved to an account:** stored in the database as XWS JSON plus the points version ID it was
   built against. When a newer version is published, the app can show how the list changed
   (e.g. "now 4 points over").
@@ -277,8 +289,10 @@ Login uses Discord OAuth. Roles are cumulative; each includes everything above i
   link opened by someone who is not a tester shows the list priced with published points.
 - XWS has no field for a points version. If one is needed in exported lists, that is a candidate
   contribution to xws-spec.
-- **A list belongs to one faction.** The client starts a new list whenever the faction in the URL
-  changes, including through the browser's Back and Forward buttons.
+- **A list belongs to one faction.** The client replaces the list whenever the faction in the URL
+  changes, including through the browser's Back and Forward buttons. The new list is the one the
+  URL's `list` parameter holds, or an empty one: the faction selector's links drop the parameter,
+  and Back returns to the previous faction's URL with its list.
 
 ### D8. Rules are declarative data, evaluated in both client and backend — Accepted
 

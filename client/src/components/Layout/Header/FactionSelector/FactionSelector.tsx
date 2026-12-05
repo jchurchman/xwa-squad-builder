@@ -1,9 +1,7 @@
 import classNames from 'classnames';
 import { NavLink, useLocation, useParams } from 'react-router';
 
-import { FACTION } from '@/constants';
-import { useAppDispatch } from '@/hooks/state';
-import { newList } from '@/state/slices/listSlice';
+import { FACTION, LIST_PARAM } from '@/constants';
 
 import { FactionIcon } from './FactionIcon';
 
@@ -21,10 +19,21 @@ const SELECTOR_ORDER: Faction[] = [
   FACTION.SEPARATISTS,
 ];
 
+/**
+ * A list belongs to one faction (docs/architecture.md, D7), so the link drops the list and the
+ * new faction's page starts an empty one.
+ */
+function withoutListParam(search: string): string {
+  const params = new URLSearchParams(search);
+  params.delete(LIST_PARAM);
+  const rest = params.toString();
+  return rest ? `?${rest}` : '';
+}
+
 export function FactionSelector() {
   const { lang } = useParams();
   const { search } = useLocation();
-  const dispatch = useAppDispatch();
+  const searchWithoutList = withoutListParam(search);
 
   return (
     <div className={classes.selectorContainer}>
@@ -32,8 +41,7 @@ export function FactionSelector() {
         <NavLink
           className={({ isActive }) => classNames(classes.navLink, isActive && classes.active)}
           key={idx}
-          onClick={() => dispatch(newList())}
-          to={{ pathname: `/${lang}/${faction}`, search }}
+          to={{ pathname: `/${lang}/${faction}`, search: searchWithoutList }}
         >
           {({ isActive }) => (
             <FactionIcon active={isActive} className={classes.navLink} faction={faction} />
