@@ -429,7 +429,6 @@ export function getUpgradeOptions(
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-/** Where an upgrade is equipped in the squad. */
 export interface EquippedSlot {
   shipId: string;
   slotId: SlotId;
@@ -476,10 +475,8 @@ function withoutUpgrade(
 
 /**
  * Equipped upgrades that no longer meet their restrictions, limits, or extra slots, in the order to
- * remove them. The search starts from the last ship's last slot and each removal is applied before
- * searching again, so an upgrade that relied on a removed upgrade's grants is found too, and of two
- * copies over their limit only the later one is. Standard loadout upgrades are fixed and never
- * found.
+ * remove them. Includes upgrades that relied on another removed upgrade's grants; of two copies over
+ * their limit, only the later one. Never includes standard loadout upgrades.
  */
 export function getDisallowedUpgrades(
   squad: SquadShip[],
