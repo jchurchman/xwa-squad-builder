@@ -475,8 +475,9 @@ function withoutUpgrade(
 
 /**
  * Equipped upgrades that no longer meet their restrictions, limits, or extra slots, in the order to
- * remove them. Includes upgrades that relied on another removed upgrade's grants; of two copies over
- * their limit, only the later one. Never includes standard loadout upgrades.
+ * remove them. Includes upgrades that relied on another removed upgrade's grants, or sat in a slot
+ * it granted; of two copies over their limit, only the later one. Never includes standard loadout
+ * upgrades.
  */
 export function getDisallowedUpgrades(
   squad: SquadShip[],
@@ -491,7 +492,23 @@ export function getDisallowedUpgrades(
     if (!found) {
       return disallowed;
     }
-    disallowed.push(found);
-    remaining = withoutUpgrade(remaining, found, points);
+    const next = withoutUpgrade(remaining, found, points);
+    disallowed.push(found, ...getDroppedUpgrades(remaining, next, found));
+    remaining = next;
   }
+}
+
+function getDroppedUpgrades(
+  before: SquadShip[],
+  after: SquadShip[],
+  removed: EquippedSlot
+): EquippedSlot[] {
+  const was = before.find((squadShip) => squadShip.id === removed.shipId);
+  const now = after.find((squadShip) => squadShip.id === removed.shipId);
+  if (!was || !now) {
+    return [];
+  }
+  return Object.keys(was.upgrades)
+    .filter((slotId) => slotId !== removed.slotId && !(slotId in now.upgrades))
+    .map((slotId) => ({ shipId: removed.shipId, slotId }));
 }

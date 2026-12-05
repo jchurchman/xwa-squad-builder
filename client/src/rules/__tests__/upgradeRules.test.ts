@@ -472,6 +472,39 @@ describe('getDisallowedUpgrades', () => {
     ]);
   });
 
+  it('also finds upgrades left without the slot a disallowed upgrade granted', () => {
+    const scumTorpedoMount = makeUpgrade(
+      {
+        grants: create(UpgradeGrantsSchema, {
+          slots: [create(SlotGrantSchema, { amount: 1, slot: 'Torpedo' })],
+        }),
+        name: 'Scum Torpedo Mount',
+        slots: ['Modification'],
+        xws: 'scumtorpedomount',
+      },
+      [{ factions: [SCUM] }]
+    );
+    const protonTorpedoes = makeUpgrade({
+      name: 'Proton Torpedoes',
+      slots: ['Torpedo'],
+      xws: 'protontorpedoes',
+    });
+    const lukeWithMods = create(PilotSchema, { ...luke, slots: [...luke.slots, 'Modification'] });
+    const fitted = fitUpgradesToGrantedSlots(lukeWithMods.slots, {
+      'modification-0': scumTorpedoMount,
+      'torpedo-1': protonTorpedoes,
+    });
+    expect(fitted.upgrades).toHaveProperty('torpedo-1');
+    const squad = [
+      { ...makeSquadShip('a', xwing, lukeWithMods, fitted.upgrades), slots: fitted.slots },
+    ];
+
+    expect(getDisallowed(squad, pointsFor(lukeWithMods))).toEqual([
+      { shipId: 'a', slotId: 'modification-0' },
+      { shipId: 'a', slotId: 'torpedo-1' },
+    ]);
+  });
+
   it('keeps the first copy when copies are over their limit', () => {
     const squad = [
       makeSquadShip('a', yt1300, han, { 'crew-0': chewbaccaCrew }),
