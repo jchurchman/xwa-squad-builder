@@ -294,6 +294,11 @@ Login uses Discord OAuth. Roles are cumulative; each includes everything above i
   (e.g. "now 4 points over").
 - **XWS export** is available to everyone, including testers building against the testing
   version, so lists can be loaded into Tabletop Simulator's X-Wing mod.
+- **Plain-text copy**, like YASB's simple copy, is also available to everyone
+  ([listText.ts](../client/src/components/ListForm/listText.ts)): the faction and format, one line
+  per ship (pilot and cost, then each upgrade and its cost in slot display order), then
+  "Total: points/maximum". A standard loadout's upgrades are written without a cost, since the
+  pilot's cost includes them.
 - **Draft points confidentiality:** testing points are only served to logged-in testers. This is
   a login wall, not leak prevention (testers can export lists, and XWA accepts that). A shared
   link opened by someone who is not a tester shows the list priced with published points.
