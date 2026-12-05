@@ -1,0 +1,12 @@
+@use '../../../variables' as *;
+
+.card-text {
+  width: 220px;
+  text-align: left;
+  font-size: 12px;
+  color: $dark-grey;
+}
+
+.card-text-paragraph {
+  margin: 4px 0;
+}

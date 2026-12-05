@@ -9,6 +9,8 @@ import { chooseUpgrades } from '@/state/slices/listSlice';
 import { withPoints } from '@/strings/points';
 import { withDisallowedChoice } from '@/utils/withDisallowedChoice';
 
+import { upgradeCardText } from './cardParagraphs';
+
 interface UpgradeSelectArgs {
   shipId: string;
   slotId: string;
@@ -21,6 +23,7 @@ export function useUpgradeSelect({ shipId, slotId, slotType }: UpgradeSelectArgs
   const choices = useAppSelector((state) => selectShipById(state, shipId)?.upgrades);
   const selected = choices?.[slotId];
   const pilot = squad.find((ship) => ship.id === shipId)?.pilot;
+  const current = selected ? upgradesByXws.get(selected) : undefined;
 
   const options = useMemo(() => {
     const context = { factionXws, format, shipId, slotId, squad };
@@ -28,20 +31,8 @@ export function useUpgradeSelect({ shipId, slotId, slotType }: UpgradeSelectArgs
       label: withPoints(upgrade.name, getUpgradeCost(points, upgrade.xws, factionXws)),
       value: upgrade.xws,
     }));
-    const current = selected ? upgradesByXws.get(selected) : undefined;
     return withDisallowedChoice(legal, current && { label: current.name, value: current.xws });
-  }, [
-    factionXws,
-    format,
-    points,
-    selected,
-    shipId,
-    slotId,
-    slotType,
-    squad,
-    upgrades,
-    upgradesByXws,
-  ]);
+  }, [current, factionXws, format, points, shipId, slotId, slotType, squad, upgrades]);
 
   const onSelect = useCallback(
     (upgradeXws?: string) => {
@@ -55,5 +46,7 @@ export function useUpgradeSelect({ shipId, slotId, slotType }: UpgradeSelectArgs
     [choices, dispatch, pilot, points, shipId, slotId, upgradesByXws]
   );
 
-  return { isLoading, onClear: onSelect, onSelect, options, selected };
+  const text = useMemo(() => (current ? upgradeCardText(current) : []), [current]);
+
+  return { isLoading, onClear: onSelect, onSelect, options, selected, text };
 }

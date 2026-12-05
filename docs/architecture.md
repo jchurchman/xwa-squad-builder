@@ -81,6 +81,12 @@ card change needs extra submodule steps that are easy to forget.
 **Card text, images, and attribution** (working assumption, Q2 and Q3):
 
 - Card text is shown from the data. Images are linked by URL, as YASB does, not stored.
+  - The import keeps each pilot's ability, text and ship ability text, and the title, ability and
+    text of every upgrade side ([carddata.go](../backend/internal/carddata/carddata.go)).
+  - The client shows it under the chosen pilot and each chosen upgrade, a two-sided upgrade's
+    sides each starting with their title
+    ([cardParagraphs.ts](../client/src/components/ListForm/ShipForm/cardParagraphs.ts)). Markers
+    such as `[Focus]` are shown as written; icons come later.
 - Every page carries an attribution footer, matching the one on xwing.life:
 
   > A volunteer, not-for-profit fan community. Not affiliated with Lucasfilm, Disney, Atomic

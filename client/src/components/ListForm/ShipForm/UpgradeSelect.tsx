@@ -1,3 +1,4 @@
+import { CardText } from './CardText';
 import { SearchableSelect } from './SearchableSelect';
 import { useUpgradeSelect } from './useUpgradeSelect';
 
@@ -10,22 +11,25 @@ type UpgradeSelectProps = {
 };
 
 export function UpgradeSelect({ shipId, slotId, slotType }: UpgradeSelectProps) {
-  const { isLoading, onClear, onSelect, options, selected } = useUpgradeSelect({
+  const { isLoading, onClear, onSelect, options, selected, text } = useUpgradeSelect({
     shipId,
     slotId,
     slotType,
   });
 
   return (
-    <SearchableSelect
-      allowClear
-      className={classes.upgradeSelect}
-      loading={isLoading}
-      onChange={onSelect}
-      onClear={onClear}
-      options={options}
-      placeholder={`Select a ${slotType}`}
-      value={selected}
-    />
+    <div>
+      <SearchableSelect
+        allowClear
+        className={classes.upgradeSelect}
+        loading={isLoading}
+        onChange={onSelect}
+        onClear={onClear}
+        options={options}
+        placeholder={`Select a ${slotType}`}
+        value={selected}
+      />
+      <CardText paragraphs={text} />
+    </div>
   );
 }

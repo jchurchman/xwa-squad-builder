@@ -5,6 +5,7 @@ import { useAppDispatch } from '@/hooks/state';
 import { deleteShip } from '@/state/slices/listSlice';
 import { loadoutLabel } from '@/strings/points';
 
+import { CardText } from './CardText';
 import { SearchableSelect } from './SearchableSelect';
 import { ShipUpgradesForm } from './ShipUpgradesForm';
 import { useShipForm } from './useShipForm';
@@ -48,6 +49,7 @@ export function ShipForm({ shipId }: ShipFormProps) {
             value={pilot.selected}
           />
         )}
+        <CardText paragraphs={pilot.text} />
       </div>
       {loadout && <div>{loadoutLabel(loadout.used, loadout.max)}</div>}
       <ShipUpgradesForm shipId={shipId} />
