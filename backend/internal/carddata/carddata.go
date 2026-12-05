@@ -40,13 +40,18 @@ type Pilot struct {
 	Slots           []string
 	StandardLoadout []string
 	Keywords        []string
+	Ability         string
+	// Text is flavour text, or the rules text of a pilot with no ability.
+	Text            string
 	ShipAbility     string
+	ShipAbilityText string
 	// ShipActions replaces the ship's actions for this pilot when not empty.
 	ShipActions []Action
 	ForceSides  []string
 }
 
-// Upgrade is an upgrade card. Two-sided upgrades are described by their first side.
+// Upgrade is an upgrade card. Slots and Grants come from its first side; Sides has the text of
+// every side.
 type Upgrade struct {
 	XWS                 string
 	Name                string
@@ -55,6 +60,14 @@ type Upgrade struct {
 	StandardLoadoutOnly bool
 	Restrictions        []RestrictionGroup
 	Grants              Grants
+	Sides               []UpgradeSide
+}
+
+// UpgradeSide is the text printed on one side of an upgrade card.
+type UpgradeSide struct {
+	Title   string `json:"title,omitempty"`
+	Ability string `json:"ability,omitempty"`
+	Text    string `json:"text,omitempty"`
 }
 
 // Grants is what an upgrade gives the ship that equips it.
@@ -137,8 +150,11 @@ type pilotEntry struct {
 	Slots           []string `json:"slots"`
 	StandardLoadout []string `json:"standardLoadout"`
 	Keywords        []string `json:"keywords"`
+	Ability         string   `json:"ability"`
+	Text            string   `json:"text"`
 	ShipAbility     *struct {
 		Name string `json:"name"`
+		Text string `json:"text"`
 	} `json:"shipAbility"`
 	ShipActions []Action `json:"shipActions"`
 	Force       *struct {
@@ -153,6 +169,7 @@ type upgradeEntry struct {
 	Limited             int    `json:"limited"`
 	StandardLoadoutOnly bool   `json:"standardLoadoutOnly"`
 	Sides               []struct {
+		UpgradeSide
 		Type   string            `json:"type"`
 		Slots  []string          `json:"slots"`
 		Grants []json.RawMessage `json:"grants"`
@@ -277,10 +294,13 @@ func pilotEntryToPilot(p pilotEntry, shipXWS, factionXWS string) Pilot {
 		Slots:           p.Slots,
 		StandardLoadout: p.StandardLoadout,
 		Keywords:        p.Keywords,
+		Ability:         p.Ability,
+		Text:            p.Text,
 		ShipActions:     p.ShipActions,
 	}
 	if p.ShipAbility != nil {
 		pilot.ShipAbility = p.ShipAbility.Name
+		pilot.ShipAbilityText = p.ShipAbility.Text
 	}
 	if p.Force != nil {
 		pilot.ForceSides = p.Force.Side
@@ -332,6 +352,9 @@ func upgradeEntryToUpgrade(u upgradeEntry) (Upgrade, error) {
 		Slots:               slots,
 		Limited:             u.Limited,
 		StandardLoadoutOnly: u.StandardLoadoutOnly,
+	}
+	for _, side := range u.Sides {
+		upgrade.Sides = append(upgrade.Sides, side.UpgradeSide)
 	}
 	for _, raw := range u.Restrictions {
 		group, err := parseRestriction(raw)

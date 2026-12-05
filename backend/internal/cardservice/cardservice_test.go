@@ -56,6 +56,8 @@ func TestListShipsConvertsShips(t *testing.T) {
 		Pilots: []carddata.Pilot{{
 			XWS: "lukeskywalker", Name: "Luke Skywalker", Initiative: 5, Limited: 1,
 			Slots: []string{"Force Power"}, ForceSides: []string{"light"},
+			Ability: "After you [Focus], gain 1 force.", Text: "A farm boy.",
+			ShipAbility: "Autothrusters", ShipAbilityText: "After you perform an action, you may perform a red [Boost].",
 		}},
 	}}})
 
@@ -73,6 +75,10 @@ func TestListShipsConvertsShips(t *testing.T) {
 	pilot := ship.GetPilots()[0]
 	if pilot.GetLimited() != 1 || pilot.GetSlots()[0] != "Force Power" || pilot.GetForceSides()[0] != "light" {
 		t.Errorf("unexpected pilot %v", pilot)
+	}
+	if pilot.GetAbility() != "After you [Focus], gain 1 force." || pilot.GetText() != "A farm boy." ||
+		pilot.GetShipAbilityText() != "After you perform an action, you may perform a red [Boost]." {
+		t.Errorf("pilot text = %q, %q, %q", pilot.GetAbility(), pilot.GetText(), pilot.GetShipAbilityText())
 	}
 }
 
@@ -130,5 +136,25 @@ func TestListUpgradesConvertsGrants(t *testing.T) {
 	stats := grants.GetStats()
 	if len(stats) != 1 || stats[0].GetStat() != "attack" || stats[0].GetAmount() != 1 || stats[0].GetArc() != "Front Arc" {
 		t.Errorf("stat grants = %v, want Front Arc attack +1", stats)
+	}
+}
+
+func TestListUpgradesConvertsSides(t *testing.T) {
+	svc := New(fakeCards{upgrades: []carddata.Upgrade{{
+		XWS: "delta7b", Name: "Delta-7B", Slots: []string{"Configuration"},
+		Sides: []carddata.UpgradeSide{
+			{Title: "Delta-7B", Ability: "Front.", Text: "A Jedi starfighter."},
+			{Title: "Delta-7B (Back)", Ability: "Back."},
+		},
+	}}})
+
+	res, err := svc.ListUpgrades(context.Background(), &cardsv1.ListUpgradesRequest{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	sides := res.GetUpgrades()[0].GetSides()
+	if len(sides) != 2 || sides[0].GetTitle() != "Delta-7B" || sides[0].GetAbility() != "Front." ||
+		sides[0].GetText() != "A Jedi starfighter." || sides[1].GetTitle() != "Delta-7B (Back)" || sides[1].GetAbility() != "Back." {
+		t.Errorf("sides = %v, want both sides with their text", sides)
 	}
 }

@@ -22,6 +22,7 @@ var (
 		ShipXWS: "t65xwing", FactionXWS: "rebelalliance",
 		Slots: []string{"Force Power", "Astromech"}, Keywords: []string{"X-wing"},
 		ForceSides: []string{"light"},
+		Ability:    "After you [Focus], gain 1 force.", Text: "A farm boy.",
 	}
 	testEscort = carddata.Pilot{
 		XWS: "bluesquadronescort", Name: "Blue Squadron Escort", Initiative: 2,
@@ -31,7 +32,8 @@ var (
 		XWS: "sabinewren-tielnfighter", Name: "Sabine Wren", Initiative: 3,
 		ShipXWS: "tielnfighter", FactionXWS: "rebelalliance",
 		StandardLoadout: []string{"r2d2"}, ShipAbility: "Autothrusters",
-		ShipActions: []carddata.Action{{Type: "Evade", Difficulty: "White"}},
+		ShipAbilityText: "After you perform an action, you may perform a red [Boost].",
+		ShipActions:     []carddata.Action{{Type: "Evade", Difficulty: "White"}},
 	}
 	testBlackAce = carddata.Pilot{
 		XWS: "blacksquadronace", Name: "Black Squadron Ace", Initiative: 3,
@@ -49,6 +51,10 @@ var (
 			ForceSides: []string{"dark"},
 			Slots:      []carddata.SlotGrant{{Slot: "Crew", Amount: -1}},
 			Stats:      []carddata.StatGrant{{Stat: "attack", Amount: 1, Arc: "Front Arc"}, {Stat: "hull", Amount: 1}},
+		},
+		Sides: []carddata.UpgradeSide{
+			{Title: "0-0-0", Ability: "Front.", Text: "A droid."},
+			{Title: "0-0-0 (Back)", Ability: "Back."},
 		},
 	}
 	testOzzel = carddata.Upgrade{
