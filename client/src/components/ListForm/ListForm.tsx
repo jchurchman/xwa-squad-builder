@@ -6,8 +6,8 @@ import { useFactionShips } from '@/hooks/useFactionShips';
 import { usePointsVersion } from '@/hooks/usePointsVersion';
 import { useUpgrades } from '@/hooks/useUpgrades';
 import { selectShipOrderIds } from '@/state/selectors/list';
-import { addShip, newList } from '@/state/slices/listSlice';
-import { droppedCardsLabel } from '@/strings/listUrl';
+import { addShip } from '@/state/slices/listSlice';
+import { droppedCardsLabel, UNREADABLE_LIST_LABEL } from '@/strings/listUrl';
 import { listPointsLabel } from '@/strings/points';
 
 import { FormatSelect } from './FormatSelect';
@@ -25,7 +25,7 @@ export function ListForm() {
   const listPoints = useListPoints();
   const shipIds = useSelector(selectShipOrderIds);
   const dispatch = useAppDispatch();
-  const droppedXws = useListUrl();
+  const { problems: urlProblems, startNewList } = useListUrl();
   useRemoveDisallowedUpgrades();
 
   return (
@@ -36,14 +36,11 @@ export function ListForm() {
           type="error"
         />
       )}
-      {droppedXws.length > 0 && <Alert message={droppedCardsLabel(droppedXws)} type="warning" />}
-      <Button
-        onClick={() => {
-          dispatch(newList());
-        }}
-      >
-        New List
-      </Button>
+      {!urlProblems.readable && <Alert message={UNREADABLE_LIST_LABEL} type="warning" />}
+      {urlProblems.droppedXws.length > 0 && (
+        <Alert message={droppedCardsLabel(urlProblems.droppedXws)} type="warning" />
+      )}
+      <Button onClick={startNewList}>New List</Button>
       <FormatSelect />
       {listPoints.max > 0 && <div>{listPointsLabel(listPoints.total, listPoints.max)}</div>}
 

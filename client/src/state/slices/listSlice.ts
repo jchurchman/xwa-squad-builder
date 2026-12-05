@@ -73,7 +73,6 @@ const reducers = {
     return shipOrder.length > 0 ? { shipOrder, ships } : createList([]);
   },
   loadList: (_state: ListState, action: PayloadAction<ShipChoices[]>) => createList(action.payload),
-  newList: () => createList([]),
   removeUpgrades: (state: ListState, action: PayloadAction<EquippedSlot[]>) => {
     for (const { shipId, slotId } of action.payload) {
       const ship = state.ships[shipId];
@@ -99,6 +98,5 @@ export const {
   chooseUpgrades,
   deleteShip,
   loadList,
-  newList,
   removeUpgrades,
 } = listSlice.actions;
