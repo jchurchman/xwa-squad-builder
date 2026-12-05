@@ -508,3 +508,57 @@ function getDroppedUpgrades(
     .filter((slotId) => slotId !== removed.slotId && !(slotId in now.upgrades))
     .map((slotId) => ({ shipId: removed.shipId, slotId }));
 }
+
+function findFreeSlot(
+  slots: ShipSlot[],
+  placed: Record<SlotId, Upgrade>,
+  upgrade: Upgrade
+): ShipSlot | undefined {
+  const claimed = getClaimedSlots(slots, placed);
+  const free = slots.filter((slot) => !placed[slot.id] && !claimed[slot.id]);
+  const primary = free.find((slot) => fitsSlotType(upgrade, slot.type));
+  if (!primary) {
+    return undefined;
+  }
+  const rest = free.filter((slot) => slot !== primary);
+  const extraTypes = upgrade.slots.slice(1);
+  const hasRoom = extraTypes.every((type, index) => {
+    const needed = extraTypes.slice(0, index + 1).filter((t) => t === type).length;
+    return rest.filter((slot) => slot.type === type).length >= needed;
+  });
+  return hasRoom ? primary : undefined;
+}
+
+function placeEach(
+  pilotSlots: string[],
+  placed: Record<SlotId, Upgrade>,
+  pending: Upgrade[]
+): { placed: Record<SlotId, Upgrade>; unplaced: Upgrade[] } {
+  const slots = getShipSlots(getSlotTypesWithGrants(pilotSlots, Object.values(placed)));
+  for (const [index, upgrade] of pending.entries()) {
+    const slot = findFreeSlot(slots, placed, upgrade);
+    if (slot) {
+      const others = pending.filter((_, other) => other !== index);
+      return placeEach(pilotSlots, { ...placed, [slot.id]: upgrade }, others);
+    }
+  }
+  return { placed, unplaced: pending };
+}
+
+/**
+ * Places upgrades into a ship's slots when only the upgrades are known, e.g. from a shared link.
+ * Each goes in the first free slot that takes its primary type, with room for its extra slots;
+ * slots an upgrade grants are available to the others, whatever order they come in. Upgrades that
+ * fit nowhere, or lose their slot to another's grant, are returned in `unplaced`.
+ */
+export function placeUpgrades(
+  pilotSlots: string[],
+  upgrades: Upgrade[]
+): { placed: Record<SlotId, Upgrade>; unplaced: Upgrade[] } {
+  const { placed, unplaced } = placeEach(pilotSlots, {}, upgrades);
+  const fitted = fitUpgradesToGrantedSlots(pilotSlots, placed);
+  const lost = Object.entries(placed)
+    .filter(([slotId]) => !(slotId in fitted.upgrades))
+    .map(([, upgrade]) => upgrade);
+  return { placed: fitted.upgrades, unplaced: [...unplaced, ...lost] };
+}

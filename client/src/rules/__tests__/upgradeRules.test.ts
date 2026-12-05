@@ -25,6 +25,7 @@ import {
   getPilotSlots,
   getShipSlots,
   getUpgradeOptions,
+  placeUpgrades,
   type SlotContext,
 } from '@/rules/upgradeRules';
 
@@ -243,6 +244,44 @@ describe('chooseFittedUpgrade', () => {
     expect(chooseFittedUpgrade(pilotSlots, crew, 'crew-1', undefined, upgradesByXws)).toEqual({
       'crew-0': 'chewbacca',
     });
+  });
+});
+
+describe('placeUpgrades', () => {
+  const xwsBySlot = (placed: Record<string, { xws: string }>) =>
+    Object.fromEntries(Object.entries(placed).map(([slotId, upgrade]) => [slotId, upgrade.xws]));
+
+  it('puts an upgrade in a slot that takes several types when its own type is full', () => {
+    const cannon = makeUpgrade({ name: 'Ion Cannon', slots: ['Cannon'], xws: 'ioncannon' });
+    const heavyLaser = makeUpgrade({ name: 'Heavy Laser', slots: ['Cannon'], xws: 'heavylaser' });
+    const { placed, unplaced } = placeUpgrades(
+      ['Cannon', 'Weapon Hardpoint'],
+      [cannon, heavyLaser]
+    );
+
+    expect(xwsBySlot(placed)).toEqual({
+      'cannon-0': 'ioncannon',
+      'weapon-hardpoint-0': 'heavylaser',
+    });
+    expect(unplaced).toEqual([]);
+  });
+
+  it('leaves out an upgrade whose slot another upgrade removes', () => {
+    const havoc = makeUpgrade({
+      grants: create(UpgradeGrantsSchema, {
+        slots: [create(SlotGrantSchema, { amount: -1, slot: 'Crew' })],
+      }),
+      name: 'Havoc',
+      slots: ['Title'],
+      xws: 'havoc',
+    });
+    const { placed, unplaced } = placeUpgrades(
+      ['Crew', 'Crew', 'Title'],
+      [chewbaccaCrew, hanCrew, havoc]
+    );
+
+    expect(xwsBySlot(placed)).toEqual({ 'crew-0': 'chewbacca', 'title-0': 'havoc' });
+    expect(unplaced).toEqual([hanCrew]);
   });
 });
 

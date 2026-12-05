@@ -268,17 +268,27 @@ Login uses Discord OAuth. Roles are cumulative; each includes everything above i
 - **Shared without login:** the whole list is encoded in the URL, as YASB does. No server storage,
   no spam risk, no cleanup.
   - The faction is in the path, the format is the `format` parameter, and the ships are the `list`
-    parameter: ships separated by `_`, each its pilot's XWS ID followed by slot ID and upgrade XWS
-    ID pairs, all separated by `.`
+    parameter: a format version (`v1`), then the ships, separated by `_`. Each ship is its pilot's
+    XWS ID followed by its upgrades' XWS IDs, separated by `.`
     ([listUrl.ts](../client/src/components/ListForm/listUrl.ts)). The platform is the pilot's ship.
     Ships without a pilot are not written.
+  - The URL holds only XWS IDs, which are public and stable, not the client's slot IDs. Opening a
+    link places each upgrade in the first free slot that takes it, after the slots other upgrades
+    grant (`placeUpgrades` in `client/src/rules/upgradeRules.ts`), so links survive changes to how
+    the client names slots.
+  - The version lets a later format, e.g. a compressed one, be added without breaking `v1` links. A
+    link in a format the client cannot read opens an empty list with a warning.
   - The URL names no points version: a link is priced with the points the viewer is served.
   - Every change to the list replaces the `list` parameter, without adding a history entry, so the
     address bar is always a shareable link and a reload keeps the list.
-  - A pilot the faction does not have, or an upgrade with no card, is left out, and the player is
-    told which XWS IDs were dropped. A dropped pilot takes its upgrades with it.
+  - Any other navigation rebuilds the list from the URL, even within one faction: a faction link
+    (including the current faction's), Back and Forward, and New list, which navigates to the page
+    without a `list` parameter. So clicking the current faction or New list starts an empty list,
+    and Back returns to the previous one ([useListUrl.ts](../client/src/components/ListForm/useListUrl.ts)).
+  - A pilot the faction does not have, or an upgrade with no card or no slot to go in, is left out,
+    and the player is told which XWS IDs were dropped. A dropped pilot takes its upgrades with it.
   - A heavy list (8 ships with 4 upgrades each, at the card data's mean XWS ID lengths) is about
-    1,100 characters, under the 2,000 that browsers and chat apps reliably accept.
+    700 characters, well under the 2,000 that browsers and chat apps reliably accept.
 - **Saved to an account:** stored in the database as XWS JSON plus the points version ID it was
   built against. When a newer version is published, the app can show how the list changed
   (e.g. "now 4 points over").
