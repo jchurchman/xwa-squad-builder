@@ -22,6 +22,29 @@ decisions rest on working assumptions recorded there; they are marked "(working 
    login.
 4. Contribute improvements back to community projects (xwing-data2, XWS) where they apply.
 
+## Roadmap
+
+Milestones, in order. Each is tracked as a GitHub milestone holding its issues. Work only on the
+current milestone unless an issue says otherwise.
+
+1. **M1: Basic parity** with [YASB](https://yasb.app/), for public players, running locally:
+   list building and validation (including the restricted list and XWA's own upgrade
+   restrictions), ship dials, card text, sharing by URL, XWS import and export, and text export.
+2. **M2: Enhanced parity**, locally: print view (handed off to Infinite Arenas if possible),
+   card and rules browsers, obstacles, and Reddit and TTS exports.
+3. **M3: Roles and points team**, built and tested locally: Discord login (D6) with a test
+   helper that sets the user directly, roles, the points admin UI and CSV (D5), the version
+   lifecycle, testing points served only to testers, saved lists, and backend list validation
+   (D8).
+4. **Hosting**: scoped after M3 (D10).
+5. **Extras**: list-building controls meant to help an LLM build lists, ending in AI-assisted
+   squad building. Scoped after hosting.
+
+The client offers XWA points only. AMG points stay in the backend as imported data.
+
+Not planned: Quickbuild, collections, the randomizer, and translations. For translations,
+borrow from existing squad builders if they are ever needed.
+
 ## Decisions
 
 ### D1. Go backend replaces the Node server — Accepted
