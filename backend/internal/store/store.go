@@ -70,11 +70,12 @@ func (s *Store) ReplaceCards(ctx context.Context, cards *carddata.Cards) error {
 	for _, p := range cards.Pilots {
 		if _, err := tx.ExecContext(ctx, `
 			INSERT INTO pilots (xws, name, initiative, limited, ship_xws, faction_xws, slots,
-				standard_loadout, keywords, ship_ability, ship_actions, force_sides)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+				standard_loadout, keywords, ship_ability, ship_actions, force_sides, ability, text,
+				ship_ability_text)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 			p.XWS, p.Name, p.Initiative, p.Limited, p.ShipXWS, p.FactionXWS, mustMarshalJSON(p.Slots),
 			mustMarshalJSON(p.StandardLoadout), mustMarshalJSON(p.Keywords), p.ShipAbility, mustMarshalJSON(p.ShipActions),
-			mustMarshalJSON(p.ForceSides),
+			mustMarshalJSON(p.ForceSides), p.Ability, p.Text, p.ShipAbilityText,
 		); err != nil {
 			return fmt.Errorf("inserting pilot %q: %w", p.XWS, err)
 		}
@@ -82,10 +83,10 @@ func (s *Store) ReplaceCards(ctx context.Context, cards *carddata.Cards) error {
 
 	for _, u := range cards.Upgrades {
 		if _, err := tx.ExecContext(ctx, `
-			INSERT INTO upgrades (xws, name, limited, standard_loadout_only, slots, restrictions, grants)
-			VALUES (?, ?, ?, ?, ?, ?, ?)`,
+			INSERT INTO upgrades (xws, name, limited, standard_loadout_only, slots, restrictions, grants, sides)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
 			u.XWS, u.Name, u.Limited, u.StandardLoadoutOnly, mustMarshalJSON(u.Slots), mustMarshalJSON(u.Restrictions),
-			mustMarshalJSON(u.Grants),
+			mustMarshalJSON(u.Grants), mustMarshalJSON(u.Sides),
 		); err != nil {
 			return fmt.Errorf("inserting upgrade %q: %w", u.XWS, err)
 		}
@@ -116,7 +117,7 @@ func (s *Store) ListShips(ctx context.Context, factionXWS string) ([]FactionShip
 	rows, err := s.db.QueryContext(ctx, `
 		SELECT s.xws, s.name, s.size, s.actions, s.arcs,
 			p.xws, p.name, p.initiative, p.limited, p.slots, p.standard_loadout, p.keywords,
-			p.ship_ability, p.ship_actions, p.force_sides
+			p.ship_ability, p.ship_actions, p.force_sides, p.ability, p.text, p.ship_ability_text
 		FROM pilots p
 		JOIN ships s ON s.xws = p.ship_xws
 		WHERE p.faction_xws = ?
@@ -136,7 +137,8 @@ func (s *Store) ListShips(ctx context.Context, factionXWS string) ([]FactionShip
 		if err := rows.Scan(
 			&ship.XWS, &ship.Name, &ship.Size, &shipActions, &shipArcs,
 			&pilot.XWS, &pilot.Name, &pilot.Initiative, &pilot.Limited, &slots, &standardLoadout,
-			&keywords, &pilot.ShipAbility, &pilotActions, &forceSides,
+			&keywords, &pilot.ShipAbility, &pilotActions, &forceSides, &pilot.Ability, &pilot.Text,
+			&pilot.ShipAbilityText,
 		); err != nil {
 			return nil, err
 		}
@@ -166,7 +168,7 @@ func (s *Store) ListShips(ctx context.Context, factionXWS string) ([]FactionShip
 // ListUpgrades returns every upgrade, sorted by name.
 func (s *Store) ListUpgrades(ctx context.Context) ([]carddata.Upgrade, error) {
 	rows, err := s.db.QueryContext(ctx, `
-		SELECT xws, name, limited, standard_loadout_only, slots, restrictions, grants
+		SELECT xws, name, limited, standard_loadout_only, slots, restrictions, grants, sides
 		FROM upgrades
 		ORDER BY name, xws`)
 	if err != nil {
@@ -177,9 +179,9 @@ func (s *Store) ListUpgrades(ctx context.Context) ([]carddata.Upgrade, error) {
 	var upgrades []carddata.Upgrade
 	for rows.Next() {
 		var u carddata.Upgrade
-		var slots, restrictions, grants string
+		var slots, restrictions, grants, sides string
 		if err := rows.Scan(
-			&u.XWS, &u.Name, &u.Limited, &u.StandardLoadoutOnly, &slots, &restrictions, &grants,
+			&u.XWS, &u.Name, &u.Limited, &u.StandardLoadoutOnly, &slots, &restrictions, &grants, &sides,
 		); err != nil {
 			return nil, err
 		}
@@ -187,6 +189,7 @@ func (s *Store) ListUpgrades(ctx context.Context) ([]carddata.Upgrade, error) {
 			jsonColumn{slots, &u.Slots},
 			jsonColumn{restrictions, &u.Restrictions},
 			jsonColumn{grants, &u.Grants},
+			jsonColumn{sides, &u.Sides},
 		); err != nil {
 			return nil, fmt.Errorf("upgrade %q: %w", u.XWS, err)
 		}

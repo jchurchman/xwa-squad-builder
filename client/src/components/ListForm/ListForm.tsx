@@ -7,11 +7,13 @@ import { usePointsVersion } from '@/hooks/usePointsVersion';
 import { useUpgrades } from '@/hooks/useUpgrades';
 import { selectShipOrderIds } from '@/state/selectors/list';
 import { addShip } from '@/state/slices/listSlice';
+import { COPY_LIST_TEXT } from '@/strings/listText';
 import { droppedCardsLabel, UNREADABLE_LIST_LABEL } from '@/strings/listUrl';
 import { listPointsLabel } from '@/strings/points';
 
 import { FormatSelect } from './FormatSelect';
 import { ShipForm } from './ShipForm/ShipForm';
+import { useCopyListText } from './useCopyListText';
 import { useListPoints } from './useListPoints';
 import { useListUrl } from './useListUrl';
 import { useRemoveDisallowedUpgrades } from './useRemoveDisallowedUpgrades';
@@ -27,6 +29,7 @@ export function ListForm() {
   const dispatch = useAppDispatch();
   const { problems: urlProblems, startNewList } = useListUrl();
   useRemoveDisallowedUpgrades();
+  const { canCopy, contextHolder, copyListText } = useCopyListText();
 
   return (
     <>
@@ -41,6 +44,10 @@ export function ListForm() {
         <Alert message={droppedCardsLabel(urlProblems.droppedXws)} type="warning" />
       )}
       <Button onClick={startNewList}>New List</Button>
+      {contextHolder}
+      <Button disabled={!canCopy} onClick={() => void copyListText()}>
+        {COPY_LIST_TEXT}
+      </Button>
       <FormatSelect />
       {listPoints.max > 0 && <div>{listPointsLabel(listPoints.total, listPoints.max)}</div>}
 

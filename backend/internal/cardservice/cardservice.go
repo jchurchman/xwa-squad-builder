@@ -80,6 +80,9 @@ func factionShipToProto(ship store.FactionShip) *cardsv1.Ship {
 			ShipAbility:     p.ShipAbility,
 			ShipActions:     actionsToProto(p.ShipActions),
 			ForceSides:      p.ForceSides,
+			Ability:         p.Ability,
+			Text:            p.Text,
+			ShipAbilityText: p.ShipAbilityText,
 		})
 	}
 	return out
@@ -93,6 +96,9 @@ func upgradeToProto(u carddata.Upgrade) *cardsv1.Upgrade {
 		Limited:             int32(u.Limited),
 		StandardLoadoutOnly: u.StandardLoadoutOnly,
 		Grants:              grantsToProto(u.Grants),
+	}
+	for _, side := range u.Sides {
+		out.Sides = append(out.Sides, &cardsv1.UpgradeSide{Title: side.Title, Ability: side.Ability, Text: side.Text})
 	}
 	for _, g := range u.Restrictions {
 		out.Restrictions = append(out.Restrictions, &cardsv1.RestrictionGroup{

@@ -56,6 +56,11 @@ message Pilot {
   repeated Action ship_actions = 9;
   // "light" and/or "dark" for Force users.
   repeated string force_sides = 10;
+  // Card text keeps the card data's markers, e.g. "[Focus]" for an action icon.
+  string ability = 11;
+  // Flavour text, or the rules text of a pilot with no ability.
+  string text = 12;
+  string ship_ability_text = 13;
 }
 
 message Action {
@@ -77,6 +82,15 @@ message Upgrade {
   repeated RestrictionGroup restrictions = 6;
   // What the upgrade gives the ship that equips it, from its first side.
   UpgradeGrants grants = 7;
+  // One per printed side, front first.
+  repeated UpgradeSide sides = 8;
+}
+
+// The text printed on one side of an upgrade card, with the same markers as Pilot.ability.
+message UpgradeSide {
+  string title = 1;
+  string ability = 2;
+  string text = 3;
 }
 
 // What an upgrade gives the ship that equips it.

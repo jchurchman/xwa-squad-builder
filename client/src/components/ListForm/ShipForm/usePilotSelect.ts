@@ -10,6 +10,8 @@ import { choosePilot } from '@/state/slices/listSlice';
 import { withPoints } from '@/strings/points';
 import { withDisallowedChoice } from '@/utils/withDisallowedChoice';
 
+import { pilotCardText } from './cardParagraphs';
+
 export function usePilotSelect({ shipId }: { shipId: string }) {
   const dispatch = useAppDispatch();
 
@@ -18,17 +20,21 @@ export function usePilotSelect({ shipId }: { shipId: string }) {
   const { format } = useTypedParams();
   const ship = useAppSelector((state) => selectShipById(state, shipId));
 
+  const pilots = useMemo(
+    () => ships.find((s) => s.xws === ship?.platformXws)?.pilots ?? [],
+    [ships, ship?.platformXws]
+  );
+  const current = pilots.find((pilot) => pilot.xws === ship?.pilotXws);
+
   const options = useMemo(() => {
-    const pilots = ships.find((s) => s.xws === ship?.platformXws)?.pilots ?? [];
     const legal = pilots
       .filter((pilot) => isPilotLegal(points, pilot.xws, format))
       .map((pilot) => ({
         label: withPoints(pilot.name, points.pilots.get(pilot.xws)?.cost),
         value: pilot.xws,
       }));
-    const current = pilots.find((pilot) => pilot.xws === ship?.pilotXws);
     return withDisallowedChoice(legal, current && { label: current.name, value: current.xws });
-  }, [format, points, ships, ship?.pilotXws, ship?.platformXws]);
+  }, [current, format, pilots, points]);
 
   const onSelect = useCallback(
     (pilotXws?: string) => {
@@ -37,5 +43,7 @@ export function usePilotSelect({ shipId }: { shipId: string }) {
     [dispatch, shipId]
   );
 
-  return { onClear: onSelect, onSelect, options, selected: ship?.pilotXws };
+  const text = useMemo(() => (current ? pilotCardText(current) : []), [current]);
+
+  return { onClear: onSelect, onSelect, options, selected: ship?.pilotXws, text };
 }

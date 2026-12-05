@@ -27,7 +27,10 @@ CREATE TABLE pilots (
   keywords TEXT NOT NULL,
   ship_ability TEXT NOT NULL,
   ship_actions TEXT NOT NULL,
-  force_sides TEXT NOT NULL
+  force_sides TEXT NOT NULL,
+  ability TEXT NOT NULL,
+  text TEXT NOT NULL,
+  ship_ability_text TEXT NOT NULL
 );
 
 CREATE INDEX pilots_faction_xws ON pilots (faction_xws);
@@ -39,5 +42,6 @@ CREATE TABLE upgrades (
   standard_loadout_only INTEGER NOT NULL,
   slots TEXT NOT NULL,
   restrictions TEXT NOT NULL,
-  grants TEXT NOT NULL
+  grants TEXT NOT NULL,
+  sides TEXT NOT NULL
 );

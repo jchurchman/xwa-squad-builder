@@ -24,6 +24,7 @@ const testXWing = `{
 		"xws": "lukeskywalker", "name": "Luke Skywalker", "initiative": 5, "limited": 1,
 		"cost": 6, "loadout": 10, "standard": true, "extended": true, "epic": true,
 		"slots": ["Force Power", "Astromech"], "keywords": ["X-wing"],
+		"ability": "After you [Focus], gain 1 force.", "text": "A farm boy.",
 		"force": {"value": 2, "side": ["light"]}
 	}]
 }`
@@ -31,7 +32,7 @@ const testXWing = `{
 const testUpgrades = `[
 	{
 		"xws": "000", "name": "0-0-0", "limited": 1, "cost": {"value": 3}, "extended": true, "epic": true,
-		"sides": [{"type": "Crew", "slots": ["Crew"]}],
+		"sides": [{"title": "0-0-0", "type": "Crew", "slots": ["Crew"], "ability": "At the start of the Engagement Phase, you may choose 1 enemy ship.", "text": "A droid."}],
 		"restrictions": [{"factions": ["scumandvillainy"], "names": ["Darth Vader"]}, {"action": {"type": "Calculate"}}]
 	},
 	{
@@ -45,7 +46,7 @@ const testUpgrades = `[
 	{
 		"xws": "delta7b", "name": "Delta-7B",
 		"sides": [
-			{"type": "Configuration", "slots": ["Configuration"], "grants": [
+			{"title": "Delta-7B", "type": "Configuration", "slots": ["Configuration"], "ability": "Front side.", "grants": [
 				{"type": "stat", "value": "attack", "arc": "Front Arc", "amount": 1},
 				{"type": "action", "value": {"type": "Boost", "difficulty": "White", "linked": {"type": "Lock", "difficulty": "Red"}}},
 				{"type": "arc", "value": "Single Turret Arc"},
@@ -53,7 +54,7 @@ const testUpgrades = `[
 				{"type": "slot", "value": "astromech", "amount": 2},
 				{"type": "slot", "value": "Crew", "amount": -1}
 			]},
-			{"type": "Configuration", "grants": [{"type": "action", "value": {"type": "Evade"}}]}
+			{"title": "Delta-7B (Back)", "type": "Configuration", "ability": "Back side.", "grants": [{"type": "action", "value": {"type": "Evade"}}]}
 		]
 	}
 ]`
@@ -63,7 +64,7 @@ func testFS() fstest.MapFS {
 		manifestPath:                   {Data: []byte(testManifest)},
 		"data/pilots/rebel/tie.json":   {Data: []byte(`{"xws": "tielnfighter", "name": "TIE/ln Fighter", "size": "Small", "pilots": [{"xws": "sabinewren-tielnfighter", "name": "Sabine Wren", "initiative": 3, "cost": 4, "loadout": 8, "epic": true}]}`)},
 		"data/pilots/rebel/xwing.json": {Data: []byte(testXWing)},
-		"data/pilots/empire/tie.json":  {Data: []byte(`{"xws": "tielnfighter", "name": "TIE/ln Fighter", "size": "Small", "pilots": [{"xws": "blacksquadronace", "name": "Black Squadron Ace", "initiative": 3, "cost": 3, "standardLoadout": ["admiralozzel"], "shipAbility": {"name": "Autothrusters"}}]}`)},
+		"data/pilots/empire/tie.json":  {Data: []byte(`{"xws": "tielnfighter", "name": "TIE/ln Fighter", "size": "Small", "pilots": [{"xws": "blacksquadronace", "name": "Black Squadron Ace", "initiative": 3, "cost": 3, "standardLoadout": ["admiralozzel"], "shipAbility": {"name": "Autothrusters", "text": "After you perform an action, you may perform a red [Boost]."}}]}`)},
 		"data/upgrades/crew.json":      {Data: []byte(testUpgrades)},
 	}
 }
@@ -91,10 +92,12 @@ func TestLoadShipsAndPilots(t *testing.T) {
 		{
 			XWS: "lukeskywalker", Name: "Luke Skywalker", Initiative: 5, Limited: 1, ShipXWS: "t65xwing", FactionXWS: "rebelalliance",
 			Slots: []string{"Force Power", "Astromech"}, Keywords: []string{"X-wing"}, ForceSides: []string{"light"},
+			Ability: "After you [Focus], gain 1 force.", Text: "A farm boy.",
 		},
 		{
 			XWS: "blacksquadronace", Name: "Black Squadron Ace", Initiative: 3, ShipXWS: "tielnfighter", FactionXWS: "galacticempire",
 			StandardLoadout: []string{"admiralozzel"}, ShipAbility: "Autothrusters",
+			ShipAbilityText: "After you perform an action, you may perform a red [Boost].",
 		},
 	}
 	if !reflect.DeepEqual(cards.Pilots, wantPilots) {
@@ -115,9 +118,15 @@ func TestLoadUpgrades(t *testing.T) {
 				{Factions: []string{"scumandvillainy"}, Names: []string{"Darth Vader"}},
 				{Actions: []Action{{Type: "Calculate"}}},
 			},
+			Sides: []UpgradeSide{{
+				Title: "0-0-0", Ability: "At the start of the Engagement Phase, you may choose 1 enemy ship.", Text: "A droid.",
+			}},
 		},
-		{XWS: "admiralozzel", Name: "Admiral Ozzel", Slots: []string{"Command", "Crew"}, Limited: 1, StandardLoadoutOnly: true},
-		{XWS: "combatboardingtube", Name: "Combat Boarding Tube", Slots: []string{"Command"}},
+		{
+			XWS: "admiralozzel", Name: "Admiral Ozzel", Slots: []string{"Command", "Crew"}, Limited: 1, StandardLoadoutOnly: true,
+			Sides: []UpgradeSide{{}},
+		},
+		{XWS: "combatboardingtube", Name: "Combat Boarding Tube", Slots: []string{"Command"}, Sides: []UpgradeSide{{}}},
 		{
 			XWS: "delta7b", Name: "Delta-7B", Slots: []string{"Configuration"},
 			Grants: Grants{
@@ -127,6 +136,7 @@ func TestLoadUpgrades(t *testing.T) {
 				Slots:      []SlotGrant{{Slot: "Astromech", Amount: 2}, {Slot: "Crew", Amount: -1}},
 				Stats:      []StatGrant{{Stat: "attack", Amount: 1, Arc: "Front Arc"}, {Stat: "force", Amount: 1}},
 			},
+			Sides: []UpgradeSide{{Title: "Delta-7B", Ability: "Front side."}, {Title: "Delta-7B (Back)", Ability: "Back side."}},
 		},
 	}
 	if !reflect.DeepEqual(cards.Upgrades, want) {
