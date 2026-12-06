@@ -344,9 +344,9 @@ entry in the data:
     inconsistent (the upstream Corsair Refit grants `cannon`). Any other name fails the import.
   - A ship's slots are its pilot's slots plus or minus what its equipped upgrades grant (e.g.
     Havoc adds a Sensor slot and removes a Crew slot). A removed slot is the last of its type, and
-    a type cannot go below none (`client/src/rules/upgradeRules.ts:100`). An upgrade left without
-    its slot is dropped from the list and its cost (`client/src/rules/upgradeRules.ts:130`), and
-    from the saved choices, so the slot is empty if it returns (`client/src/rules/upgradeRules.ts:149`).
+    a type cannot go below none (`client/src/rules/upgradeRules.ts:99`). An upgrade left without
+    its slot is dropped from the list and its cost (`client/src/rules/upgradeRules.ts:132`), and
+    from the saved choices, so the slot is empty if it returns (`client/src/rules/upgradeRules.ts:151`).
   - Every change to the squad rechecks every equipped upgrade against these restrictions, the
     `limited` count, and room for extra slots. One that no longer qualifies is removed from the
     list, as YASB does: e.g. removing Darth Vader from a Rebel list removes 0-0-0, and removing an
@@ -354,7 +354,7 @@ entry in the data:
     copies are over their limit, upgrades are removed from the end of the list until the rest fit,
     so the earliest copies are kept. Standard loadout upgrades and pilots are never removed, so an
     upgrade that clashes with one of those is removed even when it comes first
-    (`client/src/rules/upgradeRules.ts:478`). Applied by
+    (`client/src/rules/upgradeRules.ts:481`). Applied by
     `client/src/components/ListForm/useRemoveDisallowedUpgrades.ts`.
   - Not enforced yet: `standardized` and `non-limited`. Both are about the whole list rather than
     one ship, and belong with list validation.
