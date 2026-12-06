@@ -364,24 +364,49 @@ function isWithinNameLimit(upgrade: Upgrade, squad: SquadShip[]): boolean {
 }
 
 /**
- * Whether the points version's restricted list lets the squad hold one more card with this name.
- * Pilots and upgrades with the name count together (docs/architecture.md, D8).
+ * Whether the points version's restricted list lets the squad take these cards' names on top of
+ * those it holds. Pilots and upgrades with a name count together (docs/architecture.md, D8).
  */
-export function isWithinRestrictedList(
-  name: string,
+export function fitsRestrictedList(
+  names: string[],
   squad: SquadShip[],
   points: PointsIndex,
   factionXws: string
 ): boolean {
-  const entries = points.restricted.filter(
-    (entry) =>
-      entry.name === name && (entry.faction === factionXws || entry.faction === RESTRICTED_GENERIC)
-  );
-  if (entries.length === 0) {
-    return true;
+  const held = getCardNames(squad);
+  return points.restricted.every((entry) => {
+    const added = names.filter((name) => name === entry.name).length;
+    if (added === 0 || (entry.faction !== factionXws && entry.faction !== RESTRICTED_GENERIC)) {
+      return true;
+    }
+    return held.filter((name) => name === entry.name).length + added <= entry.maxCopies;
+  });
+}
+
+/**
+ * Whether the restricted list lets the ship take this pilot, with its standard loadout if it has
+ * one. The ship's current pilot and upgrades do not count, since choosing a pilot replaces them.
+ */
+export function fitsRestrictedListAsPilot(
+  pilot: Pilot,
+  shipId: string,
+  context: {
+    factionXws: string;
+    points: PointsIndex;
+    squad: SquadShip[];
+    upgradesByXws: Map<string, Upgrade>;
   }
-  const copies = getCardNames(squad).filter((cardName) => cardName === name).length;
-  return entries.every((entry) => copies < entry.maxCopies);
+): boolean {
+  const loadoutNames = pilot.standardLoadout.flatMap(
+    (xws) => context.upgradesByXws.get(xws)?.name ?? []
+  );
+  const otherShips = context.squad.filter((squadShip) => squadShip.id !== shipId);
+  return fitsRestrictedList(
+    [pilot.name, ...loadoutNames],
+    otherShips,
+    context.points,
+    context.factionXws
+  );
 }
 
 function hasRoomForExtraSlots(upgrade: Upgrade, thisShip: SquadShip, slotId: SlotId): boolean {
@@ -448,8 +473,8 @@ export function getUpgradeOptions(
         isUpgradeLegal(points, upgrade.xws, context.factionXws, context.format) &&
         fitsSlotType(upgrade, slotType) &&
         isWithinLoadout(upgrade, context, points) &&
-        isWithinRestrictedList(
-          upgrade.name,
+        fitsRestrictedList(
+          [upgrade.name],
           getSquadWithoutSlot(context),
           points,
           context.factionXws

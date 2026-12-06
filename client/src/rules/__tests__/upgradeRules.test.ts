@@ -20,13 +20,14 @@ import { indexPointsVersion } from '@/rules/pointsRules';
 import {
   canEquipUpgrade,
   chooseFittedUpgrade,
+  fitsRestrictedList,
+  fitsRestrictedListAsPilot,
   fitUpgradesToGrantedSlots,
   getClaimedSlots,
   getDisallowedUpgrades,
   getPilotSlots,
   getShipSlots,
   getUpgradeOptions,
-  isWithinRestrictedList,
   placeUpgrades,
   type SlotContext,
 } from '@/rules/upgradeRules';
@@ -681,7 +682,7 @@ describe('getUpgradeOptions', () => {
   });
 });
 
-describe('isWithinRestrictedList', () => {
+describe('fitsRestrictedList', () => {
   const restrict = (faction: string, name: string, maxCopies: number) =>
     create(RestrictedEntrySchema, { faction, maxCopies, name });
   const pointsWith = (...restrictedEntries: ReturnType<typeof restrict>[]) =>
@@ -705,6 +706,46 @@ describe('isWithinRestrictedList', () => {
     ['another name', hanTwice, pointsWith(restrict(REBELS, 'Chewbacca', 1)), true],
     ['a version with no restricted list', hanTwice, pointsWith(), true],
   ])('%s', (_, squad, points, expected) => {
-    expect(isWithinRestrictedList('Han Solo', squad, points, REBELS)).toBe(expected);
+    expect(fitsRestrictedList(['Han Solo'], squad, points, REBELS)).toBe(expected);
+  });
+});
+
+describe('fitsRestrictedListAsPilot', () => {
+  const points = indexPointsVersion(
+    create(PointsVersionSchema, {
+      restrictedEntries: [
+        create(RestrictedEntrySchema, { faction: REBELS, maxCopies: 1, name: 'Han Solo' }),
+        create(RestrictedEntrySchema, { faction: 'Generic', maxCopies: 1, name: 'R2-D2' }),
+      ],
+    })
+  );
+  const upgradesByXws = new Map([[r2d2.xws, r2d2]]);
+  const fits = (pilot: typeof luke, squad: SquadShip[]) =>
+    fitsRestrictedListAsPilot(pilot, 'a', { factionXws: REBELS, points, squad, upgradesByXws });
+
+  it('does not count the ship the pilot replaces', () => {
+    expect(fits(han, [makeSquadShip('a', yt1300, han, { 'crew-0': hanCrew })])).toBe(true);
+  });
+
+  it('counts the other ships', () => {
+    const squad = [
+      makeSquadShip('a', xwing, luke),
+      makeSquadShip('b', xwing, luke, { 'crew-0': hanCrew }),
+    ];
+    expect(fits(han, squad)).toBe(false);
+  });
+
+  it("counts a standard loadout pilot's upgrades", () => {
+    const loadoutPilot = create(PilotSchema, {
+      name: 'Blue Leader',
+      standardLoadout: [r2d2.xws],
+      xws: 'blue',
+    });
+    const squad = [
+      makeSquadShip('a', xwing, luke),
+      makeSquadShip('b', xwing, luke, { 'astromech-0': r2d2 }),
+    ];
+    expect(fits(loadoutPilot, squad)).toBe(false);
+    expect(fits(loadoutPilot, [makeSquadShip('a', xwing, luke)])).toBe(true);
   });
 });

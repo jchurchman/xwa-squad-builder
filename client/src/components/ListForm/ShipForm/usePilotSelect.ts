@@ -4,7 +4,7 @@ import { useAppDispatch, useAppSelector } from '@/hooks/state';
 import { useFactionShips } from '@/hooks/useFactionShips';
 import { useSquad } from '@/hooks/useSquad';
 import { isPilotLegal } from '@/rules/pointsRules';
-import { isWithinRestrictedList } from '@/rules/upgradeRules';
+import { fitsRestrictedListAsPilot } from '@/rules/upgradeRules';
 import { selectShipById } from '@/state/selectors/list';
 import { choosePilot } from '@/state/slices/listSlice';
 import { withPoints } from '@/strings/points';
@@ -16,7 +16,7 @@ export function usePilotSelect({ shipId }: { shipId: string }) {
   const dispatch = useAppDispatch();
 
   const { ships } = useFactionShips();
-  const { factionXws, format, points, squad } = useSquad();
+  const { factionXws, format, points, squad, upgradesByXws } = useSquad();
   const ship = useAppSelector((state) => selectShipById(state, shipId));
 
   const pilots = useMemo(
@@ -26,19 +26,19 @@ export function usePilotSelect({ shipId }: { shipId: string }) {
   const current = pilots.find((pilot) => pilot.xws === ship?.pilotXws);
 
   const options = useMemo(() => {
-    const otherShips = squad.filter((squadShip) => squadShip.id !== shipId);
+    const context = { factionXws, points, squad, upgradesByXws };
     const legal = pilots
       .filter(
         (pilot) =>
           isPilotLegal(points, pilot.xws, format) &&
-          isWithinRestrictedList(pilot.name, otherShips, points, factionXws)
+          fitsRestrictedListAsPilot(pilot, shipId, context)
       )
       .map((pilot) => ({
         label: withPoints(pilot.name, points.pilots.get(pilot.xws)?.cost),
         value: pilot.xws,
       }));
     return withDisallowedChoice(legal, current && { label: current.name, value: current.xws });
-  }, [current, factionXws, format, pilots, points, shipId, squad]);
+  }, [current, factionXws, format, pilots, points, shipId, squad, upgradesByXws]);
 
   const onSelect = useCallback(
     (pilotXws?: string) => {

@@ -379,7 +379,8 @@ entry in the data:
       they do not narrow what is counted.
     - Standard loadout pilots count if their loadout includes the named ability or upgrade.
     - The client does not offer a pilot or upgrade whose name the list already holds
-      `max_copies` of in other slots (`client/src/rules/upgradeRules.ts:370`), the same way as for
+      `max_copies` of in other slots, counting a standard loadout pilot's upgrades
+      (`fitsRestrictedList`, `client/src/rules/upgradeRules.ts:370`), the same way as for
       `limited`. Copies already over the limit, e.g. after the faction or points version changes,
       are not removed; they stay, marked "(not allowed)".
 
