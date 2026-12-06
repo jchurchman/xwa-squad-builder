@@ -11,10 +11,12 @@ import { withDisallowedChoice } from '@/utils/withDisallowedChoice';
 
 import { upgradeCardText } from './cardParagraphs';
 
+import type { Slot } from '@/types/slot';
+
 interface UpgradeSelectArgs {
   shipId: string;
   slotId: string;
-  slotType: string;
+  slotType: Slot;
 }
 
 export function useUpgradeSelect({ shipId, slotId, slotType }: UpgradeSelectArgs) {

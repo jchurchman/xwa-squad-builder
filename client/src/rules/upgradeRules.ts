@@ -1,9 +1,12 @@
+import { SLOT } from '@/constants';
 import type { Action, Pilot, RestrictionGroup, Upgrade } from '@/gen/xwa/cards/v1/cards_pb';
+import { isSlot } from '@/utils/isSlot';
 
 import { getLoadout, getLoadoutPoints, getUpgradeCost, isUpgradeLegal } from './pointsRules';
 
 import type { Format } from '@/types/format';
 import type { PointsIndex } from '@/types/points';
+import type { Slot } from '@/types/slot';
 import type { EquippedSlot, SlotId, SquadShip } from '@/types/squad';
 
 const SLOT_ID_SEPARATOR = '-';
@@ -11,45 +14,45 @@ const SLOT_ID_SEPARATOR = '-';
 /** The faction of a restricted list entry that applies to every faction. */
 const RESTRICTED_GENERIC = 'Generic';
 
-const SLOT_DISPLAY_ORDER = Object.freeze([
-  'Talent',
-  'Force Power',
-  'Tactical Relay',
-  'Turret',
-  'Tech',
-  'Sensor',
-  'Cannon',
-  'Torpedo',
-  'Missile',
-  'Weapon Hardpoint',
-  'Versatile Frame',
-  'Crew',
-  'Gunner',
-  'Astromech',
-  'Device',
-  'Illicit',
-  'Modification',
-  'Configuration',
-  'Title',
-  'Command',
-  'Hardpoint',
-  'Cargo',
-  'Team',
-  'Hyperdrive',
+const SLOT_DISPLAY_ORDER: readonly Slot[] = Object.freeze([
+  SLOT.TALENT,
+  SLOT.FORCE_POWER,
+  SLOT.TACTICAL_RELAY,
+  SLOT.TURRET,
+  SLOT.TECH,
+  SLOT.SENSOR,
+  SLOT.CANNON,
+  SLOT.TORPEDO,
+  SLOT.MISSILE,
+  SLOT.WEAPON_HARDPOINT,
+  SLOT.VERSATILE_FRAME,
+  SLOT.CREW,
+  SLOT.GUNNER,
+  SLOT.ASTROMECH,
+  SLOT.DEVICE,
+  SLOT.ILLICIT,
+  SLOT.MODIFICATION,
+  SLOT.CONFIGURATION,
+  SLOT.TITLE,
+  SLOT.COMMAND,
+  SLOT.HARDPOINT,
+  SLOT.CARGO,
+  SLOT.TEAM,
+  SLOT.HYPERDRIVE,
 ]);
 
 /**
  * Slots that take more than one upgrade type. A pilot gets one through its ship ability of the same
  * name.
  */
-const MULTI_TYPE_SLOTS: Readonly<Record<string, readonly string[]>> = Object.freeze({
-  'Versatile Frame': ['Torpedo', 'Missile'],
-  'Weapon Hardpoint': ['Cannon', 'Torpedo', 'Missile'],
+const MULTI_TYPE_SLOTS: Readonly<Partial<Record<Slot, readonly Slot[]>>> = Object.freeze({
+  [SLOT.VERSATILE_FRAME]: [SLOT.TORPEDO, SLOT.MISSILE],
+  [SLOT.WEAPON_HARDPOINT]: [SLOT.CANNON, SLOT.TORPEDO, SLOT.MISSILE],
 });
 
 export interface ShipSlot {
   id: SlotId;
-  type: string;
+  type: Slot;
 }
 
 /** Where an upgrade is being chosen: which faction, format, squad, ship, and slot. */
@@ -61,34 +64,30 @@ export interface SlotContext {
   squad: SquadShip[];
 }
 
-function getSlotOrderIndex(slotType: string): number {
-  const index = SLOT_DISPLAY_ORDER.indexOf(slotType);
-  return index === -1 ? SLOT_DISPLAY_ORDER.length : index;
-}
-
-function slotTypeToSlotIdPrefix(slotType: string): string {
+function slotTypeToSlotIdPrefix(slotType: Slot): string {
   return slotType.toLowerCase().replace(/\s+/g, SLOT_ID_SEPARATOR);
 }
 
 /**
  * A pilot's upgrade slots: those the points version lists, plus the slot its ship ability grants.
  * Neither points source lists the Weapon Hardpoint or Versatile Frame slot; the card data names it
- * as the pilot's ship ability instead. Standard loadout pilots have no slots.
+ * as the pilot's ship ability instead. Standard loadout pilots have no slots. Names that are not
+ * slots are left out; the import rejects them, so there are none in practice.
  */
-export function getPilotSlots(pilot: Pilot, pointsSlots: string[]): string[] {
+export function getPilotSlots(pilot: Pilot, pointsSlots: string[]): Slot[] {
   if (pilot.standardLoadout.length > 0) {
     return [];
   }
-  return Object.keys(MULTI_TYPE_SLOTS).includes(pilot.shipAbility)
-    ? [...pointsSlots, pilot.shipAbility]
-    : pointsSlots;
+  const slots = pointsSlots.filter(isSlot);
+  const { shipAbility } = pilot;
+  return isSlot(shipAbility) && shipAbility in MULTI_TYPE_SLOTS ? [...slots, shipAbility] : slots;
 }
 
 /** Upgrade slots in display order, each with a stable ID. */
-export function getShipSlots(slotTypes: string[]): ShipSlot[] {
-  const counts: Record<string, number> = {};
+export function getShipSlots(slotTypes: Slot[]): ShipSlot[] {
+  const counts: Partial<Record<Slot, number>> = {};
   return [...slotTypes]
-    .sort((a, b) => getSlotOrderIndex(a) - getSlotOrderIndex(b))
+    .sort((a, b) => SLOT_DISPLAY_ORDER.indexOf(a) - SLOT_DISPLAY_ORDER.indexOf(b))
     .map((type) => {
       const index = counts[type] ?? 0;
       counts[type] = index + 1;
@@ -100,14 +99,17 @@ export function getShipSlots(slotTypes: string[]): ShipSlot[] {
  * Slot types after upgrades add or remove slots, e.g. Havoc's Sensor +1 and Crew -1. A removed slot
  * is the last one of its type; a type cannot go below none.
  */
-function getSlotTypesWithGrants(slotTypes: string[], upgrades: Upgrade[]): string[] {
+function getSlotTypesWithGrants(slotTypes: Slot[], upgrades: Upgrade[]): Slot[] {
   const result = [...slotTypes];
-  for (const grant of upgrades.flatMap((upgrade) => upgrade.grants?.slots ?? [])) {
-    for (let added = 0; added < grant.amount; added++) {
-      result.push(grant.slot);
+  for (const { amount, slot } of upgrades.flatMap((upgrade) => upgrade.grants?.slots ?? [])) {
+    if (!isSlot(slot)) {
+      continue;
     }
-    for (let removed = 0; removed < -grant.amount; removed++) {
-      const last = result.lastIndexOf(grant.slot);
+    for (let added = 0; added < amount; added++) {
+      result.push(slot);
+    }
+    for (let removed = 0; removed < -amount; removed++) {
+      const last = result.lastIndexOf(slot);
       if (last !== -1) {
         result.splice(last, 1);
       }
@@ -117,7 +119,7 @@ function getSlotTypesWithGrants(slotTypes: string[], upgrades: Upgrade[]): strin
 }
 
 function getUpgradesInSlots(
-  slotTypes: string[],
+  slotTypes: Slot[],
   upgrades: Record<SlotId, Upgrade>
 ): Record<SlotId, Upgrade> {
   const slotIds = new Set(getShipSlots(slotTypes).map((slot) => slot.id));
@@ -131,9 +133,9 @@ function getUpgradesInSlots(
  * Dropping an upgrade can change the slots again, so this repeats until nothing changes.
  */
 export function fitUpgradesToGrantedSlots(
-  pilotSlots: string[],
+  pilotSlots: Slot[],
   upgrades: Record<SlotId, Upgrade>
-): { slots: string[]; upgrades: Record<SlotId, Upgrade> } {
+): { slots: Slot[]; upgrades: Record<SlotId, Upgrade> } {
   let kept = upgrades;
   for (;;) {
     const slots = getSlotTypesWithGrants(pilotSlots, Object.values(kept));
@@ -150,7 +152,7 @@ export function fitUpgradesToGrantedSlots(
  * it when undefined. Choices left without a slot are removed, so a slot that later returns is empty.
  */
 export function chooseFittedUpgrade(
-  pilotSlots: string[],
+  pilotSlots: Slot[],
   choices: Record<SlotId, string>,
   slotId: SlotId,
   upgradeXws: string | undefined,
@@ -198,12 +200,13 @@ export function getClaimedSlots(
   return claimed;
 }
 
-function getPrimarySlotType(upgrade: Upgrade): string | undefined {
-  return upgrade.slots[0];
+function getPrimarySlotType(upgrade: Upgrade): Slot | undefined {
+  const [primary] = upgrade.slots;
+  return isSlot(primary) ? primary : undefined;
 }
 
 /** Whether an upgrade can be chosen in a slot: its primary type is one the slot takes. */
-function fitsSlotType(upgrade: Upgrade, slotType: string): boolean {
+function fitsSlotType(upgrade: Upgrade, slotType: Slot): boolean {
   const accepted = MULTI_TYPE_SLOTS[slotType] ?? [slotType];
   const primary = getPrimarySlotType(upgrade);
   return primary !== undefined && accepted.includes(primary);
@@ -383,6 +386,14 @@ export function fitsRestrictedList(
   });
 }
 
+/** What the restricted list is checked against when a ship is given a pilot. */
+export interface PilotChoiceContext {
+  factionXws: string;
+  points: PointsIndex;
+  squad: SquadShip[];
+  upgradesByXws: Map<string, Upgrade>;
+}
+
 /**
  * Whether the restricted list lets the ship take this pilot, with its standard loadout if it has
  * one. The ship's current pilot and upgrades do not count, since choosing a pilot replaces them.
@@ -390,12 +401,7 @@ export function fitsRestrictedList(
 export function fitsRestrictedListAsPilot(
   pilot: Pilot,
   shipId: string,
-  context: {
-    factionXws: string;
-    points: PointsIndex;
-    squad: SquadShip[];
-    upgradesByXws: Map<string, Upgrade>;
-  }
+  context: PilotChoiceContext
 ): boolean {
   const loadoutNames = pilot.standardLoadout.flatMap(
     (xws) => context.upgradesByXws.get(xws)?.name ?? []
@@ -463,22 +469,18 @@ function isWithinLoadout(upgrade: Upgrade, context: SlotContext, points: PointsI
  */
 export function getUpgradeOptions(
   upgrades: Upgrade[],
-  slotType: string,
+  slotType: Slot,
   context: SlotContext,
   points: PointsIndex
 ): Upgrade[] {
+  const otherSlots = getSquadWithoutSlot(context);
   return upgrades
     .filter(
       (upgrade) =>
         isUpgradeLegal(points, upgrade.xws, context.factionXws, context.format) &&
         fitsSlotType(upgrade, slotType) &&
         isWithinLoadout(upgrade, context, points) &&
-        fitsRestrictedList(
-          [upgrade.name],
-          getSquadWithoutSlot(context),
-          points,
-          context.factionXws
-        ) &&
+        fitsRestrictedList([upgrade.name], otherSlots, points, context.factionXws) &&
         canEquipUpgrade(upgrade, context)
     )
     .sort((a, b) => a.name.localeCompare(b.name));
@@ -585,7 +587,7 @@ function findFreeSlot(
 }
 
 function placeEach(
-  pilotSlots: string[],
+  pilotSlots: Slot[],
   placed: Record<SlotId, Upgrade>,
   pending: Upgrade[]
 ): { placed: Record<SlotId, Upgrade>; unplaced: Upgrade[] } {
@@ -607,7 +609,7 @@ function placeEach(
  * fit nowhere, or lose their slot to another's grant, are returned in `unplaced`.
  */
 export function placeUpgrades(
-  pilotSlots: string[],
+  pilotSlots: Slot[],
   upgrades: Upgrade[]
 ): { placed: Record<SlotId, Upgrade>; unplaced: Upgrade[] } {
   const { placed, unplaced } = placeEach(pilotSlots, {}, upgrades);

@@ -21,6 +21,37 @@ export const FACTION_XWS: Record<Faction, string> = Object.freeze({
   [FACTION.SEPARATISTS]: 'separatistalliance',
 });
 
+/**
+ * Upgrade slot names, spelled as the card data spells them. The import accepts no others
+ * (docs/architecture.md, D8).
+ */
+export const SLOT = {
+  ASTROMECH: 'Astromech',
+  CANNON: 'Cannon',
+  CARGO: 'Cargo',
+  COMMAND: 'Command',
+  CONFIGURATION: 'Configuration',
+  CREW: 'Crew',
+  DEVICE: 'Device',
+  FORCE_POWER: 'Force Power',
+  GUNNER: 'Gunner',
+  HARDPOINT: 'Hardpoint',
+  HYPERDRIVE: 'Hyperdrive',
+  ILLICIT: 'Illicit',
+  MISSILE: 'Missile',
+  MODIFICATION: 'Modification',
+  SENSOR: 'Sensor',
+  TACTICAL_RELAY: 'Tactical Relay',
+  TALENT: 'Talent',
+  TEAM: 'Team',
+  TECH: 'Tech',
+  TITLE: 'Title',
+  TORPEDO: 'Torpedo',
+  TURRET: 'Turret',
+  VERSATILE_FRAME: 'Versatile Frame',
+  WEAPON_HARDPOINT: 'Weapon Hardpoint',
+} as const;
+
 /** List formats. URL-safe, and the format names points versions use (docs/architecture.md, D4). */
 export const FORMAT = {
   EPIC: 'epic',
