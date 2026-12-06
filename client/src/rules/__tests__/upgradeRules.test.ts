@@ -13,12 +13,15 @@ import {
 import {
   PilotCostSchema,
   PointsVersionSchema,
+  RestrictedEntrySchema,
   UpgradeCostSchema,
 } from '@/gen/xwa/points/v1/points_pb';
 import { indexPointsVersion } from '@/rules/pointsRules';
 import {
   canEquipUpgrade,
   chooseFittedUpgrade,
+  fitsRestrictedList,
+  fitsRestrictedListAsPilot,
   fitUpgradesToGrantedSlots,
   getClaimedSlots,
   getDisallowedUpgrades,
@@ -603,6 +606,20 @@ describe('getUpgradeOptions', () => {
     expect(getOptionNames(makePoints(10), context)).toEqual(['Chewbacca', 'Epic Crew']);
   });
 
+  it('leaves out upgrades the restricted list allows no more of, ignoring the slot being chosen', () => {
+    const points = makePoints(10);
+    points.restricted.push(
+      create(RestrictedEntrySchema, { faction: 'Generic', maxCopies: 1, name: 'Chewbacca' })
+    );
+    const elsewhere = [
+      makeSquadShip('a', yt1300, han),
+      makeSquadShip('b', yt1300, han, { 'crew-0': chewbaccaCrew }),
+    ];
+    expect(getOptionNames(points, makeContext(elsewhere))).toEqual([]);
+    const inThisSlot = [makeSquadShip('a', yt1300, han, { 'crew-0': chewbaccaCrew })];
+    expect(getOptionNames(points, makeContext(inThisSlot))).toEqual(['Chewbacca']);
+  });
+
   it('lists only upgrades that fit what is left of the loadout, ignoring the slot being chosen', () => {
     const squad = [makeSquadShip('a', yt1300, han, { 'crew-0': hanCrew, 'gunner-0': r2d2 })];
     expect(getOptionNames(makePoints(10), makeContext(squad))).toEqual(['Chewbacca']);
@@ -662,5 +679,73 @@ describe('getUpgradeOptions', () => {
     it('still lists only one type for other slots', () => {
       expect(getWeaponNames('Torpedo', 'torpedo-0')).toEqual(['Proton Torpedoes']);
     });
+  });
+});
+
+describe('fitsRestrictedList', () => {
+  const restrict = (faction: string, name: string, maxCopies: number) =>
+    create(RestrictedEntrySchema, { faction, maxCopies, name });
+  const pointsWith = (...restrictedEntries: ReturnType<typeof restrict>[]) =>
+    indexPointsVersion(create(PointsVersionSchema, { restrictedEntries }));
+  const hanTwice = [
+    makeSquadShip('a', yt1300, han),
+    makeSquadShip('b', yt1300, luke, { 'crew-0': hanCrew }),
+  ];
+
+  it.each([
+    [
+      'under the limit',
+      [makeSquadShip('a', yt1300, han)],
+      pointsWith(restrict(REBELS, 'Han Solo', 2)),
+      true,
+    ],
+    ['at the limit', hanTwice, pointsWith(restrict(REBELS, 'Han Solo', 2)), false],
+    ['over the limit', hanTwice, pointsWith(restrict(REBELS, 'Han Solo', 1)), false],
+    ['another faction', hanTwice, pointsWith(restrict(SCUM, 'Han Solo', 1)), true],
+    ['a Generic entry', hanTwice, pointsWith(restrict('Generic', 'Han Solo', 2)), false],
+    ['another name', hanTwice, pointsWith(restrict(REBELS, 'Chewbacca', 1)), true],
+    ['a version with no restricted list', hanTwice, pointsWith(), true],
+  ])('%s', (_, squad, points, expected) => {
+    expect(fitsRestrictedList(['Han Solo'], squad, points, REBELS)).toBe(expected);
+  });
+});
+
+describe('fitsRestrictedListAsPilot', () => {
+  const points = indexPointsVersion(
+    create(PointsVersionSchema, {
+      restrictedEntries: [
+        create(RestrictedEntrySchema, { faction: REBELS, maxCopies: 1, name: 'Han Solo' }),
+        create(RestrictedEntrySchema, { faction: 'Generic', maxCopies: 1, name: 'R2-D2' }),
+      ],
+    })
+  );
+  const upgradesByXws = new Map([[r2d2.xws, r2d2]]);
+  const fits = (pilot: typeof luke, squad: SquadShip[]) =>
+    fitsRestrictedListAsPilot(pilot, 'a', { factionXws: REBELS, points, squad, upgradesByXws });
+
+  it('does not count the ship the pilot replaces', () => {
+    expect(fits(han, [makeSquadShip('a', yt1300, han, { 'crew-0': hanCrew })])).toBe(true);
+  });
+
+  it('counts the other ships', () => {
+    const squad = [
+      makeSquadShip('a', xwing, luke),
+      makeSquadShip('b', xwing, luke, { 'crew-0': hanCrew }),
+    ];
+    expect(fits(han, squad)).toBe(false);
+  });
+
+  it("counts a standard loadout pilot's upgrades", () => {
+    const loadoutPilot = create(PilotSchema, {
+      name: 'Blue Leader',
+      standardLoadout: [r2d2.xws],
+      xws: 'blue',
+    });
+    const squad = [
+      makeSquadShip('a', xwing, luke),
+      makeSquadShip('b', xwing, luke, { 'astromech-0': r2d2 }),
+    ];
+    expect(fits(loadoutPilot, squad)).toBe(false);
+    expect(fits(loadoutPilot, [makeSquadShip('a', xwing, luke)])).toBe(true);
   });
 });
