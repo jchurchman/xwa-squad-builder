@@ -1,6 +1,7 @@
 import { create } from '@bufbuild/protobuf';
 import { describe, expect, it } from 'vitest';
 
+import { SLOT } from '@/constants';
 import {
   ActionSchema,
   PilotSchema,
@@ -301,6 +302,36 @@ describe('getShipSlots', () => {
       { id: 'crew-0', type: 'Crew' },
       { id: 'crew-1', type: 'Crew' },
       { id: 'gunner-0', type: 'Gunner' },
+    ]);
+  });
+
+  it("puts every slot type in YASB's order", () => {
+    const reversed = Object.values(SLOT).sort().reverse();
+    expect(getShipSlots(reversed).map((slot) => slot.type)).toEqual([
+      'Talent',
+      'Force Power',
+      'Tactical Relay',
+      'Turret',
+      'Tech',
+      'Sensor',
+      'Cannon',
+      'Torpedo',
+      'Missile',
+      'Weapon Hardpoint',
+      'Versatile Frame',
+      'Crew',
+      'Gunner',
+      'Astromech',
+      'Device',
+      'Illicit',
+      'Modification',
+      'Configuration',
+      'Title',
+      'Command',
+      'Hardpoint',
+      'Cargo',
+      'Team',
+      'Hyperdrive',
     ]);
   });
 
