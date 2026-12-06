@@ -11,6 +11,7 @@ import {
 } from '@/gen/xwa/points/v1/points_pb';
 import { indexPointsVersion } from '@/rules/pointsRules';
 
+import type { Slot } from '@/types/slot';
 import type { SquadShip } from '@/types/squad';
 
 const points = indexPointsVersion(
@@ -45,7 +46,7 @@ const ship = (
   id: string,
   pilotXws: string,
   pilotName: string,
-  slots: string[],
+  slots: Slot[],
   upgrades: SquadShip['upgrades'],
   standardLoadout: string[] = []
 ): SquadShip => ({

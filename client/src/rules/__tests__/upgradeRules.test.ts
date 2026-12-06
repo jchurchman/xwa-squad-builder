@@ -28,9 +28,11 @@ import {
   placeUpgrades,
   type SlotContext,
 } from '@/rules/upgradeRules';
+import { isSlot } from '@/utils/isSlot';
 
 import type { MessageInitShape } from '@bufbuild/protobuf';
 
+import type { Slot } from '@/types/slot';
 import type { SquadShip } from '@/types/squad';
 
 const REBELS = 'rebelalliance';
@@ -114,7 +116,7 @@ const standardizedOnly = makeUpgrade({ name: 'Sensitive Controls', slots: ['Crew
 ]);
 
 function makeSquadShip(id: string, ship: typeof xwing, pilot: typeof luke, upgrades = {}) {
-  return { id, pilot, ship, slots: pilot.slots, upgrades } satisfies SquadShip;
+  return { id, pilot, ship, slots: pilot.slots.filter(isSlot), upgrades } satisfies SquadShip;
 }
 
 function makeContext(squad: SquadShip[], overrides: Partial<SlotContext> = {}): SlotContext {
@@ -150,6 +152,12 @@ describe('getPilotSlots', () => {
 
   it('adds nothing for other ship abilities', () => {
     expect(getPilotSlots(makePilot({ shipAbility: 'Co-Pilot' }), pointsSlots)).toEqual(pointsSlots);
+  });
+
+  it('leaves out slot names that are not known slots', () => {
+    expect(getPilotSlots(makePilot({ shipAbility: 'Co-Pilot' }), ['Talent', 'Payload'])).toEqual([
+      'Talent',
+    ]);
   });
 
   it('gives standard loadout pilots no slots', () => {
@@ -230,7 +238,7 @@ describe('chooseFittedUpgrade', () => {
   const upgradesByXws = new Map(
     [chewbaccaCrew, hanCrew, havoc].map((upgrade) => [upgrade.xws, upgrade])
   );
-  const pilotSlots = ['Crew', 'Crew', 'Title'];
+  const pilotSlots: Slot[] = ['Crew', 'Crew', 'Title'];
   const crew = { 'crew-0': 'chewbacca', 'crew-1': 'hansolo' };
 
   it('removes the choice in a slot the new upgrade removes', () => {
@@ -287,7 +295,7 @@ describe('placeUpgrades', () => {
 
 describe('getShipSlots', () => {
   it('orders slots by type and numbers repeats', () => {
-    expect(getShipSlots(han.slots)).toEqual([
+    expect(getShipSlots(han.slots.filter(isSlot))).toEqual([
       { id: 'cannon-0', type: 'Cannon' },
       { id: 'cannon-1', type: 'Cannon' },
       { id: 'crew-0', type: 'Crew' },
@@ -297,7 +305,7 @@ describe('getShipSlots', () => {
   });
 
   it('uses dashes for multi-word slot types', () => {
-    expect(getShipSlots(luke.slots).map((slot) => slot.id)).toEqual([
+    expect(getShipSlots(luke.slots.filter(isSlot)).map((slot) => slot.id)).toEqual([
       'talent-0',
       'force-power-0',
       'torpedo-0',
@@ -308,7 +316,7 @@ describe('getShipSlots', () => {
 
 describe('getClaimedSlots', () => {
   it('gives an upgrade its extra slots from the first free slot of each type', () => {
-    const slots = getShipSlots(han.slots);
+    const slots = getShipSlots(han.slots.filter(isSlot));
     expect(getClaimedSlots(slots, { 'cannon-0': protonCannons })).toEqual({
       'cannon-1': 'cannon-0',
     });
@@ -529,7 +537,7 @@ describe('getDisallowedUpgrades', () => {
       xws: 'protontorpedoes',
     });
     const lukeWithMods = create(PilotSchema, { ...luke, slots: [...luke.slots, 'Modification'] });
-    const fitted = fitUpgradesToGrantedSlots(lukeWithMods.slots, {
+    const fitted = fitUpgradesToGrantedSlots(lukeWithMods.slots.filter(isSlot), {
       'modification-0': scumTorpedoMount,
       'torpedo-1': protonTorpedoes,
     });
@@ -636,7 +644,7 @@ describe('getUpgradeOptions', () => {
         ),
       })
     );
-    const getWeaponNames = (slotType: string, slotId: string) =>
+    const getWeaponNames = (slotType: Slot, slotId: string) =>
       getUpgradeOptions(
         weapons,
         slotType,
