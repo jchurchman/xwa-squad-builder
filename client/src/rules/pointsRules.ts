@@ -9,15 +9,20 @@ const ALL_FACTIONS = '';
 
 /** With no version, nothing is priced. */
 export function indexPointsVersion(version: PointsVersion | undefined): PointsIndex {
+  if (!version) {
+    return { maxListPoints: 0, pilots: new Map(), restricted: [], upgrades: new Map() };
+  }
+
   const upgrades = new Map<string, Map<string, UpgradeCost>>();
-  for (const cost of version?.upgradeCosts ?? []) {
+  for (const cost of version.upgradeCosts) {
     const byFaction = upgrades.get(cost.upgradeXws) ?? new Map<string, UpgradeCost>();
     upgrades.set(cost.upgradeXws, byFaction.set(cost.factionXws, cost));
   }
 
   return {
-    maxListPoints: version?.maxListPoints ?? 0,
-    pilots: new Map((version?.pilotCosts ?? []).map((cost) => [cost.pilotXws, cost])),
+    maxListPoints: version.maxListPoints,
+    pilots: new Map(version.pilotCosts.map((cost) => [cost.pilotXws, cost])),
+    restricted: version.restrictedEntries,
     upgrades,
   };
 }

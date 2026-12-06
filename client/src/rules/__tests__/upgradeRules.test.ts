@@ -13,6 +13,7 @@ import {
 import {
   PilotCostSchema,
   PointsVersionSchema,
+  RestrictedEntrySchema,
   UpgradeCostSchema,
 } from '@/gen/xwa/points/v1/points_pb';
 import { indexPointsVersion } from '@/rules/pointsRules';
@@ -25,6 +26,7 @@ import {
   getPilotSlots,
   getShipSlots,
   getUpgradeOptions,
+  isWithinRestrictedList,
   placeUpgrades,
   type SlotContext,
 } from '@/rules/upgradeRules';
@@ -603,6 +605,20 @@ describe('getUpgradeOptions', () => {
     expect(getOptionNames(makePoints(10), context)).toEqual(['Chewbacca', 'Epic Crew']);
   });
 
+  it('leaves out upgrades the restricted list allows no more of, ignoring the slot being chosen', () => {
+    const points = makePoints(10);
+    points.restricted.push(
+      create(RestrictedEntrySchema, { faction: 'Generic', maxCopies: 1, name: 'Chewbacca' })
+    );
+    const elsewhere = [
+      makeSquadShip('a', yt1300, han),
+      makeSquadShip('b', yt1300, han, { 'crew-0': chewbaccaCrew }),
+    ];
+    expect(getOptionNames(points, makeContext(elsewhere))).toEqual([]);
+    const inThisSlot = [makeSquadShip('a', yt1300, han, { 'crew-0': chewbaccaCrew })];
+    expect(getOptionNames(points, makeContext(inThisSlot))).toEqual(['Chewbacca']);
+  });
+
   it('lists only upgrades that fit what is left of the loadout, ignoring the slot being chosen', () => {
     const squad = [makeSquadShip('a', yt1300, han, { 'crew-0': hanCrew, 'gunner-0': r2d2 })];
     expect(getOptionNames(makePoints(10), makeContext(squad))).toEqual(['Chewbacca']);
@@ -662,5 +678,33 @@ describe('getUpgradeOptions', () => {
     it('still lists only one type for other slots', () => {
       expect(getWeaponNames('Torpedo', 'torpedo-0')).toEqual(['Proton Torpedoes']);
     });
+  });
+});
+
+describe('isWithinRestrictedList', () => {
+  const restrict = (faction: string, name: string, maxCopies: number) =>
+    create(RestrictedEntrySchema, { faction, maxCopies, name });
+  const pointsWith = (...restrictedEntries: ReturnType<typeof restrict>[]) =>
+    indexPointsVersion(create(PointsVersionSchema, { restrictedEntries }));
+  const hanTwice = [
+    makeSquadShip('a', yt1300, han),
+    makeSquadShip('b', yt1300, luke, { 'crew-0': hanCrew }),
+  ];
+
+  it.each([
+    [
+      'under the limit',
+      [makeSquadShip('a', yt1300, han)],
+      pointsWith(restrict(REBELS, 'Han Solo', 2)),
+      true,
+    ],
+    ['at the limit', hanTwice, pointsWith(restrict(REBELS, 'Han Solo', 2)), false],
+    ['over the limit', hanTwice, pointsWith(restrict(REBELS, 'Han Solo', 1)), false],
+    ['another faction', hanTwice, pointsWith(restrict(SCUM, 'Han Solo', 1)), true],
+    ['a Generic entry', hanTwice, pointsWith(restrict('Generic', 'Han Solo', 2)), false],
+    ['another name', hanTwice, pointsWith(restrict(REBELS, 'Chewbacca', 1)), true],
+    ['a version with no restricted list', hanTwice, pointsWith(), true],
+  ])('%s', (_, squad, points, expected) => {
+    expect(isWithinRestrictedList('Han Solo', squad, points, REBELS)).toBe(expected);
   });
 });

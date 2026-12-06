@@ -8,6 +8,9 @@ import type { EquippedSlot, SlotId, SquadShip } from '@/types/squad';
 
 const SLOT_ID_SEPARATOR = '-';
 
+/** The faction of a restricted list entry that applies to every faction. */
+const RESTRICTED_GENERIC = 'Generic';
+
 const SLOT_DISPLAY_ORDER = Object.freeze([
   'Talent',
   'Force Power',
@@ -360,6 +363,27 @@ function isWithinNameLimit(upgrade: Upgrade, squad: SquadShip[]): boolean {
   return copies < upgrade.limited;
 }
 
+/**
+ * Whether the points version's restricted list lets the squad hold one more card with this name.
+ * Pilots and upgrades with the name count together (docs/architecture.md, D8).
+ */
+export function isWithinRestrictedList(
+  name: string,
+  squad: SquadShip[],
+  points: PointsIndex,
+  factionXws: string
+): boolean {
+  const entries = points.restricted.filter(
+    (entry) =>
+      entry.name === name && (entry.faction === factionXws || entry.faction === RESTRICTED_GENERIC)
+  );
+  if (entries.length === 0) {
+    return true;
+  }
+  const copies = getCardNames(squad).filter((cardName) => cardName === name).length;
+  return entries.every((entry) => copies < entry.maxCopies);
+}
+
 function hasRoomForExtraSlots(upgrade: Upgrade, thisShip: SquadShip, slotId: SlotId): boolean {
   const extraTypes = upgrade.slots.slice(1);
   if (extraTypes.length === 0) {
@@ -409,8 +433,8 @@ function isWithinLoadout(upgrade: Upgrade, context: SlotContext, points: PointsI
 
 /**
  * Upgrades a player can choose for a slot, sorted by name: those the points version allows for the
- * faction and format, of a type the slot takes, that fit the ship's loadout and the rest of the
- * squad.
+ * faction and format, of a type the slot takes, that fit the ship's loadout, the restricted list,
+ * and the rest of the squad.
  */
 export function getUpgradeOptions(
   upgrades: Upgrade[],
@@ -424,6 +448,12 @@ export function getUpgradeOptions(
         isUpgradeLegal(points, upgrade.xws, context.factionXws, context.format) &&
         fitsSlotType(upgrade, slotType) &&
         isWithinLoadout(upgrade, context, points) &&
+        isWithinRestrictedList(
+          upgrade.name,
+          getSquadWithoutSlot(context),
+          points,
+          context.factionXws
+        ) &&
         canEquipUpgrade(upgrade, context)
     )
     .sort((a, b) => a.name.localeCompare(b.name));
