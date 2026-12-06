@@ -4,10 +4,12 @@ import { useUpgradeSelect } from './useUpgradeSelect';
 
 import classes from './ShipForm.module.scss';
 
+import type { Slot } from '@/types/slot';
+
 type UpgradeSelectProps = {
   shipId: string;
   slotId: string;
-  slotType: string;
+  slotType: Slot;
 };
 
 export function UpgradeSelect({ shipId, slotId, slotType }: UpgradeSelectProps) {

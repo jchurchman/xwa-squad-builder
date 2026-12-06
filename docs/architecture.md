@@ -339,15 +339,14 @@ entry in the data:
     type fails the import.
   - A Force grant gives its Force sides and changes the `force` stat by its amount
     (`backend/internal/carddata/carddata.go:370`).
-  - A slot grant's slot name is matched case-insensitively against the slot names pilots and
-    upgrades use, and stored with their spelling, because the cards are inconsistent (the
-    upstream Corsair Refit grants `cannon`). A slot name no pilot or upgrade uses fails the
-    import (`backend/internal/carddata/carddata.go:400`).
+  - A slot grant's slot name is matched case-insensitively against `Slots`
+    (`backend/internal/carddata/slots.go`) and stored with its spelling, because the cards are
+    inconsistent (the upstream Corsair Refit grants `cannon`). Any other name fails the import.
   - A ship's slots are its pilot's slots plus or minus what its equipped upgrades grant (e.g.
     Havoc adds a Sensor slot and removes a Crew slot). A removed slot is the last of its type, and
-    a type cannot go below none (`client/src/rules/upgradeRules.ts:100`). An upgrade left without
-    its slot is dropped from the list and its cost (`client/src/rules/upgradeRules.ts:130`), and
-    from the saved choices, so the slot is empty if it returns (`client/src/rules/upgradeRules.ts:149`).
+    a type cannot go below none (`client/src/rules/upgradeRules.ts:99`). An upgrade left without
+    its slot is dropped from the list and its cost (`client/src/rules/upgradeRules.ts:132`), and
+    from the saved choices, so the slot is empty if it returns (`client/src/rules/upgradeRules.ts:151`).
   - Every change to the squad rechecks every equipped upgrade against these restrictions, the
     `limited` count, and room for extra slots. One that no longer qualifies is removed from the
     list, as YASB does: e.g. removing Darth Vader from a Rebel list removes 0-0-0, and removing an
@@ -355,7 +354,7 @@ entry in the data:
     copies are over their limit, upgrades are removed from the end of the list until the rest fit,
     so the earliest copies are kept. Standard loadout upgrades and pilots are never removed, so an
     upgrade that clashes with one of those is removed even when it comes first
-    (`client/src/rules/upgradeRules.ts:478`). Applied by
+    (`client/src/rules/upgradeRules.ts:481`). Applied by
     `client/src/components/ListForm/useRemoveDisallowedUpgrades.ts`.
   - Not enforced yet: `standardized` and `non-limited`. Both are about the whole list rather than
     one ship, and belong with list validation.
@@ -401,8 +400,10 @@ Evaluation:
 - The import accepts only the slot names in `Slots` (`backend/internal/carddata/slots.go`), which
   are the card data's names. Any other name fails the import: in a pilot's or upgrade's slots, in
   a slot grant (matched ignoring case, since the data writes some in lower case), or in an XWA
-  pilot's slots after `Payload` is mapped to `Device`. The client shows upgrade slots in YASB's
-  order, using the same names.
+  pilot's slots after `Payload` is mapped to `Device`. The client has the same names as `SLOT`
+  (`client/src/constants.ts`) and its `Slot` type, narrows slot names from the API with `isSlot`
+  (`client/src/utils/isSlot.ts`) where they come in, and leaves out any it does not know. The
+  client shows upgrade slots in YASB's order.
 
 Open within D8:
 
