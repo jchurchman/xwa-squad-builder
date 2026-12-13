@@ -142,6 +142,12 @@ func logXWAMatches(xwa *xwapoints.Points) {
 	for _, xws := range xwa.Unpriced {
 		log.Printf("XWA does not price upgrade %q; it is legal in no format", xws)
 	}
+	stats := xwa.RestrictionStats
+	for _, xws := range stats.Skipped {
+		log.Printf("XWA restricts upgrade %q by stats; it keeps the card's restrictions", xws)
+	}
+	log.Printf("XWA restrictions differ from the cards' for %d upgrades; %d replace them, %d are skipped",
+		stats.Differing, stats.Imported, len(stats.Skipped))
 }
 
 func importAMGPoints(ctx context.Context, st *store.Store, points carddata.AMGPoints, pin carddata.Pin) error {
@@ -162,7 +168,7 @@ func importAMGPoints(ctx context.Context, st *store.Store, points carddata.AMGPo
 func importXWAPoints(ctx context.Context, st *store.Store, points *xwapoints.Points, pin carddata.Pin) error {
 	label := xwaPointsLabel(points.Release, pin.Commit)
 	created, err := st.ImportXWAPoints(
-		ctx, label, points.EffectiveDate, points.Pilots, points.Upgrades, points.Restricted, time.Now(),
+		ctx, label, points.EffectiveDate, points.Pilots, points.Upgrades, points.Restricted, points.Restrictions, time.Now(),
 	)
 	if err != nil {
 		return err

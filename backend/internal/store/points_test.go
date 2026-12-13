@@ -192,7 +192,10 @@ func TestImportXWAPointsCreatesPublishedXWAVersion(t *testing.T) {
 	const label = "50P 2.1.1 @bb6f2af"
 	effectiveDate := time.Date(2026, 10, 11, 0, 0, 0, 0, time.UTC)
 	restricted := testRestricted()
-	created, err := st.ImportXWAPoints(ctx, label, effectiveDate, amg.Pilots, amg.Upgrades, restricted, testImportTime)
+	restrictions := []carddata.UpgradeRestrictions{
+		{UpgradeXWS: "000", Groups: []carddata.RestrictionGroup{{Factions: []string{"scumandvillainy"}}}},
+	}
+	created, err := st.ImportXWAPoints(ctx, label, effectiveDate, amg.Pilots, amg.Upgrades, restricted, restrictions, testImportTime)
 	if err != nil || !created {
 		t.Fatalf("ImportXWAPoints = %v, %v; want true, nil", created, err)
 	}
@@ -207,15 +210,21 @@ func TestImportXWAPointsCreatesPublishedXWAVersion(t *testing.T) {
 	if !reflect.DeepEqual(got.Restricted, restricted) {
 		t.Errorf("xwa restricted = %+v, want %+v", got.Restricted, restricted)
 	}
+	if !reflect.DeepEqual(got.Restrictions, restrictions) {
+		t.Errorf("xwa restrictions = %+v, want %+v", got.Restrictions, restrictions)
+	}
 	amgVersion, err := st.LatestPublishedPointsVersion(ctx, "amg")
 	if err != nil || amgVersion.Label != testAMGLabel {
 		t.Errorf("amg version = %v, %v; want it unchanged", amgVersion, err)
+	}
+	if err == nil && len(amgVersion.Restrictions) != 0 {
+		t.Errorf("amg restrictions = %+v, want none", amgVersion.Restrictions)
 	}
 	if err == nil && len(amgVersion.Restricted) != 0 {
 		t.Errorf("amg restricted = %+v, want none", amgVersion.Restricted)
 	}
 
-	created, err = st.ImportXWAPoints(ctx, label, effectiveDate, amg.Pilots, amg.Upgrades, restricted, testImportTime)
+	created, err = st.ImportXWAPoints(ctx, label, effectiveDate, amg.Pilots, amg.Upgrades, restricted, nil, testImportTime)
 	if err != nil || created {
 		t.Errorf("second ImportXWAPoints = %v, %v; want false, nil", created, err)
 	}
@@ -235,9 +244,14 @@ func testRestricted() []carddata.RestrictedEntry {
 
 func TestImportXWAPointsRejectsRestrictedNamesWithoutCards(t *testing.T) {
 	tests := map[string]struct {
-		entry   carddata.RestrictedEntry
-		wantErr string
+		entry        carddata.RestrictedEntry
+		restrictions []carddata.UpgradeRestrictions
+		wantErr      string
 	}{
+		"restrictions for an unknown upgrade": {
+			restrictions: []carddata.UpgradeRestrictions{{UpgradeXWS: "nosuchupgrade"}},
+			wantErr:      `restrictions for unknown upgrade "nosuchupgrade"`,
+		},
 		"unknown pilot": {
 			entry:   carddata.RestrictedEntry{Faction: "rebelalliance", Kind: carddata.RestrictedPilot, Name: "Nobody", MaxCopies: 1},
 			wantErr: `restricted pilot with no card "Nobody"`,
@@ -254,9 +268,12 @@ func TestImportXWAPointsRejectsRestrictedNamesWithoutCards(t *testing.T) {
 			st := openStoreWithCards(t)
 			amg := testAMGPoints()
 			restricted := []carddata.RestrictedEntry{tt.entry}
+			if tt.entry.Name == "" {
+				restricted = nil
+			}
 
 			_, err := st.ImportXWAPoints(context.Background(), "50P 2.1.1 @bb6f2af", testImportTime,
-				amg.Pilots, amg.Upgrades, restricted, testImportTime)
+				amg.Pilots, amg.Upgrades, restricted, tt.restrictions, testImportTime)
 			if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
 				t.Fatalf("err = %v, want it to contain %q", err, tt.wantErr)
 			}

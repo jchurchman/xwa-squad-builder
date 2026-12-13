@@ -131,6 +131,12 @@ func TestLoad(t *testing.T) {
 				Name: "Proximity Mines", MaxCopies: 3,
 			},
 		},
+		Restrictions: []carddata.UpgradeRestrictions{
+			{UpgradeXWS: "bobafett-gunner", Groups: []carddata.RestrictionGroup{
+				{Factions: []string{"separatistalliance", "scumandvillainy"}},
+			}},
+		},
+		RestrictionStats: RestrictionStats{Differing: 1, Imported: 1},
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("Load =\n%+v\nwant\n%+v", got, want)
@@ -238,5 +244,71 @@ func TestFormatToRelease(t *testing.T) {
 		if got := formatToRelease(tt.in); got != tt.want {
 			t.Errorf("formatToRelease(%q) = %q, want %q", tt.in, got, tt.want)
 		}
+	}
+}
+
+func TestLoadUpgradeRestrictions(t *testing.T) {
+	cards := []carddata.Upgrade{
+		{XWS: "sense", Name: "Sense", Slots: []string{"Talent"}},
+		{XWS: "juke", Name: "Juke", Slots: []string{"Talent"}, Restrictions: []carddata.RestrictionGroup{{Sizes: []string{"Small"}}}},
+		{XWS: "yoda", Name: "Yoda", Slots: []string{"Crew"}, Restrictions: []carddata.RestrictionGroup{{Factions: []string{"galacticrepublic"}}}},
+		{XWS: "l4er5", Name: "L4ER5", Slots: []string{"Crew"}, Restrictions: []carddata.RestrictionGroup{
+			{Factions: []string{"scumandvillainy"}, Sizes: []string{"Small", "Medium"}},
+		}},
+		{XWS: "angleddeflectors", Name: "Angled Deflectors", Slots: []string{"Modification"}},
+		{XWS: "stealthdevice", Name: "Stealth Device", Slots: []string{"Modification"}},
+		{XWS: "swarm", Name: "Swarm", Slots: []string{"Talent"}, Restrictions: []carddata.RestrictionGroup{
+			{Factions: []string{"rebelalliance", "scumandvillainy"}}, {Sizes: []string{"Small"}},
+		}},
+	}
+	const common = `"standard": true, "extended": true, "epic": true`
+	upgrades := `{
+		"sense": {"name": "Sense", "cost": 1, "slots": ["Talent"], ` + common + `, "restricted": 1,
+			"restrictions": [{"keywords": ["Restricted-1"]}]},
+		"juke": {"name": "Juke", "cost": 1, "slots": ["Talent"], ` + common + `, "restricted": 2,
+			"restrictions": [{"sizes": ["Medium", "Small", "Restricted-2"]}]},
+		"yoda": {"name": "Yoda", "cost": 1, "slots": ["Crew"], ` + common + `,
+			"restrictions": [{"factions": ["galacticrepublic"]}, {"sizes": ["Medium"]}]},
+		"l4er5": {"name": "L4ER5", "cost": 1, "slots": ["Crew"], ` + common + `,
+			"restrictions": [{"sizes": ["Medium", "Small"]}, {"factions": ["scumandvillainy"]}]},
+		"angleddeflectors": {"name": "Angled Deflectors", "cost": 1, "slots": ["Modification"], ` + common + `,
+			"restrictions": [{"shipStat": ["Shield value of 1 or more"]}]},
+		"swarm": {"name": "Swarm", "cost": 1, "slots": ["Talent"], ` + common + `,
+			"restrictions": [{"sizes": ["Small"]}, {"factions": ["scumandvillainy", "rebelalliance"]}]},
+		"stealthdevice": {"name": "Stealth Device", "cost": 1, "slots": ["Modification"], ` + common + `,
+			"restrictions": []}
+	}`
+	got, err := Load(testFS(upgrades), cards)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	want := []carddata.UpgradeRestrictions{
+		{UpgradeXWS: "juke", Groups: []carddata.RestrictionGroup{{Sizes: []string{"Medium", "Small"}}}},
+		{UpgradeXWS: "l4er5", Groups: []carddata.RestrictionGroup{
+			{Sizes: []string{"Medium", "Small"}}, {Factions: []string{"scumandvillainy"}},
+		}},
+		{UpgradeXWS: "yoda", Groups: []carddata.RestrictionGroup{
+			{Factions: []string{"galacticrepublic"}}, {Sizes: []string{"Medium"}},
+		}},
+	}
+	if !reflect.DeepEqual(got.Restrictions, want) {
+		t.Errorf("Restrictions = %+v, want %+v", got.Restrictions, want)
+	}
+	// Sense matches its card once its tag is stripped, and swarm differs from its card only in the
+	// order of its groups and values, so neither is imported.
+	wantStats := RestrictionStats{Differing: 5, Imported: 3, Skipped: []string{"angleddeflectors"}}
+	if !reflect.DeepEqual(got.RestrictionStats, wantStats) {
+		t.Errorf("RestrictionStats = %+v, want %+v", got.RestrictionStats, wantStats)
+	}
+}
+
+func TestLoadRejectsRestrictedTagWithoutMatchingCount(t *testing.T) {
+	cards := []carddata.Upgrade{{XWS: "sense", Name: "Sense", Slots: []string{"Talent"}}}
+	upgrades := `{"sense": {"name": "Sense", "slots": ["Talent"], "restricted": 2,
+		"restrictions": [{"keywords": ["Restricted-1"]}]}}`
+
+	if _, err := Load(testFS(upgrades), cards); err == nil || !strings.Contains(err.Error(), `"Restricted-1" but restricted count 2`) {
+		t.Errorf("Load error = %v, want one naming the mismatched tag", err)
 	}
 }

@@ -7,6 +7,7 @@
 package pointsv1
 
 import (
+	v1 "github.com/jchurchman/xwa-squad-builder/backend/gen/xwa/cards/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -123,8 +124,10 @@ type PointsVersion struct {
 	UpgradeCosts  []*UpgradeCost `protobuf:"bytes,6,rep,name=upgrade_costs,json=upgradeCosts,proto3" json:"upgrade_costs,omitempty"`
 	// XWA's restricted list. AMG versions have none.
 	RestrictedEntries []*RestrictedEntry `protobuf:"bytes,7,rep,name=restricted_entries,json=restrictedEntries,proto3" json:"restricted_entries,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// Upgrade restrictions that replace the cards'. AMG versions have none.
+	UpgradeRestrictions []*UpgradeRestrictions `protobuf:"bytes,8,rep,name=upgrade_restrictions,json=upgradeRestrictions,proto3" json:"upgrade_restrictions,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *PointsVersion) Reset() {
@@ -202,6 +205,13 @@ func (x *PointsVersion) GetUpgradeCosts() []*UpgradeCost {
 func (x *PointsVersion) GetRestrictedEntries() []*RestrictedEntry {
 	if x != nil {
 		return x.RestrictedEntries
+	}
+	return nil
+}
+
+func (x *PointsVersion) GetUpgradeRestrictions() []*UpgradeRestrictions {
+	if x != nil {
+		return x.UpgradeRestrictions
 	}
 	return nil
 }
@@ -439,15 +449,70 @@ func (x *RestrictedEntry) GetMaxCopies() int32 {
 	return 0
 }
 
+// XWA's restrictions for an upgrade that differ from its card's. They replace the card's
+// restrictions, including when there are no groups.
+type UpgradeRestrictions struct {
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	UpgradeXws string                 `protobuf:"bytes,1,opt,name=upgrade_xws,json=upgradeXws,proto3" json:"upgrade_xws,omitempty"`
+	// Every group must be met, as for a card's restrictions.
+	Groups        []*v1.RestrictionGroup `protobuf:"bytes,2,rep,name=groups,proto3" json:"groups,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpgradeRestrictions) Reset() {
+	*x = UpgradeRestrictions{}
+	mi := &file_xwa_points_v1_points_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpgradeRestrictions) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpgradeRestrictions) ProtoMessage() {}
+
+func (x *UpgradeRestrictions) ProtoReflect() protoreflect.Message {
+	mi := &file_xwa_points_v1_points_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpgradeRestrictions.ProtoReflect.Descriptor instead.
+func (*UpgradeRestrictions) Descriptor() ([]byte, []int) {
+	return file_xwa_points_v1_points_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *UpgradeRestrictions) GetUpgradeXws() string {
+	if x != nil {
+		return x.UpgradeXws
+	}
+	return ""
+}
+
+func (x *UpgradeRestrictions) GetGroups() []*v1.RestrictionGroup {
+	if x != nil {
+		return x.Groups
+	}
+	return nil
+}
+
 var File_xwa_points_v1_points_proto protoreflect.FileDescriptor
 
 const file_xwa_points_v1_points_proto_rawDesc = "" +
 	"\n" +
-	"\x1axwa/points/v1/points.proto\x12\rxwa.points.v1\"1\n" +
+	"\x1axwa/points/v1/points.proto\x12\rxwa.points.v1\x1a\x18xwa/cards/v1/cards.proto\"1\n" +
 	"\x17GetPointsVersionRequest\x12\x16\n" +
 	"\x06source\x18\x01 \x01(\tR\x06source\"R\n" +
 	"\x18GetPointsVersionResponse\x126\n" +
-	"\aversion\x18\x01 \x01(\v2\x1c.xwa.points.v1.PointsVersionR\aversion\"\xd7\x02\n" +
+	"\aversion\x18\x01 \x01(\v2\x1c.xwa.points.v1.PointsVersionR\aversion\"\xae\x03\n" +
 	"\rPointsVersion\x12\x16\n" +
 	"\x06source\x18\x01 \x01(\tR\x06source\x12\x14\n" +
 	"\x05label\x18\x02 \x01(\tR\x05label\x12%\n" +
@@ -456,7 +521,8 @@ const file_xwa_points_v1_points_proto_rawDesc = "" +
 	"\vpilot_costs\x18\x05 \x03(\v2\x18.xwa.points.v1.PilotCostR\n" +
 	"pilotCosts\x12?\n" +
 	"\rupgrade_costs\x18\x06 \x03(\v2\x1a.xwa.points.v1.UpgradeCostR\fupgradeCosts\x12M\n" +
-	"\x12restricted_entries\x18\a \x03(\v2\x1e.xwa.points.v1.RestrictedEntryR\x11restrictedEntries\"\x86\x01\n" +
+	"\x12restricted_entries\x18\a \x03(\v2\x1e.xwa.points.v1.RestrictedEntryR\x11restrictedEntries\x12U\n" +
+	"\x14upgrade_restrictions\x18\b \x03(\v2\".xwa.points.v1.UpgradeRestrictionsR\x13upgradeRestrictions\"\x86\x01\n" +
 	"\tPilotCost\x12\x1b\n" +
 	"\tpilot_xws\x18\x01 \x01(\tR\bpilotXws\x12\x12\n" +
 	"\x04cost\x18\x02 \x01(\x05R\x04cost\x12\x18\n" +
@@ -478,7 +544,11 @@ const file_xwa_points_v1_points_proto_rawDesc = "" +
 	"shipOrType\x12\x12\n" +
 	"\x04name\x18\x04 \x01(\tR\x04name\x12\x1d\n" +
 	"\n" +
-	"max_copies\x18\x05 \x01(\x05R\tmaxCopies2t\n" +
+	"max_copies\x18\x05 \x01(\x05R\tmaxCopies\"n\n" +
+	"\x13UpgradeRestrictions\x12\x1f\n" +
+	"\vupgrade_xws\x18\x01 \x01(\tR\n" +
+	"upgradeXws\x126\n" +
+	"\x06groups\x18\x02 \x03(\v2\x1e.xwa.cards.v1.RestrictionGroupR\x06groups2t\n" +
 	"\rPointsService\x12c\n" +
 	"\x10GetPointsVersion\x12&.xwa.points.v1.GetPointsVersionRequest\x1a'.xwa.points.v1.GetPointsVersionResponseBLZJgithub.com/jchurchman/xwa-squad-builder/backend/gen/xwa/points/v1;pointsv1b\x06proto3"
 
@@ -494,7 +564,7 @@ func file_xwa_points_v1_points_proto_rawDescGZIP() []byte {
 	return file_xwa_points_v1_points_proto_rawDescData
 }
 
-var file_xwa_points_v1_points_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
+var file_xwa_points_v1_points_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_xwa_points_v1_points_proto_goTypes = []any{
 	(*GetPointsVersionRequest)(nil),  // 0: xwa.points.v1.GetPointsVersionRequest
 	(*GetPointsVersionResponse)(nil), // 1: xwa.points.v1.GetPointsVersionResponse
@@ -502,19 +572,23 @@ var file_xwa_points_v1_points_proto_goTypes = []any{
 	(*PilotCost)(nil),                // 3: xwa.points.v1.PilotCost
 	(*UpgradeCost)(nil),              // 4: xwa.points.v1.UpgradeCost
 	(*RestrictedEntry)(nil),          // 5: xwa.points.v1.RestrictedEntry
+	(*UpgradeRestrictions)(nil),      // 6: xwa.points.v1.UpgradeRestrictions
+	(*v1.RestrictionGroup)(nil),      // 7: xwa.cards.v1.RestrictionGroup
 }
 var file_xwa_points_v1_points_proto_depIdxs = []int32{
 	2, // 0: xwa.points.v1.GetPointsVersionResponse.version:type_name -> xwa.points.v1.PointsVersion
 	3, // 1: xwa.points.v1.PointsVersion.pilot_costs:type_name -> xwa.points.v1.PilotCost
 	4, // 2: xwa.points.v1.PointsVersion.upgrade_costs:type_name -> xwa.points.v1.UpgradeCost
 	5, // 3: xwa.points.v1.PointsVersion.restricted_entries:type_name -> xwa.points.v1.RestrictedEntry
-	0, // 4: xwa.points.v1.PointsService.GetPointsVersion:input_type -> xwa.points.v1.GetPointsVersionRequest
-	1, // 5: xwa.points.v1.PointsService.GetPointsVersion:output_type -> xwa.points.v1.GetPointsVersionResponse
-	5, // [5:6] is the sub-list for method output_type
-	4, // [4:5] is the sub-list for method input_type
-	4, // [4:4] is the sub-list for extension type_name
-	4, // [4:4] is the sub-list for extension extendee
-	0, // [0:4] is the sub-list for field type_name
+	6, // 4: xwa.points.v1.PointsVersion.upgrade_restrictions:type_name -> xwa.points.v1.UpgradeRestrictions
+	7, // 5: xwa.points.v1.UpgradeRestrictions.groups:type_name -> xwa.cards.v1.RestrictionGroup
+	0, // 6: xwa.points.v1.PointsService.GetPointsVersion:input_type -> xwa.points.v1.GetPointsVersionRequest
+	1, // 7: xwa.points.v1.PointsService.GetPointsVersion:output_type -> xwa.points.v1.GetPointsVersionResponse
+	7, // [7:8] is the sub-list for method output_type
+	6, // [6:7] is the sub-list for method input_type
+	6, // [6:6] is the sub-list for extension type_name
+	6, // [6:6] is the sub-list for extension extendee
+	0, // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_xwa_points_v1_points_proto_init() }
@@ -529,7 +603,7 @@ func file_xwa_points_v1_points_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_xwa_points_v1_points_proto_rawDesc), len(file_xwa_points_v1_points_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   6,
+			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
