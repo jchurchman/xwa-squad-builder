@@ -10,6 +10,7 @@ import (
 
 	pointsv1 "github.com/jchurchman/xwa-squad-builder/backend/gen/xwa/points/v1"
 	"github.com/jchurchman/xwa-squad-builder/backend/internal/carddata"
+	"github.com/jchurchman/xwa-squad-builder/backend/internal/cardservice"
 	"github.com/jchurchman/xwa-squad-builder/backend/internal/store"
 )
 
@@ -77,6 +78,12 @@ func pointsVersionToProto(v *store.PointsVersion) *pointsv1.PointsVersion {
 			ShipOrType: e.ShipOrType,
 			Name:       e.Name,
 			MaxCopies:  int32(e.MaxCopies),
+		})
+	}
+	for _, r := range v.Restrictions {
+		out.UpgradeRestrictions = append(out.UpgradeRestrictions, &pointsv1.UpgradeRestrictions{
+			UpgradeXws: r.UpgradeXWS,
+			Groups:     cardservice.RestrictionGroupsToProto(r.Groups),
 		})
 	}
 	return out

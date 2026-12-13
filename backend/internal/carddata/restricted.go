@@ -24,3 +24,10 @@ type RestrictedEntry struct {
 	// MaxCopies is the most cards with Name a list may hold, pilots and upgrades together.
 	MaxCopies int
 }
+
+// UpgradeRestrictions replaces an upgrade's card restrictions in one points version
+// (docs/architecture.md, D4). No groups means the upgrade has no restrictions.
+type UpgradeRestrictions struct {
+	UpgradeXWS string
+	Groups     []RestrictionGroup
+}

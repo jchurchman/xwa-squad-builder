@@ -4,13 +4,15 @@
 
 import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+import type { RestrictionGroup } from "../../cards/v1/cards_pb";
+import { file_xwa_cards_v1_cards } from "../../cards/v1/cards_pb";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file xwa/points/v1/points.proto.
  */
 export const file_xwa_points_v1_points: GenFile = /*@__PURE__*/
-  fileDesc("Chp4d2EvcG9pbnRzL3YxL3BvaW50cy5wcm90bxINeHdhLnBvaW50cy52MSIpChdHZXRQb2ludHNWZXJzaW9uUmVxdWVzdBIOCgZzb3VyY2UYASABKAkiSQoYR2V0UG9pbnRzVmVyc2lvblJlc3BvbnNlEi0KB3ZlcnNpb24YASABKAsyHC54d2EucG9pbnRzLnYxLlBvaW50c1ZlcnNpb24i/QEKDVBvaW50c1ZlcnNpb24SDgoGc291cmNlGAEgASgJEg0KBWxhYmVsGAIgASgJEhYKDmVmZmVjdGl2ZV9kYXRlGAMgASgJEhcKD21heF9saXN0X3BvaW50cxgEIAEoBRItCgtwaWxvdF9jb3N0cxgFIAMoCzIYLnh3YS5wb2ludHMudjEuUGlsb3RDb3N0EjEKDXVwZ3JhZGVfY29zdHMYBiADKAsyGi54d2EucG9pbnRzLnYxLlVwZ3JhZGVDb3N0EjoKEnJlc3RyaWN0ZWRfZW50cmllcxgHIAMoCzIeLnh3YS5wb2ludHMudjEuUmVzdHJpY3RlZEVudHJ5Il0KCVBpbG90Q29zdBIRCglwaWxvdF94d3MYASABKAkSDAoEY29zdBgCIAEoBRIPCgdsb2Fkb3V0GAMgASgFEg0KBXNsb3RzGAQgAygJEg8KB2Zvcm1hdHMYBSADKAkiZAoLVXBncmFkZUNvc3QSEwoLdXBncmFkZV94d3MYASABKAkSEwoLZmFjdGlvbl94d3MYAiABKAkSEQoEY29zdBgDIAEoBUgAiAEBEg8KB2Zvcm1hdHMYBCADKAlCBwoFX2Nvc3QiaAoPUmVzdHJpY3RlZEVudHJ5Eg8KB2ZhY3Rpb24YASABKAkSDAoEa2luZBgCIAEoCRIUCgxzaGlwX29yX3R5cGUYAyABKAkSDAoEbmFtZRgEIAEoCRISCgptYXhfY29waWVzGAUgASgFMnQKDVBvaW50c1NlcnZpY2USYwoQR2V0UG9pbnRzVmVyc2lvbhImLnh3YS5wb2ludHMudjEuR2V0UG9pbnRzVmVyc2lvblJlcXVlc3QaJy54d2EucG9pbnRzLnYxLkdldFBvaW50c1ZlcnNpb25SZXNwb25zZUJMWkpnaXRodWIuY29tL2pjaHVyY2htYW4veHdhLXNxdWFkLWJ1aWxkZXIvYmFja2VuZC9nZW4veHdhL3BvaW50cy92MTtwb2ludHN2MWIGcHJvdG8z");
+  fileDesc("Chp4d2EvcG9pbnRzL3YxL3BvaW50cy5wcm90bxINeHdhLnBvaW50cy52MSIpChdHZXRQb2ludHNWZXJzaW9uUmVxdWVzdBIOCgZzb3VyY2UYASABKAkiSQoYR2V0UG9pbnRzVmVyc2lvblJlc3BvbnNlEi0KB3ZlcnNpb24YASABKAsyHC54d2EucG9pbnRzLnYxLlBvaW50c1ZlcnNpb24ivwIKDVBvaW50c1ZlcnNpb24SDgoGc291cmNlGAEgASgJEg0KBWxhYmVsGAIgASgJEhYKDmVmZmVjdGl2ZV9kYXRlGAMgASgJEhcKD21heF9saXN0X3BvaW50cxgEIAEoBRItCgtwaWxvdF9jb3N0cxgFIAMoCzIYLnh3YS5wb2ludHMudjEuUGlsb3RDb3N0EjEKDXVwZ3JhZGVfY29zdHMYBiADKAsyGi54d2EucG9pbnRzLnYxLlVwZ3JhZGVDb3N0EjoKEnJlc3RyaWN0ZWRfZW50cmllcxgHIAMoCzIeLnh3YS5wb2ludHMudjEuUmVzdHJpY3RlZEVudHJ5EkAKFHVwZ3JhZGVfcmVzdHJpY3Rpb25zGAggAygLMiIueHdhLnBvaW50cy52MS5VcGdyYWRlUmVzdHJpY3Rpb25zIl0KCVBpbG90Q29zdBIRCglwaWxvdF94d3MYASABKAkSDAoEY29zdBgCIAEoBRIPCgdsb2Fkb3V0GAMgASgFEg0KBXNsb3RzGAQgAygJEg8KB2Zvcm1hdHMYBSADKAkiZAoLVXBncmFkZUNvc3QSEwoLdXBncmFkZV94d3MYASABKAkSEwoLZmFjdGlvbl94d3MYAiABKAkSEQoEY29zdBgDIAEoBUgAiAEBEg8KB2Zvcm1hdHMYBCADKAlCBwoFX2Nvc3QiaAoPUmVzdHJpY3RlZEVudHJ5Eg8KB2ZhY3Rpb24YASABKAkSDAoEa2luZBgCIAEoCRIUCgxzaGlwX29yX3R5cGUYAyABKAkSDAoEbmFtZRgEIAEoCRISCgptYXhfY29waWVzGAUgASgFIloKE1VwZ3JhZGVSZXN0cmljdGlvbnMSEwoLdXBncmFkZV94d3MYASABKAkSLgoGZ3JvdXBzGAIgAygLMh4ueHdhLmNhcmRzLnYxLlJlc3RyaWN0aW9uR3JvdXAydAoNUG9pbnRzU2VydmljZRJjChBHZXRQb2ludHNWZXJzaW9uEiYueHdhLnBvaW50cy52MS5HZXRQb2ludHNWZXJzaW9uUmVxdWVzdBonLnh3YS5wb2ludHMudjEuR2V0UG9pbnRzVmVyc2lvblJlc3BvbnNlQkxaSmdpdGh1Yi5jb20vamNodXJjaG1hbi94d2Etc3F1YWQtYnVpbGRlci9iYWNrZW5kL2dlbi94d2EvcG9pbnRzL3YxO3BvaW50c3YxYgZwcm90bzM", [file_xwa_cards_v1_cards]);
 
 /**
  * @generated from message xwa.points.v1.GetPointsVersionRequest
@@ -94,6 +96,13 @@ export type PointsVersion = Message<"xwa.points.v1.PointsVersion"> & {
    * @generated from field: repeated xwa.points.v1.RestrictedEntry restricted_entries = 7;
    */
   restrictedEntries: RestrictedEntry[];
+
+  /**
+   * Upgrade restrictions that replace the cards'. AMG versions have none.
+   *
+   * @generated from field: repeated xwa.points.v1.UpgradeRestrictions upgrade_restrictions = 8;
+   */
+  upgradeRestrictions: UpgradeRestrictions[];
 };
 
 /**
@@ -233,6 +242,33 @@ export type RestrictedEntry = Message<"xwa.points.v1.RestrictedEntry"> & {
  */
 export const RestrictedEntrySchema: GenMessage<RestrictedEntry> = /*@__PURE__*/
   messageDesc(file_xwa_points_v1_points, 5);
+
+/**
+ * XWA's restrictions for an upgrade that differ from its card's. They replace the card's
+ * restrictions, including when there are no groups.
+ *
+ * @generated from message xwa.points.v1.UpgradeRestrictions
+ */
+export type UpgradeRestrictions = Message<"xwa.points.v1.UpgradeRestrictions"> & {
+  /**
+   * @generated from field: string upgrade_xws = 1;
+   */
+  upgradeXws: string;
+
+  /**
+   * Every group must be met, as for a card's restrictions.
+   *
+   * @generated from field: repeated xwa.cards.v1.RestrictionGroup groups = 2;
+   */
+  groups: RestrictionGroup[];
+};
+
+/**
+ * Describes the message xwa.points.v1.UpgradeRestrictions.
+ * Use `create(UpgradeRestrictionsSchema)` to create a new message.
+ */
+export const UpgradeRestrictionsSchema: GenMessage<UpgradeRestrictions> = /*@__PURE__*/
+  messageDesc(file_xwa_points_v1_points, 6);
 
 /**
  * PointsService serves points versions: costs, loadout values, and upgrade slots for each card,

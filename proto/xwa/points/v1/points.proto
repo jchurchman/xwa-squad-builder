@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package xwa.points.v1;
 
+import "xwa/cards/v1/cards.proto";
+
 option go_package = "github.com/jchurchman/xwa-squad-builder/backend/gen/xwa/points/v1;pointsv1";
 
 // PointsService serves points versions: costs, loadout values, and upgrade slots for each card,
@@ -32,6 +34,8 @@ message PointsVersion {
   repeated UpgradeCost upgrade_costs = 6;
   // XWA's restricted list. AMG versions have none.
   repeated RestrictedEntry restricted_entries = 7;
+  // Upgrade restrictions that replace the cards'. AMG versions have none.
+  repeated UpgradeRestrictions upgrade_restrictions = 8;
 }
 
 message PilotCost {
@@ -68,4 +72,12 @@ message RestrictedEntry {
   string name = 4;
   // The most cards with this name a list may hold.
   int32 max_copies = 5;
+}
+
+// XWA's restrictions for an upgrade that differ from its card's. They replace the card's
+// restrictions, including when there are no groups.
+message UpgradeRestrictions {
+  string upgrade_xws = 1;
+  // Every group must be met, as for a card's restrictions.
+  repeated xwa.cards.v1.RestrictionGroup groups = 2;
 }
