@@ -50,3 +50,13 @@ CREATE TABLE IF NOT EXISTS restricted_entries (
   max_copies INTEGER NOT NULL CHECK (max_copies > 0),
   PRIMARY KEY (version_id, faction, kind, ship_or_type, name)
 );
+
+-- XWA's restrictions for an upgrade that differ from its card's (docs/architecture.md, D4). They
+-- replace the card's restrictions, so a version without a row uses the card's. restrictions holds
+-- a JSON array of restriction groups, empty for an upgrade with none.
+CREATE TABLE IF NOT EXISTS upgrade_restrictions (
+  version_id INTEGER NOT NULL REFERENCES points_versions (id),
+  upgrade_xws TEXT NOT NULL,
+  restrictions TEXT NOT NULL,
+  PRIMARY KEY (version_id, upgrade_xws)
+);

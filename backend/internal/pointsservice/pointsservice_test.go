@@ -98,3 +98,23 @@ func TestGetPointsVersionConvertsRestrictedEntries(t *testing.T) {
 		t.Errorf("restricted entry = %v, want Cartel Spacer limited to 3 in Scum", e)
 	}
 }
+
+func TestGetPointsVersionConvertsUpgradeRestrictions(t *testing.T) {
+	svc := New(fakeVersions{version: &store.PointsVersion{
+		Source: "xwa", Label: "50P 2.1.1 @bb6f2af", MaxListPoints: 50,
+		Restrictions: []carddata.UpgradeRestrictions{
+			{UpgradeXWS: "bobafett-gunner", Groups: []carddata.RestrictionGroup{{Factions: []string{"scumandvillainy"}}}},
+			{UpgradeXWS: "sense"},
+		},
+	}})
+
+	res, err := svc.GetPointsVersion(context.Background(), &pointsv1.GetPointsVersionRequest{Source: "xwa"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := res.GetVersion().GetUpgradeRestrictions()
+	if len(got) != 2 || got[0].GetUpgradeXws() != "bobafett-gunner" ||
+		!slices.Equal(got[0].GetGroups()[0].GetFactions(), []string{"scumandvillainy"}) || len(got[1].GetGroups()) != 0 {
+		t.Errorf("upgrade restrictions = %v, want Boba Fett's Scum group, then none for Sense", got)
+	}
+}

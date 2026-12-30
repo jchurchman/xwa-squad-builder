@@ -100,8 +100,15 @@ func upgradeToProto(u carddata.Upgrade) *cardsv1.Upgrade {
 	for _, side := range u.Sides {
 		out.Sides = append(out.Sides, &cardsv1.UpgradeSide{Title: side.Title, Ability: side.Ability, Text: side.Text})
 	}
-	for _, g := range u.Restrictions {
-		out.Restrictions = append(out.Restrictions, &cardsv1.RestrictionGroup{
+	out.Restrictions = RestrictionGroupsToProto(u.Restrictions)
+	return out
+}
+
+// RestrictionGroupsToProto converts restriction groups to their API form.
+func RestrictionGroupsToProto(groups []carddata.RestrictionGroup) []*cardsv1.RestrictionGroup {
+	var out []*cardsv1.RestrictionGroup
+	for _, g := range groups {
+		out = append(out, &cardsv1.RestrictionGroup{
 			Factions:      g.Factions,
 			Ships:         g.Ships,
 			Sizes:         g.Sizes,

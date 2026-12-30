@@ -51,6 +51,10 @@ var cardChecks = []cardCheck{
 		problem: "no cost for upgrade",
 	},
 	{
+		query:   "SELECT upgrade_xws FROM upgrade_restrictions WHERE version_id = ? AND upgrade_xws NOT IN (SELECT xws FROM upgrades)",
+		problem: "restrictions for unknown upgrade",
+	},
+	{
 		query: `SELECT name FROM restricted_entries WHERE version_id = ? AND kind = 'Pilot'
 			AND name NOT IN (SELECT name FROM pilots)`,
 		problem: "restricted pilot with no card",
@@ -66,7 +70,7 @@ var cardChecks = []cardCheck{
 // card data commit, so a label that already exists holds the same points: the import then changes
 // nothing and returns false. Run it after ReplaceCards, since it checks costs against the cards.
 func (s *Store) ImportAMGPoints(ctx context.Context, label string, points carddata.AMGPoints, now time.Time) (bool, error) {
-	return s.importPublishedPoints(ctx, sourceAMG, amgMaxListPoints, label, sql.NullString{}, points.Pilots, points.Upgrades, nil, now)
+	return s.importPublishedPoints(ctx, sourceAMG, amgMaxListPoints, label, sql.NullString{}, points.Pilots, points.Upgrades, nil, nil, now)
 }
 
 // ImportXWAPoints records XWA points as a published XWA points version named label, with XWA's
@@ -75,17 +79,19 @@ func (s *Store) ImportAMGPoints(ctx context.Context, label string, points cardda
 // changes nothing and returns false.
 func (s *Store) ImportXWAPoints(
 	ctx context.Context, label string, effectiveDate time.Time,
-	pilots []carddata.PilotCost, upgrades []carddata.UpgradeCost, restricted []carddata.RestrictedEntry, now time.Time,
+	pilots []carddata.PilotCost, upgrades []carddata.UpgradeCost, restricted []carddata.RestrictedEntry,
+	restrictions []carddata.UpgradeRestrictions, now time.Time,
 ) (bool, error) {
 	date := sql.NullString{String: effectiveDate.Format(time.DateOnly), Valid: true}
-	return s.importPublishedPoints(ctx, sourceXWA, xwaMaxListPoints, label, date, pilots, upgrades, restricted, now)
+	return s.importPublishedPoints(ctx, sourceXWA, xwaMaxListPoints, label, date, pilots, upgrades, restricted, restrictions, now)
 }
 
 // importPublishedPoints records a published points version. effectiveDate is NULL for AMG, whose
 // card data names no release date.
 func (s *Store) importPublishedPoints(
 	ctx context.Context, source string, maxListPoints int, label string, effectiveDate sql.NullString,
-	pilots []carddata.PilotCost, upgrades []carddata.UpgradeCost, restricted []carddata.RestrictedEntry, now time.Time,
+	pilots []carddata.PilotCost, upgrades []carddata.UpgradeCost, restricted []carddata.RestrictedEntry,
+	restrictions []carddata.UpgradeRestrictions, now time.Time,
 ) (bool, error) {
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
@@ -122,6 +128,9 @@ func (s *Store) importPublishedPoints(
 		return false, err
 	}
 	if err := insertRestrictedEntries(ctx, tx, versionID, restricted); err != nil {
+		return false, err
+	}
+	if err := insertUpgradeRestrictions(ctx, tx, versionID, restrictions); err != nil {
 		return false, err
 	}
 	if err := checkAgainstCards(ctx, tx, versionID); err != nil {
@@ -168,6 +177,22 @@ func insertRestrictedEntries(ctx context.Context, tx *sql.Tx, versionID int64, e
 	return nil
 }
 
+func insertUpgradeRestrictions(ctx context.Context, tx *sql.Tx, versionID int64, overrides []carddata.UpgradeRestrictions) error {
+	for _, o := range overrides {
+		groups := o.Groups
+		if groups == nil {
+			groups = []carddata.RestrictionGroup{}
+		}
+		if _, err := tx.ExecContext(ctx, `
+			INSERT INTO upgrade_restrictions (version_id, upgrade_xws, restrictions) VALUES (?, ?, ?)`,
+			versionID, o.UpgradeXWS, mustMarshalJSON(groups),
+		); err != nil {
+			return fmt.Errorf("inserting restrictions for upgrade %q: %w", o.UpgradeXWS, err)
+		}
+	}
+	return nil
+}
+
 func checkAgainstCards(ctx context.Context, tx *sql.Tx, versionID int64) error {
 	for _, check := range cardChecks {
 		var card string
@@ -195,6 +220,8 @@ type PointsVersion struct {
 	Pilots        []carddata.PilotCost
 	Upgrades      []carddata.UpgradeCost
 	Restricted    []carddata.RestrictedEntry
+	// Restrictions replace the card restrictions of the upgrades they name.
+	Restrictions []carddata.UpgradeRestrictions
 }
 
 // LatestPublishedPointsVersion returns source's most recently published points version, or
@@ -224,6 +251,9 @@ func (s *Store) LatestPublishedPointsVersion(ctx context.Context, source string)
 		return nil, err
 	}
 	if v.Restricted, err = listRestrictedEntries(ctx, s.db, id); err != nil {
+		return nil, err
+	}
+	if v.Restrictions, err = listUpgradeRestrictions(ctx, s.db, id); err != nil {
 		return nil, err
 	}
 	return v, nil
@@ -295,4 +325,28 @@ func listRestrictedEntries(ctx context.Context, db *sql.DB, versionID int64) ([]
 		entries = append(entries, e)
 	}
 	return entries, rows.Err()
+}
+
+func listUpgradeRestrictions(ctx context.Context, db *sql.DB, versionID int64) ([]carddata.UpgradeRestrictions, error) {
+	rows, err := db.QueryContext(ctx, `
+		SELECT upgrade_xws, restrictions FROM upgrade_restrictions
+		WHERE version_id = ? ORDER BY upgrade_xws`, versionID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var overrides []carddata.UpgradeRestrictions
+	for rows.Next() {
+		var o carddata.UpgradeRestrictions
+		var groups string
+		if err := rows.Scan(&o.UpgradeXWS, &groups); err != nil {
+			return nil, err
+		}
+		if err := decodeJSONColumns(jsonColumn{groups, &o.Groups}); err != nil {
+			return nil, fmt.Errorf("restrictions for upgrade %q: %w", o.UpgradeXWS, err)
+		}
+		overrides = append(overrides, o)
+	}
+	return overrides, rows.Err()
 }

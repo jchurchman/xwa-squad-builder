@@ -1,3 +1,4 @@
+import type { RestrictionGroup, Upgrade } from '@/gen/xwa/cards/v1/cards_pb';
 import type { PointsVersion, UpgradeCost } from '@/gen/xwa/points/v1/points_pb';
 
 import type { Format } from '@/types/format';
@@ -10,7 +11,13 @@ const ALL_FACTIONS = '';
 /** With no version, nothing is priced. */
 export function indexPointsVersion(version: PointsVersion | undefined): PointsIndex {
   if (!version) {
-    return { maxListPoints: 0, pilots: new Map(), restricted: [], upgrades: new Map() };
+    return {
+      maxListPoints: 0,
+      pilots: new Map(),
+      restricted: [],
+      restrictions: new Map(),
+      upgrades: new Map(),
+    };
   }
 
   const upgrades = new Map<string, Map<string, UpgradeCost>>();
@@ -23,8 +30,16 @@ export function indexPointsVersion(version: PointsVersion | undefined): PointsIn
     maxListPoints: version.maxListPoints,
     pilots: new Map(version.pilotCosts.map((cost) => [cost.pilotXws, cost])),
     restricted: version.restrictedEntries,
+    restrictions: new Map(
+      version.upgradeRestrictions.map((entry) => [entry.upgradeXws, entry.groups])
+    ),
     upgrades,
   };
+}
+
+/** An upgrade's restrictions: the points version's, when it has its own, else the card's. */
+export function getUpgradeRestrictions(points: PointsIndex, upgrade: Upgrade): RestrictionGroup[] {
+  return points.restrictions.get(upgrade.xws) ?? upgrade.restrictions;
 }
 
 /** An upgrade's cost row for a faction. A row for the faction overrides the row for every faction. */

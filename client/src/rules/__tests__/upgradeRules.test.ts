@@ -17,6 +17,7 @@ import {
   PointsVersionSchema,
   RestrictedEntrySchema,
   UpgradeCostSchema,
+  UpgradeRestrictionsSchema,
 } from '@/gen/xwa/points/v1/points_pb';
 import { indexPointsVersion } from '@/rules/pointsRules';
 import {
@@ -529,6 +530,17 @@ describe('getDisallowedUpgrades', () => {
     expect(getDisallowed([hanWith000])).toEqual([{ shipId: 'a', slotId: 'crew-0' }]);
   });
 
+  it("checks an upgrade against the points version's restrictions, not the card's", () => {
+    const hanWith000 = makeSquadShip('a', yt1300, han, { 'crew-0': ooo });
+    const points = indexPointsVersion(
+      create(PointsVersionSchema, {
+        pilotCosts: [create(PilotCostSchema, { pilotXws: han.xws, slots: han.slots })],
+        upgradeRestrictions: [{ groups: [], upgradeXws: ooo.xws }],
+      })
+    );
+    expect(getDisallowed([hanWith000], points)).toEqual([]);
+  });
+
   it('also finds upgrades that relied on what a disallowed upgrade granted', () => {
     const scumRotateArc = makeUpgrade(
       {
@@ -609,7 +621,11 @@ describe('getUpgradeOptions', () => {
   const epicOnly = makeUpgrade({ name: 'Epic Crew', slots: ['Crew'], xws: 'epiccrew' });
   const upgrades = [hanCrew, chewbaccaCrew, r2d2, unpriced, neverPriced, epicOnly, ooo];
 
-  const makePoints = (loadout: number, restrictedEntries: RestrictedEntry[] = []) =>
+  const makePoints = (
+    loadout: number,
+    restrictedEntries: RestrictedEntry[] = [],
+    upgradeRestrictions: MessageInitShape<typeof UpgradeRestrictionsSchema>[] = []
+  ) =>
     indexPointsVersion(
       create(PointsVersionSchema, {
         pilotCosts: [
@@ -632,6 +648,7 @@ describe('getUpgradeOptions', () => {
           create(UpgradeCostSchema, { cost: 1, formats: ['epic'], upgradeXws: epicOnly.xws }),
           create(UpgradeCostSchema, { upgradeXws: neverPriced.xws }),
         ],
+        upgradeRestrictions,
       })
     );
   const getOptionNames = (points: ReturnType<typeof makePoints>, context: SlotContext) =>
@@ -640,6 +657,24 @@ describe('getUpgradeOptions', () => {
   it('lists legal upgrades for the slot type that the points version prices, sorted by name', () => {
     const context = makeContext([makeSquadShip('a', yt1300, han)]);
     expect(getOptionNames(makePoints(10), context)).toEqual(['Chewbacca']);
+  });
+
+  it("uses the points version's restrictions in place of the card's", () => {
+    const context = makeContext([makeSquadShip('a', yt1300, han)]);
+    const scumOnly = [
+      { groups: [{ factions: [SCUM] }], upgradeXws: chewbaccaCrew.xws },
+      { groups: [], upgradeXws: r2d2.xws },
+    ];
+    expect(getOptionNames(makePoints(10, [], scumOnly), context)).toEqual([]);
+    expect(getOptionNames(makePoints(10, [], scumOnly), { ...context, factionXws: SCUM })).toEqual([
+      '0-0-0',
+      'Chewbacca',
+    ]);
+    const scumContext = { ...context, factionXws: SCUM };
+    const getAstromechNames = (points: ReturnType<typeof makePoints>) =>
+      getUpgradeOptions([r2d2], 'Astromech', scumContext, points).map((upgrade) => upgrade.name);
+    expect(getAstromechNames(makePoints(10, [], scumOnly))).toEqual(['R2-D2']);
+    expect(getAstromechNames(makePoints(10))).toEqual([]);
   });
 
   it('lists only upgrades allowed in the format', () => {

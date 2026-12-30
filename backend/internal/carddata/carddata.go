@@ -357,7 +357,7 @@ func upgradeEntryToUpgrade(u upgradeEntry) (Upgrade, error) {
 		upgrade.Sides = append(upgrade.Sides, side.UpgradeSide)
 	}
 	for _, raw := range u.Restrictions {
-		group, err := parseRestriction(raw)
+		group, err := ParseRestriction(raw)
 		if err != nil {
 			return Upgrade{}, err
 		}
@@ -429,7 +429,8 @@ func decodeStrict(raw json.RawMessage, v any) error {
 	return dec.Decode(v)
 }
 
-func parseRestriction(raw json.RawMessage) (RestrictionGroup, error) {
+// ParseRestriction reads one restriction group in xwing-data2's format, rejecting unknown keys.
+func ParseRestriction(raw json.RawMessage) (RestrictionGroup, error) {
 	var r rawRestriction
 	if err := decodeStrict(raw, &r); err != nil {
 		return RestrictionGroup{}, fmt.Errorf("parsing restriction %s: %w", raw, err)

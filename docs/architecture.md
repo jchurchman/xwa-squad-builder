@@ -119,6 +119,7 @@ points_versions
 pilot_costs        (version_id, pilot_xws, cost, loadout, slots, formats)
 upgrade_costs      (version_id, upgrade_xws, faction, cost, formats)
 restricted_entries (version_id, faction, kind, ship_or_type, name, max_copies)
+upgrade_restrictions (version_id, upgrade_xws, restrictions)
 ```
 
 - **Labels** follow XWA's naming, e.g. `50P 2.1.1`. The effective date comes from the points
@@ -182,7 +183,7 @@ restricted_entries (version_id, faction, kind, ship_or_type, name, max_copies)
   `CARD_DATA_PATH`) only checks the points against the cards.
   - Pilots match cards by XWS ID. Upgrades match by name, because XWA's upgrade IDs sometimes
     name a different card (XWA's `r2d2` is the card data's `r2d2-crew`). Code:
-    `backend/internal/xwapoints/xwapoints.go:247`.
+    `backend/internal/xwapoints/xwapoints.go:331`.
     - The candidates are the cards with the upgrade's front-side name and front-side primary
       slot. With none, the candidate is the card with XWA's ID and that primary slot, since the
       card data names some two-sided cards after neither side (e.g. "Pivot Wing").
@@ -190,11 +191,11 @@ restricted_entries (version_id, faction, kind, ship_or_type, name, max_copies)
       then cards with the same faction restriction, then the card with XWA's ID. A step that
       would leave none is skipped. Still several, or none, fails the import.
     - Two XWA upgrades matching the same card also fail the import
-      (`backend/internal/xwapoints/xwapoints.go:203`).
+      (`backend/internal/xwapoints/xwapoints.go:281`).
   - The import logs every upgrade whose XWA ID differs from its card's, and every card upgrade XWA
     does not price (`backend/cmd/importcards/main.go:138`). An unpriced card gets a row legal in
     no format; a standard-loadout-only card XWA does not price gets no row and is not logged
-    (`backend/internal/xwapoints/xwapoints.go:219`). XWA's `Payload` slot is the card data's
+    (`backend/internal/xwapoints/xwapoints.go:306`). XWA's `Payload` slot is the card data's
     `Device`.
   - XWA's restricted list is read from the non-zero `restricted` counts on its pilots and
     upgrades (`backend/internal/xwapoints/xwapoints.go:154`), with XWA's names.
@@ -202,8 +203,20 @@ restricted_entries (version_id, faction, kind, ship_or_type, name, max_copies)
     - An upgrade's entry is `Generic`, since the upgrade's own faction restriction already limits
       who can take it. Its name and type are its front side's, with `Payload` as `Device`.
     - An entry whose name no card of its kind has fails the import
-      (`backend/internal/store/points.go:54`).
-  - Not imported yet: XWA's upgrade restrictions.
+      (`backend/internal/store/points.go:58`).
+  - XWA records a full `restrictions` array for 400 of its upgrades, in xwing-data2's format. The
+    importer compares each with its matched card's, ignoring the order of groups and of values
+    (`backend/internal/xwapoints/restrictions.go:38`), and stores the ones that differ, as the
+    whole replacement, in `upgrade_restrictions`. A replacement can have no groups. AMG versions
+    have none. The importer logs how many differ, how many it imported and which it skipped; for
+    the pinned release (bb6f2af, against cards 8dd49ab) that is 140, 120 and 3.
+    - `Restricted-N` keywords and sizes mirror the restricted list, so they are stripped
+      (`restrictions.go:93`), after checking that N is the upgrade's `restricted` count. A group
+      left with no conditions is dropped, and 17 upgrades match their card once stripped.
+    - An upgrade with a `pilotStat` or `shipStat` group (Angled Deflectors, Automated Target
+      Priority, Precision Ion Engines) is skipped and keeps the card's restrictions. Their values
+      are free text, and D8 has no typed rule for them.
+    - Any other key the card import does not recognize fails the import, as for cards.
 - Points tables are never dropped by the card import. Changing them needs a migration
   (`backend/internal/store/points_schema.sql`).
 
@@ -331,6 +344,9 @@ entry in the data:
     keywords, ship abilities, names in the squad, equipped slot types, arcs, Force side,
     solitary, the `limited` copy count by name across pilots and upgrades, and room for
     upgrades that occupy more than one slot. Code: `client/src/rules/upgradeRules.ts`.
+  - **XWA's replacements:** the client checks an upgrade against its points version's
+    restrictions when the version has its own, else the card's (`getUpgradeRestrictions`,
+    `client/src/rules/pointsRules.ts:41`). The Go evaluator will do the same.
   - Actions, arcs, and Force sides include what the ship's other equipped upgrades grant (their
     `grants`), but not what the upgrade being checked grants itself.
   - **Grants** are read from an upgrade's front side only

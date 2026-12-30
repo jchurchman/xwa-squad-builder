@@ -2,7 +2,13 @@ import { SLOT } from '@/constants';
 import type { Action, Pilot, RestrictionGroup, Upgrade } from '@/gen/xwa/cards/v1/cards_pb';
 import { isSlot } from '@/utils/isSlot';
 
-import { getLoadout, getLoadoutPoints, getUpgradeCost, isUpgradeLegal } from './pointsRules';
+import {
+  getLoadout,
+  getLoadoutPoints,
+  getUpgradeCost,
+  getUpgradeRestrictions,
+  isUpgradeLegal,
+} from './pointsRules';
 
 import type { Format } from '@/types/format';
 import type { PointsIndex } from '@/types/points';
@@ -433,7 +439,15 @@ function hasRoomForExtraSlots(upgrade: Upgrade, thisShip: SquadShip, slotId: Slo
   });
 }
 
-export function canEquipUpgrade(upgrade: Upgrade, context: SlotContext): boolean {
+/**
+ * Whether the upgrade's restrictions, its `limited` count and its extra slots allow it in the slot.
+ * `restrictions` are the points version's, from `getUpgradeRestrictions`, when it has its own.
+ */
+export function canEquipUpgrade(
+  upgrade: Upgrade,
+  context: SlotContext,
+  restrictions: RestrictionGroup[] = upgrade.restrictions
+): boolean {
   const squad = getSquadWithoutSlot(context);
   const thisShip = squad.find((squadShip) => squadShip.id === context.shipId);
   if (!thisShip) {
@@ -441,7 +455,7 @@ export function canEquipUpgrade(upgrade: Upgrade, context: SlotContext): boolean
   }
 
   return (
-    upgrade.restrictions.every((group) =>
+    restrictions.every((group) =>
       meetsRestrictionGroup(group, thisShip, squad, context, upgrade)
     ) &&
     isWithinNameLimit(upgrade, squad) &&
@@ -481,13 +495,14 @@ export function getUpgradeOptions(
         fitsSlotType(upgrade, slotType) &&
         isWithinLoadout(upgrade, context, points) &&
         fitsRestrictedList([upgrade.name], otherSlots, points, context.factionXws) &&
-        canEquipUpgrade(upgrade, context)
+        canEquipUpgrade(upgrade, context, getUpgradeRestrictions(points, upgrade))
     )
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
 function findDisallowedUpgrade(
   squad: SquadShip[],
+  points: PointsIndex,
   factionXws: string,
   format: Format
 ): EquippedSlot | undefined {
@@ -498,7 +513,7 @@ function findDisallowedUpgrade(
     for (const slot of getShipSlots(squadShip.slots).reverse()) {
       const upgrade = squadShip.upgrades[slot.id];
       const context = { factionXws, format, shipId: squadShip.id, slotId: slot.id, squad };
-      if (upgrade && !canEquipUpgrade(upgrade, context)) {
+      if (upgrade && !canEquipUpgrade(upgrade, context, getUpgradeRestrictions(points, upgrade))) {
         return { shipId: squadShip.id, slotId: slot.id };
       }
     }
@@ -541,7 +556,7 @@ export function getDisallowedUpgrades(
   const disallowed: EquippedSlot[] = [];
   let remaining = squad;
   for (;;) {
-    const found = findDisallowedUpgrade(remaining, factionXws, format);
+    const found = findDisallowedUpgrade(remaining, points, factionXws, format);
     if (!found) {
       return disallowed;
     }

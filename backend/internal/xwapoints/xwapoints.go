@@ -50,6 +50,9 @@ type Points struct {
 	Unpriced []string
 	// Restricted is XWA's restricted list, named as XWA names the cards.
 	Restricted []carddata.RestrictedEntry
+	// Restrictions are the upgrade restrictions that replace the cards'.
+	Restrictions     []carddata.UpgradeRestrictions
+	RestrictionStats RestrictionStats
 }
 
 // Rename pairs XWA's ID for an upgrade with the card data's.
@@ -83,15 +86,13 @@ type pilotEntry struct {
 
 // upgradeEntry is one upgrade in the upgrades file, which maps XWA's IDs to upgrades.
 type upgradeEntry struct {
-	Name         string   `json:"name"`
-	Cost         int      `json:"cost"`
-	Slots        []string `json:"slots"`
-	Standard     bool     `json:"standard"`
-	Extended     bool     `json:"extended"`
-	Epic         bool     `json:"epic"`
-	Restrictions []struct {
-		Factions []string `json:"factions"`
-	} `json:"restrictions"`
+	Name         string            `json:"name"`
+	Cost         int               `json:"cost"`
+	Slots        []string          `json:"slots"`
+	Standard     bool              `json:"standard"`
+	Extended     bool              `json:"extended"`
+	Epic         bool              `json:"epic"`
+	Restrictions []json.RawMessage `json:"restrictions"`
 	// Restricted is the most copies a list may hold, or 0 for no limit.
 	Restricted int `json:"restricted"`
 }
@@ -283,6 +284,13 @@ func loadUpgradeCosts(fsys fs.FS, path string, cards []carddata.Upgrade, points 
 		if card.XWS != xwaID {
 			points.Renamed = append(points.Renamed, Rename{XWAID: xwaID, CardXWS: card.XWS})
 		}
+		override, err := upgradeRestrictions(xwaID, u, card, &points.RestrictionStats)
+		if err != nil {
+			return err
+		}
+		if override != nil {
+			points.Restrictions = append(points.Restrictions, *override)
+		}
 		cost := u.Cost
 		points.Upgrades = append(points.Upgrades, carddata.UpgradeCost{
 			UpgradeXWS: card.XWS,
@@ -373,7 +381,11 @@ func narrow(candidates []carddata.Upgrade, keep func(carddata.Upgrade) bool) []c
 
 func upgradeEntryFactions(u upgradeEntry) []string {
 	var factions []string
-	for _, r := range u.Restrictions {
+	for _, raw := range u.Restrictions {
+		var r struct {
+			Factions []string `json:"factions"`
+		}
+		_ = json.Unmarshal(raw, &r)
 		factions = append(factions, r.Factions...)
 	}
 	slices.Sort(factions)
