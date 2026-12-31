@@ -74,7 +74,11 @@ function listStateToSquad(
   });
 }
 
-/** The current faction's squad resolved to cards, plus every upgrade card and the points version. */
+/**
+ * The current faction's squad resolved to cards, plus every upgrade card and the points version.
+ * `isFetching` is true while the faction's ships load, when `squad` may still hold the previous
+ * faction's list and ships.
+ */
 export function useSquad() {
   const { faction, format } = useTypedParams();
   const ships = useFactionShips();
@@ -90,6 +94,7 @@ export function useSquad() {
   return {
     factionXws: FACTION_XWS[faction],
     format,
+    isFetching: ships.isFetching,
     isLoading: ships.isLoading || upgradesQuery.isLoading || pointsQuery.isLoading,
     points,
     squad,
