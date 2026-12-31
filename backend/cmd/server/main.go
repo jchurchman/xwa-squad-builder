@@ -61,15 +61,7 @@ func main() {
 	mux := http.NewServeMux()
 	mux.Handle(apiPrefix+"/", http.StripPrefix(apiPrefix, rpcMux))
 
-	clientDir := os.Getenv("CLIENT_DIR")
-	if clientDir == "" {
-		clientDir = defaultClientDir
-	}
-	if _, err := os.Stat(filepath.Join(clientDir, "index.html")); err == nil {
-		mux.Handle("/", spa.Handler(clientDir))
-	} else {
-		log.Printf("no built client in %s: serving the API only (run `make build`)", clientDir)
-	}
+	mountClient(mux)
 
 	srv := &http.Server{
 		Addr:              ":" + port,
@@ -78,4 +70,22 @@ func main() {
 	}
 	log.Printf("listening on %s", srv.Addr)
 	log.Fatal(srv.ListenAndServe())
+}
+
+// mountClient serves the built client at /. CLIENT_DIR must hold a build when set; the default
+// location may be missing (as in `make dev`), which leaves the server API-only.
+func mountClient(mux *http.ServeMux) {
+	dir := os.Getenv("CLIENT_DIR")
+	explicit := dir != ""
+	if !explicit {
+		dir = defaultClientDir
+	}
+	if _, err := os.Stat(filepath.Join(dir, "index.html")); err != nil {
+		if explicit {
+			log.Fatalf("CLIENT_DIR %s has no index.html", dir)
+		}
+		log.Printf("no built client in %s: serving the API only (run `make build`)", dir)
+		return
+	}
+	mux.Handle("/", spa.Handler(dir))
 }
