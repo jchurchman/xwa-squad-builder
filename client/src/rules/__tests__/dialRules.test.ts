@@ -40,9 +40,10 @@ describe('getDialGrid', () => {
     expect(getDialGrid([])).toEqual({ bearings: [], rows: [], speeds: [] });
   });
 
-  it('rejects a code it does not know', () => {
-    expect(() => getDialGrid(['1QW'])).toThrow('1QW');
-    expect(() => getDialGrid(['1FX'])).toThrow('1FX');
-    expect(() => getDialGrid(['F'])).toThrow('F');
+  it('leaves out a code it does not know', () => {
+    const grid = getDialGrid(['1QW', '1FX', 'F', '2FW']);
+
+    expect(grid.speeds).toEqual([2]);
+    expect(grid.bearings).toEqual(['F']);
   });
 });

@@ -73,10 +73,10 @@ function isDifficulty(code: string): code is keyof typeof DIFFICULTY {
   return code in DIFFICULTY;
 }
 
-function parseManeuver(code: string): Maneuver {
+function parseManeuver(code: string): Maneuver | undefined {
   const [, speed = '', bearing = '', difficulty = ''] = MANEUVER_CODE.exec(code) ?? [];
   if (!isBearing(bearing) || !isDifficulty(difficulty)) {
-    throw new Error(`Unknown dial maneuver "${code}"`);
+    return undefined;
   }
   return {
     bearing,
@@ -86,9 +86,12 @@ function parseManeuver(code: string): Maneuver {
   };
 }
 
-/** Turns a ship's dial, e.g. `["1TW", "2BB"]` (speed, bearing, difficulty), into a grid. */
+/**
+ * Turns a ship's dial, e.g. `["1TW", "2BB"]` (speed, bearing, difficulty), into a grid. A code it
+ * doesn't know is left out, so new data can't break rendering.
+ */
 export function getDialGrid(dial: readonly string[]): DialGrid {
-  const maneuvers = dial.map(parseManeuver);
+  const maneuvers = dial.map(parseManeuver).filter((maneuver) => maneuver !== undefined);
   const speeds = [...new Set(maneuvers.map((maneuver) => maneuver.speed))].sort((a, b) => b - a);
   const bearings = BEARING_ORDER.filter((bearing) =>
     maneuvers.some((maneuver) => maneuver.bearing === bearing)
