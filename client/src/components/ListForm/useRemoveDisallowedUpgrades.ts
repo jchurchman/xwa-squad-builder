@@ -2,16 +2,17 @@ import { useEffect, useMemo } from 'react';
 
 import { useAppDispatch } from '@/hooks/state';
 import { useSquad } from '@/hooks/useSquad';
-import { getDisallowedUpgrades } from '@/rules/upgradeRules';
 import { removeUpgrades } from '@/state/slices/listSlice';
+
+import { getUpgradesToRemove } from './getUpgradesToRemove';
 
 export function useRemoveDisallowedUpgrades() {
   const dispatch = useAppDispatch();
-  const { factionXws, format, isLoading, points, squad } = useSquad();
+  const { factionXws, format, isFetching, isLoading, points, squad } = useSquad();
 
   const disallowed = useMemo(
-    () => (isLoading ? [] : getDisallowedUpgrades(squad, points, factionXws, format)),
-    [factionXws, format, isLoading, points, squad]
+    () => getUpgradesToRemove({ factionXws, format, isFetching, isLoading, points, squad }),
+    [factionXws, format, isFetching, isLoading, points, squad]
   );
 
   useEffect(() => {
