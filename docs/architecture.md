@@ -183,7 +183,7 @@ upgrade_restrictions (version_id, upgrade_xws, restrictions)
   `CARD_DATA_PATH`) only checks the points against the cards.
   - Pilots match cards by XWS ID. Upgrades match by name, because XWA's upgrade IDs sometimes
     name a different card (XWA's `r2d2` is the card data's `r2d2-crew`). Code:
-    `backend/internal/xwapoints/xwapoints.go:331`.
+    `backend/internal/xwapoints/xwapoints.go:329`.
     - The candidates are the cards with the upgrade's front-side name and front-side primary
       slot. With none, the candidate is the card with XWA's ID and that primary slot, since the
       card data names some two-sided cards after neither side (e.g. "Pivot Wing").
@@ -195,7 +195,7 @@ upgrade_restrictions (version_id, upgrade_xws, restrictions)
   - The import logs every upgrade whose XWA ID differs from its card's, and every card upgrade XWA
     does not price (`backend/cmd/importcards/main.go:138`). An unpriced card gets a row legal in
     no format; a standard-loadout-only card XWA does not price gets no row and is not logged
-    (`backend/internal/xwapoints/xwapoints.go:306`). XWA's `Payload` slot is the card data's
+    (`backend/internal/xwapoints/xwapoints.go:304`). XWA's `Payload` slot is the card data's
     `Device`.
   - XWA's restricted list is read from the non-zero `restricted` counts on its pilots and
     upgrades (`backend/internal/xwapoints/xwapoints.go:154`), with XWA's names.
@@ -204,18 +204,21 @@ upgrade_restrictions (version_id, upgrade_xws, restrictions)
       who can take it. Its name and type are its front side's, with `Payload` as `Device`.
     - An entry whose name no card of its kind has fails the import
       (`backend/internal/store/points.go:58`).
-  - XWA records a full `restrictions` array for 400 of its upgrades, in xwing-data2's format. The
-    importer compares each with its matched card's, ignoring the order of groups and of values
-    (`backend/internal/xwapoints/restrictions.go:38`), and stores the ones that differ, as the
-    whole replacement, in `upgrade_restrictions`. A replacement can have no groups. AMG versions
-    have none. The importer logs how many differ, how many it imported and which it skipped; for
-    the pinned release (bb6f2af, against cards 8dd49ab) that is 140, 120 and 3.
+  - XWA gives each of its upgrades a `restrictions` array, in xwing-data2's format; it is empty
+    for an upgrade with none. The importer stores all of them in `upgrade_restrictions`, including
+    those that match the card's (`backend/internal/xwapoints/restrictions.go:40`), so a later card
+    import cannot change a version's rules. AMG versions have none.
+    - An upgrade with no array fails the import, since that does not say whether it is
+      unrestricted.
+    - The importer compares each with its matched card's, ignoring the order of groups and of
+      values. It logs how many differ, how many change the rules and which it skipped; for the
+      pinned release (bb6f2af, against cards 8dd49ab) that is 140, 120 and 3.
     - `Restricted-N` keywords and sizes mirror the restricted list, so they are stripped
-      (`restrictions.go:93`), after checking that N is the upgrade's `restricted` count. A group
+      (`restrictions.go:98`), after checking that N is the upgrade's `restricted` count. A group
       left with no conditions is dropped, and 17 upgrades match their card once stripped.
     - An upgrade with a `pilotStat` or `shipStat` group (Angled Deflectors, Automated Target
-      Priority, Precision Ion Engines) is skipped and keeps the card's restrictions. Their values
-      are free text, and D8 has no typed rule for them.
+      Priority, Precision Ion Engines) is skipped: the version records the card's restrictions as
+      they are at import. The stat values are free text, and D8 has no typed rule for them.
     - Any other key the card import does not recognize fails the import, as for cards.
 - Points tables are never dropped by the card import. Changing them needs a migration
   (`backend/internal/store/points_schema.sql`).

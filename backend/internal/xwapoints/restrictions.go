@@ -25,35 +25,36 @@ type RestrictionStats struct {
 	// Differing counts the upgrades whose restrictions as XWA records them differ from the
 	// card's, ignoring the order of groups and of values.
 	Differing int
-	// Imported counts those that replace the card's restrictions. It is lower than Differing by
-	// the skipped upgrades and by those that match the card once Restricted-N tags are stripped.
-	Imported int
-	// Skipped lists the XWS IDs of upgrades with stat restrictions, which keep the card's.
+	// Changed counts those whose recorded restrictions differ from the card's. It is lower than
+	// Differing by the skipped upgrades and by those that match the card once Restricted-N tags
+	// are stripped.
+	Changed int
+	// Skipped lists the XWS IDs of upgrades with stat restrictions, recorded with the card's.
 	Skipped []string
 }
 
-// upgradeRestrictions compares an XWA upgrade's restrictions with its card's, and returns the
-// ones that replace the card's. Restricted-N tags are stripped after checking that the upgrade is
-// on the restricted list with that count. An upgrade with a stat restriction is skipped.
-func upgradeRestrictions(xwaID string, u upgradeEntry, card carddata.Upgrade, stats *RestrictionStats) (*carddata.UpgradeRestrictions, error) {
+// upgradeRestrictions returns the restrictions to record for an XWA upgrade, even when they match
+// its card's, so that a later card import cannot change them. Restricted-N tags are stripped after
+// checking that the upgrade is on the restricted list with that count. An upgrade with a stat
+// restriction gets its card's restrictions.
+func upgradeRestrictions(xwaID string, u upgradeEntry, card carddata.Upgrade, stats *RestrictionStats) (carddata.UpgradeRestrictions, error) {
 	groups, hasStat, err := parseXWARestrictions(xwaID, u)
 	if err != nil {
-		return nil, err
+		return carddata.UpgradeRestrictions{}, err
 	}
 	if hasStat {
 		stats.Differing++
 		stats.Skipped = append(stats.Skipped, card.XWS)
-		return nil, nil
+		return carddata.UpgradeRestrictions{UpgradeXWS: card.XWS, Groups: card.Restrictions}, nil
 	}
 	if !sameGroups(groups, card.Restrictions) {
 		stats.Differing++
 	}
 	groups = stripRestrictedTags(groups)
-	if sameGroups(groups, card.Restrictions) {
-		return nil, nil
+	if !sameGroups(groups, card.Restrictions) {
+		stats.Changed++
 	}
-	stats.Imported++
-	return &carddata.UpgradeRestrictions{UpgradeXWS: card.XWS, Groups: groups}, nil
+	return carddata.UpgradeRestrictions{UpgradeXWS: card.XWS, Groups: groups}, nil
 }
 
 // parseXWARestrictions reads an upgrade's restrictions, leaving out groups with stat keys and

@@ -50,7 +50,7 @@ type Points struct {
 	Unpriced []string
 	// Restricted is XWA's restricted list, named as XWA names the cards.
 	Restricted []carddata.RestrictedEntry
-	// Restrictions are the upgrade restrictions that replace the cards'.
+	// Restrictions are the restrictions of every upgrade XWA prices. They replace the cards'.
 	Restrictions     []carddata.UpgradeRestrictions
 	RestrictionStats RestrictionStats
 }
@@ -284,13 +284,11 @@ func loadUpgradeCosts(fsys fs.FS, path string, cards []carddata.Upgrade, points 
 		if card.XWS != xwaID {
 			points.Renamed = append(points.Renamed, Rename{XWAID: xwaID, CardXWS: card.XWS})
 		}
-		override, err := upgradeRestrictions(xwaID, u, card, &points.RestrictionStats)
+		restrictions, err := upgradeRestrictions(xwaID, u, card, &points.RestrictionStats)
 		if err != nil {
 			return err
 		}
-		if override != nil {
-			points.Restrictions = append(points.Restrictions, *override)
-		}
+		points.Restrictions = append(points.Restrictions, restrictions)
 		cost := u.Cost
 		points.Upgrades = append(points.Upgrades, carddata.UpgradeCost{
 			UpgradeXWS: card.XWS,
