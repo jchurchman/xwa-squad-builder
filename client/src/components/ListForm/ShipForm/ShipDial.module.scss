@@ -1,0 +1,33 @@
+@use '../../../variables' as *;
+
+.ship-dial {
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.ship-dial-speed {
+  padding-right: 4px;
+  color: $dark-grey;
+  font-weight: normal;
+}
+
+.ship-dial-cell {
+  width: 22px;
+  text-align: center;
+}
+
+.blue {
+  color: $bright-blue;
+}
+
+.white {
+  color: $light-grey;
+}
+
+.red {
+  color: $red;
+}
+
+.purple {
+  color: #7b2d8e;
+}
