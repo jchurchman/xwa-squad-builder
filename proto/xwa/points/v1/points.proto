@@ -74,7 +74,7 @@ message RestrictedEntry {
   int32 max_copies = 5;
 }
 
-// XWA's restrictions for an upgrade that differ from its card's. They replace the card's
+// XWA's restrictions for an upgrade, sent even when they match its card's. They replace the card's
 // restrictions, including when there are no groups.
 message UpgradeRestrictions {
   string upgrade_xws = 1;

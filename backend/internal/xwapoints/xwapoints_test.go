@@ -135,8 +135,15 @@ func TestLoad(t *testing.T) {
 			{UpgradeXWS: "bobafett-gunner", Groups: []carddata.RestrictionGroup{
 				{Factions: []string{"separatistalliance", "scumandvillainy"}},
 			}},
+			{UpgradeXWS: "bobafett", Groups: scum()},
+			{UpgradeXWS: "landocalrissian-crew", Groups: scum()},
+			{UpgradeXWS: "landocalrissian", Groups: rebels()},
+			{UpgradeXWS: "maul", Groups: scum()},
+			{UpgradeXWS: "maul-crew", Groups: scum()},
+			{UpgradeXWS: "pivotwing"},
+			{UpgradeXWS: "proximitymines"},
 		},
-		RestrictionStats: RestrictionStats{Differing: 1, Imported: 1},
+		RestrictionStats: RestrictionStats{Differing: 1, Changed: 1},
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("Load =\n%+v\nwant\n%+v", got, want)
@@ -161,8 +168,8 @@ func TestLoadRejectsUpgradesItCannotMatch(t *testing.T) {
 		},
 		{
 			name: "two entries for one card",
-			upgrades: `{"a": {"name": "Delta-7B", "slots": ["Configuration"]},
-				"b": {"name": "Delta-7B", "slots": ["Configuration"]}}`,
+			upgrades: `{"a": {"name": "Delta-7B", "slots": ["Configuration"], "restrictions": []},
+				"b": {"name": "Delta-7B", "slots": ["Configuration"], "restrictions": []}}`,
 			wantErr: `both match card "delta7b"`,
 		},
 	}
@@ -255,8 +262,10 @@ func TestLoadUpgradeRestrictions(t *testing.T) {
 		{XWS: "l4er5", Name: "L4ER5", Slots: []string{"Crew"}, Restrictions: []carddata.RestrictionGroup{
 			{Factions: []string{"scumandvillainy"}, Sizes: []string{"Small", "Medium"}},
 		}},
-		{XWS: "angleddeflectors", Name: "Angled Deflectors", Slots: []string{"Modification"}},
-		{XWS: "stealthdevice", Name: "Stealth Device", Slots: []string{"Modification"}},
+		{XWS: "angleddeflectors", Name: "Angled Deflectors", Slots: []string{"Modification"}, Restrictions: []carddata.RestrictionGroup{
+			{Sizes: []string{"Small", "Medium"}},
+		}},
+		{XWS: "stealthdevice", Name: "Stealth Device", Slots: []string{"Modification"}, Restrictions: []carddata.RestrictionGroup{{Sizes: []string{"Small"}}}},
 		{XWS: "swarm", Name: "Swarm", Slots: []string{"Talent"}, Restrictions: []carddata.RestrictionGroup{
 			{Factions: []string{"rebelalliance", "scumandvillainy"}}, {Sizes: []string{"Small"}},
 		}},
@@ -284,9 +293,15 @@ func TestLoadUpgradeRestrictions(t *testing.T) {
 	}
 
 	want := []carddata.UpgradeRestrictions{
+		{UpgradeXWS: "angleddeflectors", Groups: []carddata.RestrictionGroup{{Sizes: []string{"Small", "Medium"}}}},
 		{UpgradeXWS: "juke", Groups: []carddata.RestrictionGroup{{Sizes: []string{"Medium", "Small"}}}},
 		{UpgradeXWS: "l4er5", Groups: []carddata.RestrictionGroup{
 			{Sizes: []string{"Medium", "Small"}}, {Factions: []string{"scumandvillainy"}},
+		}},
+		{UpgradeXWS: "sense"},
+		{UpgradeXWS: "stealthdevice"},
+		{UpgradeXWS: "swarm", Groups: []carddata.RestrictionGroup{
+			{Sizes: []string{"Small"}}, {Factions: []string{"scumandvillainy", "rebelalliance"}},
 		}},
 		{UpgradeXWS: "yoda", Groups: []carddata.RestrictionGroup{
 			{Factions: []string{"galacticrepublic"}}, {Sizes: []string{"Medium"}},
@@ -296,8 +311,8 @@ func TestLoadUpgradeRestrictions(t *testing.T) {
 		t.Errorf("Restrictions = %+v, want %+v", got.Restrictions, want)
 	}
 	// Sense matches its card once its tag is stripped, and swarm differs from its card only in the
-	// order of its groups and values, so neither is imported.
-	wantStats := RestrictionStats{Differing: 5, Imported: 3, Skipped: []string{"angleddeflectors"}}
+	// order of its groups and values, so neither counts as changed.
+	wantStats := RestrictionStats{Differing: 6, Changed: 4, Skipped: []string{"angleddeflectors"}}
 	if !reflect.DeepEqual(got.RestrictionStats, wantStats) {
 		t.Errorf("RestrictionStats = %+v, want %+v", got.RestrictionStats, wantStats)
 	}
@@ -310,5 +325,48 @@ func TestLoadRejectsRestrictedTagWithoutMatchingCount(t *testing.T) {
 
 	if _, err := Load(testFS(upgrades), cards); err == nil || !strings.Contains(err.Error(), `"Restricted-1" but restricted count 2`) {
 		t.Errorf("Load error = %v, want one naming the mismatched tag", err)
+	}
+}
+
+func TestLoadTellsMissingRestrictionsFromEmpty(t *testing.T) {
+	cards := []carddata.Upgrade{{XWS: "maul", Name: "Maul", Slots: []string{"Crew"}, Restrictions: scum()}}
+
+	got, err := Load(testFS(`{"maul": {"name": "Maul", "slots": ["Crew"], "restrictions": []}}`), cards)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := []carddata.UpgradeRestrictions{{UpgradeXWS: "maul"}}; !reflect.DeepEqual(got.Restrictions, want) {
+		t.Errorf("empty list: Restrictions = %+v, want %+v", got.Restrictions, want)
+	}
+
+	for name, upgrades := range map[string]string{
+		"missing": `{"maul": {"name": "Maul", "slots": ["Crew"]}}`,
+		"null":    `{"maul": {"name": "Maul", "slots": ["Crew"], "restrictions": null}}`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			_, err := Load(testFS(upgrades), cards)
+			if err == nil || !strings.Contains(err.Error(), `upgrade "maul" has no restrictions list`) {
+				t.Errorf("Load error = %v, want one naming the upgrade without restrictions", err)
+			}
+		})
+	}
+}
+
+// TestPinnedReleaseListsRestrictions checks that no upgrade in the pinned release fails the import
+// for lacking a restrictions list.
+func TestPinnedReleaseListsRestrictions(t *testing.T) {
+	fsys := os.DirFS(pinnedRelease)
+	_, rev, err := currentRevision(fsys)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var entries map[string]upgradeEntry
+	if err := readJSON(fsys, rev.Files[upgradesFile], &entries); err != nil {
+		t.Fatal(err)
+	}
+	for xwaID, u := range entries {
+		if _, _, err := parseXWARestrictions(xwaID, u); err != nil {
+			t.Error(err)
+		}
 	}
 }

@@ -244,7 +244,7 @@ export const RestrictedEntrySchema: GenMessage<RestrictedEntry> = /*@__PURE__*/
   messageDesc(file_xwa_points_v1_points, 5);
 
 /**
- * XWA's restrictions for an upgrade that differ from its card's. They replace the card's
+ * XWA's restrictions for an upgrade, sent even when they match its card's. They replace the card's
  * restrictions, including when there are no groups.
  *
  * @generated from message xwa.points.v1.UpgradeRestrictions

@@ -144,10 +144,10 @@ func logXWAMatches(xwa *xwapoints.Points) {
 	}
 	stats := xwa.RestrictionStats
 	for _, xws := range stats.Skipped {
-		log.Printf("XWA restricts upgrade %q by stats; it keeps the card's restrictions", xws)
+		log.Printf("XWA restricts upgrade %q by stats; recording the card's restrictions", xws)
 	}
-	log.Printf("XWA restrictions differ from the cards' for %d upgrades; %d replace them, %d are skipped",
-		stats.Differing, stats.Imported, len(stats.Skipped))
+	log.Printf("XWA restrictions differ from the cards' for %d of %d upgrades; %d change the rules, %d are skipped",
+		stats.Differing, len(xwa.Restrictions), stats.Changed, len(stats.Skipped))
 }
 
 func importAMGPoints(ctx context.Context, st *store.Store, points carddata.AMGPoints, pin carddata.Pin) error {
