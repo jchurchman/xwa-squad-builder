@@ -7,13 +7,14 @@ import { usePointsVersion } from '@/hooks/usePointsVersion';
 import { useUpgrades } from '@/hooks/useUpgrades';
 import { selectShipOrderIds } from '@/state/selectors/list';
 import { addShip } from '@/state/slices/listSlice';
-import { COPY_LIST_TEXT } from '@/strings/listText';
+import { COPY_LIST_TEXT, COPY_XWS, DOWNLOAD_XWS } from '@/strings/listText';
 import { droppedCardsLabel, UNREADABLE_LIST_LABEL } from '@/strings/listUrl';
 import { listPointsLabel } from '@/strings/points';
 
 import { FormatSelect } from './FormatSelect';
 import { ShipForm } from './ShipForm/ShipForm';
 import { useCopyListText } from './useCopyListText';
+import { useExportXws } from './useExportXws';
 import { useListPoints } from './useListPoints';
 import { useListUrl } from './useListUrl';
 import { useRemoveDisallowedUpgrades } from './useRemoveDisallowedUpgrades';
@@ -30,6 +31,7 @@ export function ListForm() {
   const { problems: urlProblems, startNewList } = useListUrl();
   useRemoveDisallowedUpgrades();
   const { canCopy, contextHolder, copyListText } = useCopyListText();
+  const exportXws = useExportXws();
 
   return (
     <>
@@ -47,6 +49,13 @@ export function ListForm() {
       {contextHolder}
       <Button disabled={!canCopy} onClick={() => void copyListText()}>
         {COPY_LIST_TEXT}
+      </Button>
+      {exportXws.contextHolder}
+      <Button disabled={!exportXws.canExport} onClick={() => void exportXws.copyXws()}>
+        {COPY_XWS}
+      </Button>
+      <Button disabled={!exportXws.canExport} onClick={exportXws.downloadXws}>
+        {DOWNLOAD_XWS}
       </Button>
       <FormatSelect />
       {listPoints.max > 0 && <div>{listPointsLabel(listPoints.total, listPoints.max)}</div>}

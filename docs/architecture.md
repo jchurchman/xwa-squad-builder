@@ -316,6 +316,14 @@ Login uses Discord OAuth. Roles are cumulative; each includes everything above i
   (e.g. "now 4 points over").
 - **XWS export** is available to everyone, including testers building against the testing
   version, so lists can be loaded into Tabletop Simulator's X-Wing mod.
+  ([listXws.ts](../client/src/components/ListForm/listXws.ts)); the player can copy it or download
+  it as a file.
+  - Each upgrade is keyed by its own first slot, not the pilot slot it sits in, spelled as the XWS
+    README and YASB do (`force-power`, `tactical-relay`, though the spec's `schema.json` allows no
+    hyphen). Standard loadout pilots have no `upgrades`. Each pilot has `ship` as well as `id`, as
+    YASB writes it, and `version` is `2.0.0`.
+  - A pilot's `points` is its cost plus its upgrades' costs, and the list's `points` is their sum.
+    This differs from the list total shown in the app, which counts pilot costs only.
 - **Plain-text copy**, like YASB's simple copy, is also available to everyone
   ([listText.ts](../client/src/components/ListForm/listText.ts)): the faction and format, one line
   per ship (pilot and cost, then each upgrade and its cost in slot display order), then
