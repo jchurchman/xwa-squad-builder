@@ -142,15 +142,12 @@ export function fitUpgradesToGrantedSlots(
   pilotSlots: Slot[],
   upgrades: Record<SlotId, Upgrade>
 ): { slots: Slot[]; upgrades: Record<SlotId, Upgrade> } {
-  let kept = upgrades;
-  for (;;) {
-    const slots = getSlotTypesWithGrants(pilotSlots, Object.values(kept));
-    const fitted = getUpgradesInSlots(slots, kept);
-    if (Object.keys(fitted).length === Object.keys(kept).length) {
-      return { slots, upgrades: kept };
-    }
-    kept = fitted;
+  const slots = getSlotTypesWithGrants(pilotSlots, Object.values(upgrades));
+  const fitted = getUpgradesInSlots(slots, upgrades);
+  if (Object.keys(fitted).length === Object.keys(upgrades).length) {
+    return { slots, upgrades };
   }
+  return fitUpgradesToGrantedSlots(pilotSlots, fitted);
 }
 
 /**
@@ -553,17 +550,16 @@ export function getDisallowedUpgrades(
   factionXws: string,
   format: Format
 ): EquippedSlot[] {
-  const disallowed: EquippedSlot[] = [];
-  let remaining = squad;
-  for (;;) {
-    const found = findDisallowedUpgrade(remaining, points, factionXws, format);
-    if (!found) {
-      return disallowed;
-    }
-    const next = withoutUpgrade(remaining, found, points);
-    disallowed.push(found, ...getDroppedUpgrades(remaining, next, found));
-    remaining = next;
+  const found = findDisallowedUpgrade(squad, points, factionXws, format);
+  if (!found) {
+    return [];
   }
+  const next = withoutUpgrade(squad, found, points);
+  return [
+    found,
+    ...getDroppedUpgrades(squad, next, found),
+    ...getDisallowedUpgrades(next, points, factionXws, format),
+  ];
 }
 
 function getDroppedUpgrades(
