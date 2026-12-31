@@ -57,8 +57,12 @@ func upgradeRestrictions(xwaID string, u upgradeEntry, card carddata.Upgrade, st
 }
 
 // parseXWARestrictions reads an upgrade's restrictions, leaving out groups with stat keys and
-// reporting that it saw them.
+// reporting that it saw them. A missing list is an error, since it does not say whether the
+// upgrade is unrestricted, as an empty list does.
 func parseXWARestrictions(xwaID string, u upgradeEntry) ([]carddata.RestrictionGroup, bool, error) {
+	if u.Restrictions == nil {
+		return nil, false, fmt.Errorf("upgrade %q has no restrictions list", xwaID)
+	}
 	var groups []carddata.RestrictionGroup
 	var hasStat bool
 	for _, raw := range u.Restrictions {
