@@ -7,6 +7,7 @@ import { loadoutLabel } from '@/strings/points';
 
 import { CardText } from './CardText';
 import { SearchableSelect } from './SearchableSelect';
+import { ShipDial } from './ShipDial';
 import { ShipUpgradesForm } from './ShipUpgradesForm';
 import { useShipForm } from './useShipForm';
 
@@ -17,7 +18,7 @@ type ShipFormProps = {
 };
 
 export function ShipForm({ shipId }: ShipFormProps) {
-  const { loadout, pilot, platform } = useShipForm({ shipId });
+  const { dial, loadout, pilot, platform } = useShipForm({ shipId });
 
   const dispatch = useAppDispatch();
 
@@ -49,6 +50,7 @@ export function ShipForm({ shipId }: ShipFormProps) {
             value={pilot.selected}
           />
         )}
+        {dial && <ShipDial grid={dial} />}
         <CardText paragraphs={pilot.text} />
       </div>
       {loadout && <div>{loadoutLabel(loadout.used, loadout.max)}</div>}

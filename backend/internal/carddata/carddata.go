@@ -27,6 +27,9 @@ type Ship struct {
 	Actions []Action
 	// Arcs the ship has a primary attack in.
 	Arcs []string
+	// Dial lists the base maneuvers as speed, bearing code and difficulty code, e.g. "1TW".
+	// Empty if the ship has none.
+	Dial []string
 }
 
 // Pilot is a pilot card. Each pilot belongs to exactly one ship and one faction.
@@ -134,6 +137,7 @@ type shipFile struct {
 	Name    string   `json:"name"`
 	Size    string   `json:"size"`
 	Actions []Action `json:"actions"`
+	Dial    []string `json:"dial"`
 	Stats   []struct {
 		Type string `json:"type"`
 		Arc  string `json:"arc"`
@@ -274,7 +278,7 @@ func loadShipsAndPilots(fsys fs.FS, m manifest) ([]Ship, []Pilot, error) {
 }
 
 func shipFileToShip(sf shipFile) Ship {
-	ship := Ship{XWS: sf.XWS, Name: sf.Name, Size: sf.Size, Actions: sf.Actions}
+	ship := Ship{XWS: sf.XWS, Name: sf.Name, Size: sf.Size, Actions: sf.Actions, Dial: sf.Dial}
 	for _, stat := range sf.Stats {
 		if stat.Type == attackStat {
 			ship.Arcs = append(ship.Arcs, stat.Arc)

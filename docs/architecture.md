@@ -87,6 +87,9 @@ card change needs extra submodule steps that are easy to forget.
     sides each starting with their title
     ([cardParagraphs.ts](../client/src/components/ListForm/ShipForm/cardParagraphs.ts)). Markers
     such as `[Focus]` are shown as written; icons come later.
+  - The import also keeps each ship's `dial`, its base maneuvers as printed (speed, bearing and
+    difficulty codes, e.g. `1TW`). The client shows it as a grid once a pilot is chosen
+    ([dialRules.ts](../client/src/rules/dialRules.ts)). Cards that change the dial are not applied.
 - Every page carries an attribution footer, matching the one on xwing.life:
 
   > A volunteer, not-for-profit fan community. Not affiliated with Lucasfilm, Disney, Atomic

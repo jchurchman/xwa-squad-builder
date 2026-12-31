@@ -199,7 +199,9 @@ type Ship struct {
 	Size    string    `protobuf:"bytes,4,opt,name=size,proto3" json:"size,omitempty"`
 	Actions []*Action `protobuf:"bytes,5,rep,name=actions,proto3" json:"actions,omitempty"`
 	// Arcs the ship has a primary attack in, e.g. "Front Arc", "Rear Arc".
-	Arcs          []string `protobuf:"bytes,6,rep,name=arcs,proto3" json:"arcs,omitempty"`
+	Arcs []string `protobuf:"bytes,6,rep,name=arcs,proto3" json:"arcs,omitempty"`
+	// Base maneuvers as printed: speed, bearing code, difficulty code, e.g. "1TW". Empty if none.
+	Dial          []string `protobuf:"bytes,7,rep,name=dial,proto3" json:"dial,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -272,6 +274,13 @@ func (x *Ship) GetActions() []*Action {
 func (x *Ship) GetArcs() []string {
 	if x != nil {
 		return x.Arcs
+	}
+	return nil
+}
+
+func (x *Ship) GetDial() []string {
+	if x != nil {
+		return x.Dial
 	}
 	return nil
 }
@@ -999,14 +1008,15 @@ const file_xwa_cards_v1_cards_proto_rawDesc = "" +
 	"\x05ships\x18\x01 \x03(\v2\x12.xwa.cards.v1.ShipR\x05ships\"\x15\n" +
 	"\x13ListUpgradesRequest\"I\n" +
 	"\x14ListUpgradesResponse\x121\n" +
-	"\bupgrades\x18\x01 \x03(\v2\x15.xwa.cards.v1.UpgradeR\bupgrades\"\xb1\x01\n" +
+	"\bupgrades\x18\x01 \x03(\v2\x15.xwa.cards.v1.UpgradeR\bupgrades\"\xc5\x01\n" +
 	"\x04Ship\x12\x10\n" +
 	"\x03xws\x18\x01 \x01(\tR\x03xws\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12+\n" +
 	"\x06pilots\x18\x03 \x03(\v2\x13.xwa.cards.v1.PilotR\x06pilots\x12\x12\n" +
 	"\x04size\x18\x04 \x01(\tR\x04size\x12.\n" +
 	"\aactions\x18\x05 \x03(\v2\x14.xwa.cards.v1.ActionR\aactions\x12\x12\n" +
-	"\x04arcs\x18\x06 \x03(\tR\x04arcs\"\x9b\x03\n" +
+	"\x04arcs\x18\x06 \x03(\tR\x04arcs\x12\x12\n" +
+	"\x04dial\x18\a \x03(\tR\x04dial\"\x9b\x03\n" +
 	"\x05Pilot\x12\x10\n" +
 	"\x03xws\x18\x01 \x01(\tR\x03xws\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1e\n" +

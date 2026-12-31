@@ -60,8 +60,9 @@ func (s *Store) ReplaceCards(ctx context.Context, cards *carddata.Cards) error {
 
 	for _, ship := range cards.Ships {
 		if _, err := tx.ExecContext(ctx,
-			"INSERT INTO ships (xws, name, size, actions, arcs) VALUES (?, ?, ?, ?, ?)",
+			"INSERT INTO ships (xws, name, size, actions, arcs, dial) VALUES (?, ?, ?, ?, ?, ?)",
 			ship.XWS, ship.Name, ship.Size, mustMarshalJSON(ship.Actions), mustMarshalJSON(ship.Arcs),
+			mustMarshalJSON(ship.Dial),
 		); err != nil {
 			return fmt.Errorf("inserting ship %q: %w", ship.XWS, err)
 		}
@@ -115,7 +116,7 @@ func (s *Store) ListShips(ctx context.Context, factionXWS string) ([]FactionShip
 	// Sorting by xws after name keeps each ship's rows together even if two ships share a name;
 	// the grouping below relies on that.
 	rows, err := s.db.QueryContext(ctx, `
-		SELECT s.xws, s.name, s.size, s.actions, s.arcs,
+		SELECT s.xws, s.name, s.size, s.actions, s.arcs, s.dial,
 			p.xws, p.name, p.initiative, p.limited, p.slots, p.standard_loadout, p.keywords,
 			p.ship_ability, p.ship_actions, p.force_sides, p.ability, p.text, p.ship_ability_text
 		FROM pilots p
@@ -130,12 +131,12 @@ func (s *Store) ListShips(ctx context.Context, factionXWS string) ([]FactionShip
 	var ships []FactionShip
 	for rows.Next() {
 		var ship carddata.Ship
-		var shipActions, shipArcs string
+		var shipActions, shipArcs, shipDial string
 		pilot := carddata.Pilot{FactionXWS: factionXWS}
 		var slots, standardLoadout, keywords, pilotActions, forceSides string
 
 		if err := rows.Scan(
-			&ship.XWS, &ship.Name, &ship.Size, &shipActions, &shipArcs,
+			&ship.XWS, &ship.Name, &ship.Size, &shipActions, &shipArcs, &shipDial,
 			&pilot.XWS, &pilot.Name, &pilot.Initiative, &pilot.Limited, &slots, &standardLoadout,
 			&keywords, &pilot.ShipAbility, &pilotActions, &forceSides, &pilot.Ability, &pilot.Text,
 			&pilot.ShipAbilityText,
@@ -147,6 +148,7 @@ func (s *Store) ListShips(ctx context.Context, factionXWS string) ([]FactionShip
 		if err := decodeJSONColumns(
 			jsonColumn{shipActions, &ship.Actions},
 			jsonColumn{shipArcs, &ship.Arcs},
+			jsonColumn{shipDial, &ship.Dial},
 			jsonColumn{slots, &pilot.Slots},
 			jsonColumn{standardLoadout, &pilot.StandardLoadout},
 			jsonColumn{keywords, &pilot.Keywords},
