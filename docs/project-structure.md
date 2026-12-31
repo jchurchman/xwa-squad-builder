@@ -42,7 +42,7 @@ client/              React app; owns the npm packages and the ESLint, Prettier, 
 backend/             Go server
   cards.version      pinned commit of the card data fork
   points.version     pinned commit of XWA's points repository
-  cmd/server/        API server
+  cmd/server/        API server; also serves the built client
   cmd/importcards/   card data and points import
   gen/               generated from proto/; do not edit
   internal/          carddata (read the fork), xwapoints (read XWA's points), store (SQLite),

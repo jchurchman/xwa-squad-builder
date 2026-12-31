@@ -7,6 +7,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"path/filepath"
 	"time"
 
 	"connectrpc.com/connect/v2"
@@ -16,11 +17,13 @@ import (
 	"github.com/jchurchman/xwa-squad-builder/backend/gen/xwa/points/v1/pointsv1connect"
 	"github.com/jchurchman/xwa-squad-builder/backend/internal/cardservice"
 	"github.com/jchurchman/xwa-squad-builder/backend/internal/pointsservice"
+	"github.com/jchurchman/xwa-squad-builder/backend/internal/spa"
 	"github.com/jchurchman/xwa-squad-builder/backend/internal/store"
 )
 
 const (
 	apiPrefix         = "/api"
+	defaultClientDir  = "../client/dist"
 	defaultPort       = "3001"
 	readHeaderTimeout = 10 * time.Second
 )
@@ -57,6 +60,16 @@ func main() {
 
 	mux := http.NewServeMux()
 	mux.Handle(apiPrefix+"/", http.StripPrefix(apiPrefix, rpcMux))
+
+	clientDir := os.Getenv("CLIENT_DIR")
+	if clientDir == "" {
+		clientDir = defaultClientDir
+	}
+	if _, err := os.Stat(filepath.Join(clientDir, "index.html")); err == nil {
+		mux.Handle("/", spa.Handler(clientDir))
+	} else {
+		log.Printf("no built client in %s: serving the API only (run `make build`)", clientDir)
+	}
 
 	srv := &http.Server{
 		Addr:              ":" + port,
