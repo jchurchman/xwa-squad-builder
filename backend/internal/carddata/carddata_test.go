@@ -19,6 +19,7 @@ const testManifest = `{
 const testXWing = `{
 	"xws": "t65xwing", "name": "T-65 X-wing", "size": "Small",
 	"actions": [{"type": "Focus", "difficulty": "White"}, {"type": "Barrel Roll", "difficulty": "White", "linked": {"type": "Focus", "difficulty": "Red"}}],
+	"dial": ["1TW", "2BB", "0SR"],
 	"stats": [{"type": "attack", "arc": "Front Arc", "value": 3}, {"type": "agility", "value": 2}],
 	"pilots": [{
 		"xws": "lukeskywalker", "name": "Luke Skywalker", "initiative": 5, "limited": 1,
@@ -81,6 +82,7 @@ func TestLoadShipsAndPilots(t *testing.T) {
 			XWS: "t65xwing", Name: "T-65 X-wing", Size: "Small",
 			Actions: []Action{{Type: "Focus", Difficulty: "White"}, {Type: "Barrel Roll", Difficulty: "White"}},
 			Arcs:    []string{"Front Arc"},
+			Dial:    []string{"1TW", "2BB", "0SR"},
 		},
 	}
 	if !reflect.DeepEqual(cards.Ships, wantShips) {

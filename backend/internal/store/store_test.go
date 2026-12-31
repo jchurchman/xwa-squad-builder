@@ -14,6 +14,7 @@ var (
 		XWS: "t65xwing", Name: "T-65 X-wing", Size: "Small",
 		Actions: []carddata.Action{{Type: "Focus", Difficulty: "White"}},
 		Arcs:    []string{"Front Arc"},
+		Dial:    []string{"1TW", "2BB"},
 	}
 	testTIE = carddata.Ship{XWS: "tielnfighter", Name: "TIE/ln Fighter", Size: "Small"}
 

@@ -52,6 +52,7 @@ func TestListShipsConvertsShips(t *testing.T) {
 		Ship: carddata.Ship{
 			XWS: "t65xwing", Name: "T-65 X-wing", Size: "Small",
 			Actions: []carddata.Action{{Type: "Focus", Difficulty: "White"}},
+			Dial:    []string{"1TW", "2BB"},
 		},
 		Pilots: []carddata.Pilot{{
 			XWS: "lukeskywalker", Name: "Luke Skywalker", Initiative: 5, Limited: 1,
@@ -71,6 +72,9 @@ func TestListShipsConvertsShips(t *testing.T) {
 	ship := res.GetShips()[0]
 	if ship.GetSize() != "Small" || ship.GetActions()[0].GetType() != "Focus" {
 		t.Errorf("unexpected ship %v", ship)
+	}
+	if got := ship.GetDial(); len(got) != 2 || got[0] != "1TW" || got[1] != "2BB" {
+		t.Errorf("dial = %v, want [1TW 2BB]", got)
 	}
 	pilot := ship.GetPilots()[0]
 	if pilot.GetLimited() != 1 || pilot.GetSlots()[0] != "Force Power" || pilot.GetForceSides()[0] != "light" {

@@ -36,6 +36,8 @@ message Ship {
   repeated Action actions = 5;
   // Arcs the ship has a primary attack in, e.g. "Front Arc", "Rear Arc".
   repeated string arcs = 6;
+  // Base maneuvers as printed: speed, bearing code, difficulty code, e.g. "1TW". Empty if none.
+  repeated string dial = 7;
 }
 
 message Pilot {

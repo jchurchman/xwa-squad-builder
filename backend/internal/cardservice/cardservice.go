@@ -67,6 +67,7 @@ func factionShipToProto(ship store.FactionShip) *cardsv1.Ship {
 		Size:    ship.Size,
 		Actions: actionsToProto(ship.Actions),
 		Arcs:    ship.Arcs,
+		Dial:    ship.Dial,
 	}
 	for _, p := range ship.Pilots {
 		out.Pilots = append(out.Pilots, &cardsv1.Pilot{

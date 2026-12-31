@@ -12,7 +12,8 @@ CREATE TABLE ships (
   name TEXT NOT NULL,
   size TEXT NOT NULL,
   actions TEXT NOT NULL,
-  arcs TEXT NOT NULL
+  arcs TEXT NOT NULL,
+  dial TEXT NOT NULL
 );
 
 CREATE TABLE pilots (
