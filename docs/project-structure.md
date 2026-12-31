@@ -46,7 +46,7 @@ backend/             Go server
   cmd/importcards/   card data and points import
   gen/               generated from proto/; do not edit
   internal/          carddata (read the fork), xwapoints (read XWA's points), store (SQLite),
-                     cardservice and pointsservice (API handlers)
+                     cardservice and pointsservice (API handlers), spa (serves the built client)
 proto/               Connect RPC API definitions (buf.yaml, buf.gen.yaml at the repo root)
 docs/                architecture decisions, open questions, conventions
 ```
