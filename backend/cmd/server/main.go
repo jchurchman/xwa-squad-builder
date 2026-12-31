@@ -7,6 +7,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"path/filepath"
 	"time"
 
 	"connectrpc.com/connect/v2"
@@ -16,11 +17,13 @@ import (
 	"github.com/jchurchman/xwa-squad-builder/backend/gen/xwa/points/v1/pointsv1connect"
 	"github.com/jchurchman/xwa-squad-builder/backend/internal/cardservice"
 	"github.com/jchurchman/xwa-squad-builder/backend/internal/pointsservice"
+	"github.com/jchurchman/xwa-squad-builder/backend/internal/spa"
 	"github.com/jchurchman/xwa-squad-builder/backend/internal/store"
 )
 
 const (
 	apiPrefix         = "/api"
+	defaultClientDir  = "../client/dist"
 	defaultPort       = "3001"
 	readHeaderTimeout = 10 * time.Second
 )
@@ -58,6 +61,8 @@ func main() {
 	mux := http.NewServeMux()
 	mux.Handle(apiPrefix+"/", http.StripPrefix(apiPrefix, rpcMux))
 
+	mountClient(mux)
+
 	srv := &http.Server{
 		Addr:              ":" + port,
 		Handler:           mux,
@@ -65,4 +70,22 @@ func main() {
 	}
 	log.Printf("listening on %s", srv.Addr)
 	log.Fatal(srv.ListenAndServe())
+}
+
+// mountClient serves the built client at /. CLIENT_DIR must hold a build when set; the default
+// location may be missing (as in `make dev`), which leaves the server API-only.
+func mountClient(mux *http.ServeMux) {
+	dir := os.Getenv("CLIENT_DIR")
+	explicit := dir != ""
+	if !explicit {
+		dir = defaultClientDir
+	}
+	if _, err := os.Stat(filepath.Join(dir, "index.html")); err != nil {
+		if explicit {
+			log.Fatalf("CLIENT_DIR %s has no index.html", dir)
+		}
+		log.Printf("no built client in %s: serving the API only (run `make build`)", dir)
+		return
+	}
+	mux.Handle("/", spa.Handler(dir))
 }
