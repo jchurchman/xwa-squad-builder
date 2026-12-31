@@ -23,7 +23,7 @@ make test         # client tests (Vitest) then backend vet and tests
 make lint         # lint the client; `make lint-fix` applies fixes
 make format       # format with the client's Prettier config; set FILES="<paths>" to limit it
 make build        # build the client (client/dist) and the Go server (backend/bin/server); needs approval
-make start        # run the built Go server; it serves the API only, not the client yet (D10)
+make start        # run the built Go server on :3001; it serves the API and client/dist (set CLIENT_DIR to serve another folder)
 ```
 
 The [Makefile](../Makefile) has one target per step, such as `make backend-test` or

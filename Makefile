@@ -57,5 +57,5 @@ client-build:
 backend-build:
 	cd backend && go build -o bin/server ./cmd/server
 
-start: ## run the built Go server (API only)
+start: ## run the built Go server (API and client)
 	cd backend && ./bin/server
