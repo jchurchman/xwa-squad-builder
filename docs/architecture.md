@@ -315,7 +315,7 @@ Login uses Discord OAuth. Roles are cumulative; each includes everything above i
   built against. When a newer version is published, the app can show how the list changed
   (e.g. "now 4 points over").
 - **XWS export** is available to everyone, including testers building against the testing
-  version, so lists can be loaded into Tabletop Simulator's X-Wing mod.
+  version, so lists can be loaded into Tabletop Simulator's X-Wing mod
   ([listXws.ts](../client/src/components/ListForm/listXws.ts)); the player can copy it or download
   it as a file.
   - Each upgrade is keyed by its own first slot, not the pilot slot it sits in, spelled as the XWS
