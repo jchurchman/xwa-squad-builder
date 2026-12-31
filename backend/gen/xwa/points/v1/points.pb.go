@@ -449,7 +449,7 @@ func (x *RestrictedEntry) GetMaxCopies() int32 {
 	return 0
 }
 
-// XWA's restrictions for an upgrade that differ from its card's. They replace the card's
+// XWA's restrictions for an upgrade, sent even when they match its card's. They replace the card's
 // restrictions, including when there are no groups.
 type UpgradeRestrictions struct {
 	state      protoimpl.MessageState `protogen:"open.v1"`
