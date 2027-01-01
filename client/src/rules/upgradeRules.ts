@@ -409,19 +409,18 @@ export interface PilotChoiceContext {
 /**
  * Whether the restricted list lets the ship take this pilot, with its standard loadout if it has
  * one. The ship's current pilot and upgrades do not count, since choosing a pilot replaces them.
+ * A pilot with a loadout upgrade that is not loaded does not fit: its names cannot be counted.
  */
 export function fitsRestrictedListAsPilot(
   pilot: Pilot,
   shipId: string,
   context: PilotChoiceContext
 ): boolean {
-  const loadoutNames = pilot.standardLoadout.map((xws) => {
-    const upgrade = context.upgradesByXws.get(xws);
-    if (!upgrade) {
-      throw new Error(`Pilot ${pilot.xws} has standard loadout upgrade ${xws} that is not loaded`);
-    }
-    return upgrade.name;
-  });
+  const loadoutUpgrades = pilot.standardLoadout.map((xws) => context.upgradesByXws.get(xws));
+  const loadoutNames = loadoutUpgrades.flatMap((upgrade) => upgrade?.name ?? []);
+  if (loadoutNames.length < loadoutUpgrades.length) {
+    return false;
+  }
   const abilityNames =
     pilot.standardLoadout.length > 0 && pilot.shipAbility ? [pilot.shipAbility] : [];
   const otherShips = context.squad.filter((squadShip) => squadShip.id !== shipId);

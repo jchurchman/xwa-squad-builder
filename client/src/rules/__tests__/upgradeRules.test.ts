@@ -867,8 +867,8 @@ describe('fitsRestrictedListAsPilot', () => {
     });
   });
 
-  it('does not skip a loadout upgrade that is not loaded', () => {
+  it('does not fit a pilot whose loadout upgrade is not loaded', () => {
     const loadoutPilot = create(PilotSchema, { standardLoadout: ['nosuchupgrade'], xws: 'blue' });
-    expect(() => fits(loadoutPilot, [])).toThrow('nosuchupgrade');
+    expect(fits(loadoutPilot, [])).toBe(false);
   });
 });

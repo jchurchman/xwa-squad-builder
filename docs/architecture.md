@@ -259,8 +259,8 @@ There are two CSV files, each downloaded from and uploaded to the draft.
   - `Faction`: one of the seven factions, or `Generic`.
   - `Kind`: `Pilot` or `Upgrade`.
   - `Ship/Type`: the pilot's ship, or the upgrade's type.
-  - `Name`: the pilot or upgrade name, or for `Pilot` a ship ability name. Must match a card of that kind and ship/type, which
-    catches typos.
+  - `Name`: the pilot or upgrade name, or for `Pilot` a ship ability name. Must match a card of
+    that kind, which catches typos. Ship/type is not checked.
   - `Restricted`: the maximum number of copies allowed in a list.
 - An upload replaces the whole restricted list, unlike the points CSV. The list is
   short and sparse, so "rows missing from the file are left unchanged" would leave no way to
@@ -417,7 +417,7 @@ entry in the data:
       count for the restricted list only, never for `limited`.
     - An entry of kind `Pilot` may name a pilot or a ship ability; the import fails when it names
       neither. The card import fails when a pilot's standard loadout names an upgrade no card has,
-      and the client throws rather than skip one it cannot find.
+      and the client offers no pilot whose loadout upgrade it cannot find, rather than skip it.
     - The client does not offer a pilot or upgrade whose name the list already holds
       `max_copies` of in other slots, counting a standard loadout pilot's ship ability and upgrades
       (`fitsRestrictedList`, `client/src/rules/upgradeRules.ts:370`), the same way as for
