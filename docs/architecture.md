@@ -89,7 +89,10 @@ card change needs extra submodule steps that are easy to forget.
     such as `[Focus]` are shown as written; icons come later.
   - The import also keeps each ship's `dial`, its base maneuvers as printed (speed, bearing and
     difficulty codes, e.g. `1TW`). The client shows it as a grid once a pilot is chosen
-    ([dialRules.ts](../client/src/rules/dialRules.ts)). Cards that change the dial are not applied.
+    ([dialRules.ts](../client/src/rules/dialRules.ts)). A pilot with its own `dial` (Stomeroni
+    Starck) replaces the ship's. Upgrades that change maneuver difficulty carry `maneuvers`
+    grants (speeds, bearing codes and an amount of -1 or +1). The server serves both, but the
+    client does not apply them yet.
 - Every page carries an attribution footer, matching the one on xwing.life:
 
   > A volunteer, not-for-profit fan community. Not affiliated with Lucasfilm, Disney, Atomic
@@ -369,6 +372,8 @@ entry in the data:
     type fails the import.
   - A Force grant gives its Force sides and changes the `force` stat by its amount
     (`backend/internal/carddata/carddata.go:370`).
+  - A maneuver grant's `speeds` and `bearings` are read as written; a missing list means all.
+    Unknown keys fail the import.
   - A slot grant's slot name is matched case-insensitively against `Slots`
     (`backend/internal/carddata/slots.go`) and stored with its spelling, because the cards are
     inconsistent (the upstream Corsair Refit grants `cannon`). Any other name fails the import.

@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file xwa/cards/v1/cards.proto.
  */
 export const file_xwa_cards_v1_cards: GenFile = /*@__PURE__*/
-  fileDesc("Chh4d2EvY2FyZHMvdjEvY2FyZHMucHJvdG8SDHh3YS5jYXJkcy52MSInChBMaXN0U2hpcHNSZXF1ZXN0EhMKC2ZhY3Rpb25feHdzGAEgASgJIjYKEUxpc3RTaGlwc1Jlc3BvbnNlEiEKBXNoaXBzGAEgAygLMhIueHdhLmNhcmRzLnYxLlNoaXAiFQoTTGlzdFVwZ3JhZGVzUmVxdWVzdCI/ChRMaXN0VXBncmFkZXNSZXNwb25zZRInCgh1cGdyYWRlcxgBIAMoCzIVLnh3YS5jYXJkcy52MS5VcGdyYWRlIpcBCgRTaGlwEgsKA3h3cxgBIAEoCRIMCgRuYW1lGAIgASgJEiMKBnBpbG90cxgDIAMoCzITLnh3YS5jYXJkcy52MS5QaWxvdBIMCgRzaXplGAQgASgJEiUKB2FjdGlvbnMYBSADKAsyFC54d2EuY2FyZHMudjEuQWN0aW9uEgwKBGFyY3MYBiADKAkSDAoEZGlhbBgHIAMoCSKTAgoFUGlsb3QSCwoDeHdzGAEgASgJEgwKBG5hbWUYAiABKAkSEgoKaW5pdGlhdGl2ZRgDIAEoBRIPCgdsaW1pdGVkGAQgASgFEg0KBXNsb3RzGAUgAygJEhgKEHN0YW5kYXJkX2xvYWRvdXQYBiADKAkSEAoIa2V5d29yZHMYByADKAkSFAoMc2hpcF9hYmlsaXR5GAggASgJEioKDHNoaXBfYWN0aW9ucxgJIAMoCzIULnh3YS5jYXJkcy52MS5BY3Rpb24SEwoLZm9yY2Vfc2lkZXMYCiADKAkSDwoHYWJpbGl0eRgLIAEoCRIMCgR0ZXh0GAwgASgJEhkKEXNoaXBfYWJpbGl0eV90ZXh0GA0gASgJIioKBkFjdGlvbhIMCgR0eXBlGAEgASgJEhIKCmRpZmZpY3VsdHkYAiABKAki8AEKB1VwZ3JhZGUSCwoDeHdzGAEgASgJEgwKBG5hbWUYAiABKAkSDQoFc2xvdHMYAyADKAkSDwoHbGltaXRlZBgEIAEoBRIdChVzdGFuZGFyZF9sb2Fkb3V0X29ubHkYBSABKAgSNAoMcmVzdHJpY3Rpb25zGAYgAygLMh4ueHdhLmNhcmRzLnYxLlJlc3RyaWN0aW9uR3JvdXASKwoGZ3JhbnRzGAcgASgLMhsueHdhLmNhcmRzLnYxLlVwZ3JhZGVHcmFudHMSKAoFc2lkZXMYCCADKAsyGS54d2EuY2FyZHMudjEuVXBncmFkZVNpZGUiOwoLVXBncmFkZVNpZGUSDQoFdGl0bGUYASABKAkSDwoHYWJpbGl0eRgCIAEoCRIMCgR0ZXh0GAMgASgJIqkBCg1VcGdyYWRlR3JhbnRzEiUKB2FjdGlvbnMYASADKAsyFC54d2EuY2FyZHMudjEuQWN0aW9uEgwKBGFyY3MYAiADKAkSEwoLZm9yY2Vfc2lkZXMYAyADKAkSJgoFc2xvdHMYBCADKAsyFy54d2EuY2FyZHMudjEuU2xvdEdyYW50EiYKBXN0YXRzGAUgAygLMhcueHdhLmNhcmRzLnYxLlN0YXRHcmFudCIpCglTbG90R3JhbnQSDAoEc2xvdBgBIAEoCRIOCgZhbW91bnQYAiABKAUiNgoJU3RhdEdyYW50EgwKBHN0YXQYASABKAkSDgoGYW1vdW50GAIgASgFEgsKA2FyYxgDIAEoCSKpAgoQUmVzdHJpY3Rpb25Hcm91cBIQCghmYWN0aW9ucxgBIAMoCRINCgVzaGlwcxgCIAMoCRINCgVzaXplcxgDIAMoCRIlCgdhY3Rpb25zGAQgAygLMhQueHdhLmNhcmRzLnYxLkFjdGlvbhIQCghrZXl3b3JkcxgFIAMoCRIWCg5zaGlwX2FiaWxpdGllcxgGIAMoCRINCgVuYW1lcxgHIAMoCRIQCghlcXVpcHBlZBgIIAMoCRIMCgRhcmNzGAkgAygJEhMKC2ZvcmNlX3NpZGVzGAogAygJEhAKCHNvbGl0YXJ5GAsgASgIEhQKDHN0YW5kYXJkaXplZBgMIAEoCBIYCgtub25fbGltaXRlZBgNIAEoCEgAiAEBQg4KDF9ub25fbGltaXRlZDKyAQoLQ2FyZFNlcnZpY2USTAoJTGlzdFNoaXBzEh4ueHdhLmNhcmRzLnYxLkxpc3RTaGlwc1JlcXVlc3QaHy54d2EuY2FyZHMudjEuTGlzdFNoaXBzUmVzcG9uc2USVQoMTGlzdFVwZ3JhZGVzEiEueHdhLmNhcmRzLnYxLkxpc3RVcGdyYWRlc1JlcXVlc3QaIi54d2EuY2FyZHMudjEuTGlzdFVwZ3JhZGVzUmVzcG9uc2VCSlpIZ2l0aHViLmNvbS9qY2h1cmNobWFuL3h3YS1zcXVhZC1idWlsZGVyL2JhY2tlbmQvZ2VuL3h3YS9jYXJkcy92MTtjYXJkc3YxYgZwcm90bzM");
+  fileDesc("Chh4d2EvY2FyZHMvdjEvY2FyZHMucHJvdG8SDHh3YS5jYXJkcy52MSInChBMaXN0U2hpcHNSZXF1ZXN0EhMKC2ZhY3Rpb25feHdzGAEgASgJIjYKEUxpc3RTaGlwc1Jlc3BvbnNlEiEKBXNoaXBzGAEgAygLMhIueHdhLmNhcmRzLnYxLlNoaXAiFQoTTGlzdFVwZ3JhZGVzUmVxdWVzdCI/ChRMaXN0VXBncmFkZXNSZXNwb25zZRInCgh1cGdyYWRlcxgBIAMoCzIVLnh3YS5jYXJkcy52MS5VcGdyYWRlIpcBCgRTaGlwEgsKA3h3cxgBIAEoCRIMCgRuYW1lGAIgASgJEiMKBnBpbG90cxgDIAMoCzITLnh3YS5jYXJkcy52MS5QaWxvdBIMCgRzaXplGAQgASgJEiUKB2FjdGlvbnMYBSADKAsyFC54d2EuY2FyZHMudjEuQWN0aW9uEgwKBGFyY3MYBiADKAkSDAoEZGlhbBgHIAMoCSKhAgoFUGlsb3QSCwoDeHdzGAEgASgJEgwKBG5hbWUYAiABKAkSEgoKaW5pdGlhdGl2ZRgDIAEoBRIPCgdsaW1pdGVkGAQgASgFEg0KBXNsb3RzGAUgAygJEhgKEHN0YW5kYXJkX2xvYWRvdXQYBiADKAkSEAoIa2V5d29yZHMYByADKAkSFAoMc2hpcF9hYmlsaXR5GAggASgJEioKDHNoaXBfYWN0aW9ucxgJIAMoCzIULnh3YS5jYXJkcy52MS5BY3Rpb24SEwoLZm9yY2Vfc2lkZXMYCiADKAkSDwoHYWJpbGl0eRgLIAEoCRIMCgR0ZXh0GAwgASgJEhkKEXNoaXBfYWJpbGl0eV90ZXh0GA0gASgJEgwKBGRpYWwYDiADKAkiKgoGQWN0aW9uEgwKBHR5cGUYASABKAkSEgoKZGlmZmljdWx0eRgCIAEoCSLwAQoHVXBncmFkZRILCgN4d3MYASABKAkSDAoEbmFtZRgCIAEoCRINCgVzbG90cxgDIAMoCRIPCgdsaW1pdGVkGAQgASgFEh0KFXN0YW5kYXJkX2xvYWRvdXRfb25seRgFIAEoCBI0CgxyZXN0cmljdGlvbnMYBiADKAsyHi54d2EuY2FyZHMudjEuUmVzdHJpY3Rpb25Hcm91cBIrCgZncmFudHMYByABKAsyGy54d2EuY2FyZHMudjEuVXBncmFkZUdyYW50cxIoCgVzaWRlcxgIIAMoCzIZLnh3YS5jYXJkcy52MS5VcGdyYWRlU2lkZSI7CgtVcGdyYWRlU2lkZRINCgV0aXRsZRgBIAEoCRIPCgdhYmlsaXR5GAIgASgJEgwKBHRleHQYAyABKAki2QEKDVVwZ3JhZGVHcmFudHMSJQoHYWN0aW9ucxgBIAMoCzIULnh3YS5jYXJkcy52MS5BY3Rpb24SDAoEYXJjcxgCIAMoCRITCgtmb3JjZV9zaWRlcxgDIAMoCRImCgVzbG90cxgEIAMoCzIXLnh3YS5jYXJkcy52MS5TbG90R3JhbnQSJgoFc3RhdHMYBSADKAsyFy54d2EuY2FyZHMudjEuU3RhdEdyYW50Ei4KCW1hbmV1dmVycxgGIAMoCzIbLnh3YS5jYXJkcy52MS5NYW5ldXZlckdyYW50IkEKDU1hbmV1dmVyR3JhbnQSDgoGc3BlZWRzGAEgAygFEhAKCGJlYXJpbmdzGAIgAygJEg4KBmFtb3VudBgDIAEoBSIpCglTbG90R3JhbnQSDAoEc2xvdBgBIAEoCRIOCgZhbW91bnQYAiABKAUiNgoJU3RhdEdyYW50EgwKBHN0YXQYASABKAkSDgoGYW1vdW50GAIgASgFEgsKA2FyYxgDIAEoCSKpAgoQUmVzdHJpY3Rpb25Hcm91cBIQCghmYWN0aW9ucxgBIAMoCRINCgVzaGlwcxgCIAMoCRINCgVzaXplcxgDIAMoCRIlCgdhY3Rpb25zGAQgAygLMhQueHdhLmNhcmRzLnYxLkFjdGlvbhIQCghrZXl3b3JkcxgFIAMoCRIWCg5zaGlwX2FiaWxpdGllcxgGIAMoCRINCgVuYW1lcxgHIAMoCRIQCghlcXVpcHBlZBgIIAMoCRIMCgRhcmNzGAkgAygJEhMKC2ZvcmNlX3NpZGVzGAogAygJEhAKCHNvbGl0YXJ5GAsgASgIEhQKDHN0YW5kYXJkaXplZBgMIAEoCBIYCgtub25fbGltaXRlZBgNIAEoCEgAiAEBQg4KDF9ub25fbGltaXRlZDKyAQoLQ2FyZFNlcnZpY2USTAoJTGlzdFNoaXBzEh4ueHdhLmNhcmRzLnYxLkxpc3RTaGlwc1JlcXVlc3QaHy54d2EuY2FyZHMudjEuTGlzdFNoaXBzUmVzcG9uc2USVQoMTGlzdFVwZ3JhZGVzEiEueHdhLmNhcmRzLnYxLkxpc3RVcGdyYWRlc1JlcXVlc3QaIi54d2EuY2FyZHMudjEuTGlzdFVwZ3JhZGVzUmVzcG9uc2VCSlpIZ2l0aHViLmNvbS9qY2h1cmNobWFuL3h3YS1zcXVhZC1idWlsZGVyL2JhY2tlbmQvZ2VuL3h3YS9jYXJkcy92MTtjYXJkc3YxYgZwcm90bzM");
 
 /**
  * @generated from message xwa.cards.v1.ListShipsRequest
@@ -216,6 +216,13 @@ export type Pilot = Message<"xwa.cards.v1.Pilot"> & {
    * @generated from field: string ship_ability_text = 13;
    */
   shipAbilityText: string;
+
+  /**
+   * Replaces the ship's dial for this pilot when not empty, in the same format. Empty if none.
+   *
+   * @generated from field: repeated string dial = 14;
+   */
+  dial: string[];
 };
 
 /**
@@ -376,6 +383,11 @@ export type UpgradeGrants = Message<"xwa.cards.v1.UpgradeGrants"> & {
    * @generated from field: repeated xwa.cards.v1.StatGrant stats = 5;
    */
   stats: StatGrant[];
+
+  /**
+   * @generated from field: repeated xwa.cards.v1.ManeuverGrant maneuvers = 6;
+   */
+  maneuvers: ManeuverGrant[];
 };
 
 /**
@@ -384,6 +396,41 @@ export type UpgradeGrants = Message<"xwa.cards.v1.UpgradeGrants"> & {
  */
 export const UpgradeGrantsSchema: GenMessage<UpgradeGrants> = /*@__PURE__*/
   messageDesc(file_xwa_cards_v1_cards, 9);
+
+/**
+ * A change to the difficulty of some of the ship's dial maneuvers.
+ *
+ * @generated from message xwa.cards.v1.ManeuverGrant
+ */
+export type ManeuverGrant = Message<"xwa.cards.v1.ManeuverGrant"> & {
+  /**
+   * Speeds the change applies to. Empty means every speed.
+   *
+   * @generated from field: repeated int32 speeds = 1;
+   */
+  speeds: number[];
+
+  /**
+   * Bearing codes, as in Ship.dial. Empty means every bearing.
+   *
+   * @generated from field: repeated string bearings = 2;
+   */
+  bearings: string[];
+
+  /**
+   * Difficulty steps: -1 decreases, +1 increases. Blue can't go lower and red can't go higher.
+   *
+   * @generated from field: int32 amount = 3;
+   */
+  amount: number;
+};
+
+/**
+ * Describes the message xwa.cards.v1.ManeuverGrant.
+ * Use `create(ManeuverGrantSchema)` to create a new message.
+ */
+export const ManeuverGrantSchema: GenMessage<ManeuverGrant> = /*@__PURE__*/
+  messageDesc(file_xwa_cards_v1_cards, 10);
 
 /**
  * Upgrade slots an upgrade adds to a ship, or removes when amount is negative.
@@ -409,7 +456,7 @@ export type SlotGrant = Message<"xwa.cards.v1.SlotGrant"> & {
  * Use `create(SlotGrantSchema)` to create a new message.
  */
 export const SlotGrantSchema: GenMessage<SlotGrant> = /*@__PURE__*/
-  messageDesc(file_xwa_cards_v1_cards, 10);
+  messageDesc(file_xwa_cards_v1_cards, 11);
 
 /**
  * A change to one of the ship's stats, e.g. hull +1. A negative amount lowers it.
@@ -442,7 +489,7 @@ export type StatGrant = Message<"xwa.cards.v1.StatGrant"> & {
  * Use `create(StatGrantSchema)` to create a new message.
  */
 export const StatGrantSchema: GenMessage<StatGrant> = /*@__PURE__*/
-  messageDesc(file_xwa_cards_v1_cards, 11);
+  messageDesc(file_xwa_cards_v1_cards, 12);
 
 /**
  * A ship meets a group if it meets at least one of the conditions set in it.
@@ -531,7 +578,7 @@ export type RestrictionGroup = Message<"xwa.cards.v1.RestrictionGroup"> & {
  * Use `create(RestrictionGroupSchema)` to create a new message.
  */
 export const RestrictionGroupSchema: GenMessage<RestrictionGroup> = /*@__PURE__*/
-  messageDesc(file_xwa_cards_v1_cards, 12);
+  messageDesc(file_xwa_cards_v1_cards, 13);
 
 /**
  * CardService serves card definitions imported from the xwing-data2 fork.

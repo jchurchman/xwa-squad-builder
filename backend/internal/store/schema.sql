@@ -31,7 +31,8 @@ CREATE TABLE pilots (
   force_sides TEXT NOT NULL,
   ability TEXT NOT NULL,
   text TEXT NOT NULL,
-  ship_ability_text TEXT NOT NULL
+  ship_ability_text TEXT NOT NULL,
+  dial TEXT NOT NULL
 );
 
 CREATE INDEX pilots_faction_xws ON pilots (faction_xws);
