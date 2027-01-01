@@ -31,3 +31,8 @@
 .ship-dial-maneuver-purple {
   color: $purple;
 }
+
+.ship-dial-maneuver-changed {
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px currentcolor;
+}

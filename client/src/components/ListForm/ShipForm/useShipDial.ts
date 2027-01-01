@@ -1,15 +1,18 @@
 import { useMemo } from 'react';
 
 import { useSquad } from '@/hooks/useSquad';
-import { getDialGrid } from '@/rules/dialRules';
+import { getBaseDial, getDialGrid, getShipDial } from '@/rules/dialRules';
 
-/** The base dial of the ship's platform. Undefined without a pilot, or if the ship has no dial. */
+/**
+ * The ship's dial with its equipped upgrades' grants applied, marking what differs from the
+ * base dial (the pilot's own, else the platform's). Undefined without a pilot, or if the ship has no dial.
+ */
 export function useShipDial({ shipId }: { shipId: string }) {
   const { squad } = useSquad();
-  const dial = squad.find((s) => s.id === shipId)?.ship.dial;
+  const squadShip = squad.find((s) => s.id === shipId);
 
   return useMemo(() => {
-    const grid = dial && getDialGrid(dial);
+    const grid = squadShip && getDialGrid(getShipDial(squadShip), getBaseDial(squadShip));
     return grid && grid.speeds.length > 0 ? grid : undefined;
-  }, [dial]);
+  }, [squadShip]);
 }
