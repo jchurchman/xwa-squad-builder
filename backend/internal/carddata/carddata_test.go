@@ -331,6 +331,17 @@ func TestLoadRejectsDuplicatePilots(t *testing.T) {
 	}
 }
 
+func TestLoadRejectsUnknownStandardLoadoutUpgrades(t *testing.T) {
+	fsys := testFS()
+	fsys["data/pilots/empire/tie.json"] = &fstest.MapFile{Data: []byte(
+		`{"xws": "tielnfighter", "name": "TIE/ln Fighter", "size": "Small", "pilots": [{"xws": "blacksquadronace", "name": "Black Squadron Ace", "initiative": 3, "cost": 3, "standardLoadout": ["nosuchupgrade"]}]}`)}
+
+	_, err := Load(fsys)
+	if err == nil || !strings.Contains(err.Error(), `standard loadout upgrade "nosuchupgrade"`) {
+		t.Fatalf("err = %v, want unknown standard loadout upgrade error", err)
+	}
+}
+
 func TestParsePin(t *testing.T) {
 	tests := []struct {
 		in      string

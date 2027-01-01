@@ -254,7 +254,7 @@ func TestImportXWAPointsRejectsRestrictedNamesWithoutCards(t *testing.T) {
 		},
 		"unknown pilot": {
 			entry:   carddata.RestrictedEntry{Faction: "rebelalliance", Kind: carddata.RestrictedPilot, Name: "Nobody", MaxCopies: 1},
-			wantErr: `restricted pilot with no card "Nobody"`,
+			wantErr: `restricted pilot with no card or ship ability "Nobody"`,
 		},
 		"upgrade named after a pilot": {
 			entry: carddata.RestrictedEntry{
@@ -281,6 +281,20 @@ func TestImportXWAPointsRejectsRestrictedNamesWithoutCards(t *testing.T) {
 				t.Errorf("points_versions rows = %d, want 0 after a failed import", got)
 			}
 		})
+	}
+}
+
+func TestImportXWAPointsAcceptsRestrictedShipAbility(t *testing.T) {
+	st := openStoreWithCards(t)
+	amg := testAMGPoints()
+	restricted := []carddata.RestrictedEntry{
+		{Faction: "rebelalliance", Kind: carddata.RestrictedPilot, Name: "Autothrusters", MaxCopies: 1},
+	}
+
+	created, err := st.ImportXWAPoints(context.Background(), "50P 2.1.1 @bb6f2af", testImportTime,
+		amg.Pilots, amg.Upgrades, restricted, nil, testImportTime)
+	if err != nil || !created {
+		t.Fatalf("ImportXWAPoints = %v, %v; want true, nil", created, err)
 	}
 }
 

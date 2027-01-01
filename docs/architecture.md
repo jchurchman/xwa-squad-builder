@@ -210,7 +210,7 @@ upgrade_restrictions (version_id, upgrade_xws, restrictions)
     - An upgrade's entry is `Generic`, since the upgrade's own faction restriction already limits
       who can take it. Its name and type are its front side's, with `Payload` as `Device`.
     - An entry whose name no card of its kind has fails the import
-      (`backend/internal/store/points.go:58`).
+      (`backend/internal/store/points.go:58`). A `Pilot` entry may also name a pilot's ship ability.
   - XWA gives each of its upgrades a `restrictions` array, in xwing-data2's format; it is empty
     for an upgrade with none. The importer stores all of them in `upgrade_restrictions`, including
     those that match the card's (`backend/internal/xwapoints/restrictions.go:40`), so a later card
@@ -260,8 +260,8 @@ There are two CSV files, each downloaded from and uploaded to the draft.
   - `Faction`: one of the seven factions, or `Generic`.
   - `Kind`: `Pilot` or `Upgrade`.
   - `Ship/Type`: the pilot's ship, or the upgrade's type.
-  - `Name`: the pilot or upgrade name. Must match a card of that kind and ship/type, which
-    catches typos.
+  - `Name`: the pilot or upgrade name, or for `Pilot` a ship ability name. Must match a card of
+    that kind, which catches typos. Ship/type is not checked.
   - `Restricted`: the maximum number of copies allowed in a list.
 - An upload replaces the whole restricted list, unlike the points CSV. The list is
   short and sparse, so "rows missing from the file are left unchanged" would leave no way to
@@ -412,9 +412,15 @@ entry in the data:
       entry for "Han Solo" also counts a "Han Solo" crew upgrade. Unlike `unique`, the limit
       can be more than 1. `Kind` and `Ship/Type` identify the card for validation and display;
       they do not narrow what is counted.
-    - Standard loadout pilots count if their loadout includes the named ability or upgrade.
+    - A standard loadout pilot counts under each of these names: its own, its ship ability's
+      (`Pilot.ship_ability`, e.g. "Merciless"), and each upgrade in its loadout. A regular pilot
+      with the same ship ability does not count (Q13 in `docs/xwa-questions.md`). Ship abilities
+      count for the restricted list only, never for `limited`.
+    - An entry of kind `Pilot` may name a pilot or a ship ability; the import fails when it names
+      neither. The card import fails when a pilot's standard loadout names an upgrade no card has,
+      and the client offers no pilot whose loadout upgrade it cannot find, rather than skip it.
     - The client does not offer a pilot or upgrade whose name the list already holds
-      `max_copies` of in other slots, counting a standard loadout pilot's upgrades
+      `max_copies` of in other slots, counting a standard loadout pilot's ship ability and upgrades
       (`fitsRestrictedList`, `client/src/rules/upgradeRules.ts:370`), the same way as for
       `limited`. Copies already over the limit, e.g. after the faction or points version changes,
       are not removed; they stay, marked "(not allowed)".
