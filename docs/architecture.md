@@ -91,8 +91,9 @@ card change needs extra submodule steps that are easy to forget.
     difficulty codes, e.g. `1TW`). The client shows it as a grid once a pilot is chosen
     ([dialRules.ts](../client/src/rules/dialRules.ts)). A pilot with its own `dial` (Stomeroni
     Starck) replaces the ship's. Upgrades that change maneuver difficulty carry `maneuvers`
-    grants (speeds, bearing codes and an amount of -1 or +1). The server serves both, but the
-    client does not apply them yet.
+    grants (speeds, bearing codes and an amount of -1 or +1). The client applies both: each grant moves the
+    difficulty of the maneuvers it names one step (blue, white, red; purple never changes), and a
+    maneuver that differs from the ship's printed dial is outlined.
 - Every page carries an attribution footer, matching the one on xwing.life:
 
   > A volunteer, not-for-profit fan community. Not affiliated with Lucasfilm, Disney, Atomic
