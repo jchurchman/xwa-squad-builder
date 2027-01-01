@@ -425,6 +425,9 @@ func addGrant(grants *Grants, raw json.RawMessage) error {
 			Bearings []string `json:"bearings"`
 		}
 		if err = decodeStrict(g.Value, &maneuver); err == nil {
+			if g.Amount != -1 && g.Amount != 1 {
+				return fmt.Errorf("maneuver grant %s has amount %d, want -1 or 1", raw, g.Amount)
+			}
 			grants.Maneuvers = append(grants.Maneuvers, ManeuverGrant{
 				Speeds: maneuver.Speeds, Bearings: maneuver.Bearings, Amount: g.Amount,
 			})

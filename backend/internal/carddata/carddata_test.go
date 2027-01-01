@@ -261,6 +261,8 @@ func TestLoadRejectsGrantsItCannotRead(t *testing.T) {
 	}{
 		{name: "unknown type", grant: `{"type": "dial", "value": "1"}`, wantErr: `unknown grant type "dial"`},
 		{name: "unknown maneuver key", grant: `{"type": "maneuver", "value": {"speed": [1]}, "amount": -1}`, wantErr: "speed"},
+		{name: "maneuver without amount", grant: `{"type": "maneuver", "value": {"speeds": [1]}}`, wantErr: "amount 0"},
+		{name: "maneuver amount too large", grant: `{"type": "maneuver", "value": {}, "amount": 2}`, wantErr: "amount 2"},
 		{name: "unknown key", grant: `{"type": "slot", "value": "Crew", "amount": 1, "faction": "x"}`, wantErr: "faction"},
 		{name: "unknown slot", grant: `{"type": "slot", "value": "Shield", "amount": 1}`, wantErr: `unknown slot "Shield"`},
 	}
