@@ -84,6 +84,7 @@ func factionShipToProto(ship store.FactionShip) *cardsv1.Ship {
 			Ability:         p.Ability,
 			Text:            p.Text,
 			ShipAbilityText: p.ShipAbilityText,
+			Dial:            p.Dial,
 		})
 	}
 	return out
@@ -135,12 +136,20 @@ func grantsToProto(g carddata.Grants) *cardsv1.UpgradeGrants {
 		ForceSides: g.ForceSides,
 		Slots:      make([]*cardsv1.SlotGrant, 0, len(g.Slots)),
 		Stats:      make([]*cardsv1.StatGrant, 0, len(g.Stats)),
+		Maneuvers:  make([]*cardsv1.ManeuverGrant, 0, len(g.Maneuvers)),
 	}
 	for _, s := range g.Slots {
 		out.Slots = append(out.Slots, &cardsv1.SlotGrant{Slot: s.Slot, Amount: int32(s.Amount)})
 	}
 	for _, s := range g.Stats {
 		out.Stats = append(out.Stats, &cardsv1.StatGrant{Stat: s.Stat, Amount: int32(s.Amount), Arc: s.Arc})
+	}
+	for _, m := range g.Maneuvers {
+		speeds := make([]int32, 0, len(m.Speeds))
+		for _, speed := range m.Speeds {
+			speeds = append(speeds, int32(speed))
+		}
+		out.Maneuvers = append(out.Maneuvers, &cardsv1.ManeuverGrant{Speeds: speeds, Bearings: m.Bearings, Amount: int32(m.Amount)})
 	}
 	return out
 }
