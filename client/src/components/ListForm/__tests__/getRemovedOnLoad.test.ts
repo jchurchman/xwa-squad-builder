@@ -41,4 +41,11 @@ describe('getRemovedOnLoad', () => {
   it('names nothing when every upgrade is allowed', () => {
     expect(removed('scumandvillainy')).toEqual([]);
   });
+
+  it('names an upgrade once when several ships lose it', () => {
+    const twoShips = [choices[0]!, choices[0]!];
+    expect(
+      getRemovedOnLoad(twoShips, [ship], upgradesByXws, points, 'rebelalliance', 'standard')
+    ).toEqual(['Scum Crew']);
+  });
 });

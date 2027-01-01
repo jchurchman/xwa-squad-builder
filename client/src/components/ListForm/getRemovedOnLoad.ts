@@ -25,8 +25,11 @@ export function getRemovedOnLoad(
     list.ships[id] = { ...choices, id };
   });
   const squad = listStateToSquad(list, ships, upgradesByXws, points);
-  return getDisallowedUpgrades(squad, points, factionXws, format).flatMap(({ shipId, slotId }) => {
-    const upgrade = squad.find((squadShip) => squadShip.id === shipId)?.upgrades[slotId];
-    return upgrade ? [upgrade.name] : [];
-  });
+  const names = getDisallowedUpgrades(squad, points, factionXws, format).flatMap(
+    ({ shipId, slotId }) => {
+      const upgrade = squad.find((squadShip) => squadShip.id === shipId)?.upgrades[slotId];
+      return upgrade ? [upgrade.name] : [];
+    }
+  );
+  return [...new Set(names)];
 }
