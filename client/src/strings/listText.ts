@@ -20,3 +20,12 @@ export const DOWNLOAD_XWS = 'Download XWS';
 export const XWS_COPIED = 'XWS copied';
 export const XWS_COPY_FAILED = 'Could not copy the XWS';
 export const XWS_FILE_NAME = 'squad.xws.json';
+
+export const IMPORT_XWS = 'Import XWS';
+export const IMPORT_XWS_PLACEHOLDER = 'Paste XWS JSON here';
+export const IMPORT_XWS_CONFIRM = 'Import';
+export const IMPORT_XWS_REPLACES = 'Importing replaces the current list.';
+export const IMPORT_ERROR_INVALID_JSON = 'This is not valid JSON, so nothing was imported.';
+export const IMPORT_ERROR_UNKNOWN_FACTION =
+  'This XWS names a faction this builder does not know, so nothing was imported.';
+export const IMPORT_ERROR_NO_PILOTS = 'This XWS has no pilots, so nothing was imported.';

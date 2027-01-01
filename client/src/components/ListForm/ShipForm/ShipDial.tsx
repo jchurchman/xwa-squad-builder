@@ -28,11 +28,12 @@ export function ShipDial({ grid }: ShipDialProps) {
               <td className={classes.shipDialCell} key={grid.bearings[columnIndex]}>
                 {maneuver && (
                   <i
-                    aria-label={`${maneuver.difficulty} ${maneuver.icon} ${maneuver.speed}`}
+                    aria-label={`${maneuver.difficulty} ${maneuver.icon} ${maneuver.speed}${maneuver.isChanged ? ' changed' : ''}`}
                     className={classNames(
                       'xwing-miniatures-font',
                       `xwing-miniatures-font-${maneuver.icon}`,
-                      classes[`shipDialManeuver${DIFFICULTY_CLASS[maneuver.difficulty]}`]
+                      classes[`shipDialManeuver${DIFFICULTY_CLASS[maneuver.difficulty]}`],
+                      maneuver.isChanged && classes.shipDialManeuverChanged
                     )}
                     role="img"
                   />
