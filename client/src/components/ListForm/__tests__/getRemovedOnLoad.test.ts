@@ -43,7 +43,7 @@ describe('getRemovedOnLoad', () => {
   });
 
   it('names an upgrade once when several ships lose it', () => {
-    const twoShips = [choices[0]!, choices[0]!];
+    const twoShips = [...choices, ...choices];
     expect(
       getRemovedOnLoad(twoShips, [ship], upgradesByXws, points, 'rebelalliance', 'standard')
     ).toEqual(['Scum Crew']);
