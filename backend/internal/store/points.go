@@ -56,8 +56,9 @@ var cardChecks = []cardCheck{
 	},
 	{
 		query: `SELECT name FROM restricted_entries WHERE version_id = ? AND kind = 'Pilot'
-			AND name NOT IN (SELECT name FROM pilots)`,
-		problem: "restricted pilot with no card",
+			AND name NOT IN (SELECT name FROM pilots)
+			AND name NOT IN (SELECT ship_ability FROM pilots WHERE ship_ability <> '')`,
+		problem: "restricted pilot with no card or ship ability",
 	},
 	{
 		query: `SELECT name FROM restricted_entries WHERE version_id = ? AND kind = 'Upgrade'

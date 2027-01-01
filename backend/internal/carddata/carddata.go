@@ -255,7 +255,27 @@ func Load(fsys fs.FS) (*Cards, error) {
 	if err != nil {
 		return nil, err
 	}
+	if err := checkStandardLoadouts(pilots, upgrades); err != nil {
+		return nil, err
+	}
 	return &Cards{Ships: ships, Pilots: pilots, Upgrades: upgrades, AMGPoints: amgPoints}, nil
+}
+
+// checkStandardLoadouts fails on a loadout upgrade no card has, since the restricted list counts a
+// standard loadout pilot by its loadout's names and could not count it (docs/architecture.md, D8).
+func checkStandardLoadouts(pilots []Pilot, upgrades []Upgrade) error {
+	known := make(map[string]bool, len(upgrades))
+	for _, u := range upgrades {
+		known[u.XWS] = true
+	}
+	for _, p := range pilots {
+		for _, xws := range p.StandardLoadout {
+			if !known[xws] {
+				return fmt.Errorf("pilot %q has standard loadout upgrade %q that no card has", p.XWS, xws)
+			}
+		}
+	}
+	return nil
 }
 
 func loadShipsAndPilots(fsys fs.FS, m manifest) ([]Ship, []Pilot, error) {
