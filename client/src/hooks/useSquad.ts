@@ -47,7 +47,7 @@ function resolveUpgrades(
  * upgrades grant. Upgrades left without a slot are dropped. Ships without a chosen pilot are left
  * out.
  */
-function listStateToSquad(
+export function listStateToSquad(
   list: ListState,
   ships: Ship[],
   upgradesByXws: Map<string, Upgrade>,

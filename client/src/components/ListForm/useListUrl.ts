@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
 
-import { LIST_PARAM } from '@/constants';
+import { FACTION_XWS, LIST_PARAM } from '@/constants';
 import { useAppDispatch, useAppSelector } from '@/hooks/state';
 import { useFactionShips } from '@/hooks/useFactionShips';
 import { usePointsVersion } from '@/hooks/usePointsVersion';
@@ -10,19 +10,28 @@ import { useUpgrades } from '@/hooks/useUpgrades';
 import { selectList } from '@/state/selectors/list';
 import { loadList } from '@/state/slices/listSlice';
 
+import { getRemovedOnLoad } from './getRemovedOnLoad';
 import { listStateToUrlParam, urlParamToListShips } from './listUrl';
 
 import type { Faction } from '@/types/faction';
 
-const NO_DROPPED: string[] = [];
+const NO_NAMES: string[] = [];
 
-/** What opening the URL's list left out: XWS IDs that could not be added, or the whole list. */
+/**
+ * What opening the URL's list left out: XWS IDs that could not be added, names of upgrades removed
+ * for failing their restrictions, or the whole list.
+ */
 export interface ListUrlProblems {
   droppedXws: string[];
   readable: boolean;
+  removedUpgrades: string[];
 }
 
-const NO_PROBLEMS: ListUrlProblems = { droppedXws: NO_DROPPED, readable: true };
+const NO_PROBLEMS: ListUrlProblems = {
+  droppedXws: NO_NAMES,
+  readable: true,
+  removedUpgrades: NO_NAMES,
+};
 
 function withListParam(searchParams: URLSearchParams, encoded: string): URLSearchParams {
   const next = new URLSearchParams(searchParams);
@@ -42,7 +51,7 @@ function withListParam(searchParams: URLSearchParams, encoded: string): URLSearc
  */
 export function useListUrl(): { problems: ListUrlProblems; startNewList: () => void } {
   const dispatch = useAppDispatch();
-  const { faction } = useTypedParams();
+  const { faction, format } = useTypedParams();
   const { key } = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const ships = useFactionShips();
@@ -77,9 +86,17 @@ export function useListUrl(): { problems: ListUrlProblems; startNewList: () => v
           upgrades.upgradesByXws,
           pointsVersion.points
         );
+        const removedUpgrades = getRemovedOnLoad(
+          decoded.ships,
+          ships.ships,
+          upgrades.upgradesByXws,
+          pointsVersion.points,
+          FACTION_XWS[faction],
+          format
+        );
         setProblems(
-          decoded.droppedXws.length > 0 || !decoded.readable
-            ? { droppedXws: decoded.droppedXws, readable: decoded.readable }
+          decoded.droppedXws.length > 0 || !decoded.readable || removedUpgrades.length > 0
+            ? { droppedXws: decoded.droppedXws, readable: decoded.readable, removedUpgrades }
             : NO_PROBLEMS
         );
         dispatch(loadList(decoded.ships));
@@ -95,6 +112,7 @@ export function useListUrl(): { problems: ListUrlProblems; startNewList: () => v
     cardsReady,
     dispatch,
     faction,
+    format,
     key,
     list,
     pointsVersion.points,
