@@ -12,6 +12,7 @@ import {
   applyManeuverGrants,
   BEARING_ICON,
   DIFFICULTY,
+  getBaseDial,
   getDialGrid,
   getShipDial,
 } from '@/rules/dialRules';
@@ -94,9 +95,24 @@ describe('applyManeuverGrants', () => {
     expect(applyManeuverGrants(dial, [grant(-1, [2], ['B'])])).toEqual(['1FR', '2FR', '2BW']);
   });
 
+  it('adds up the grants to a maneuver before holding it between blue and red', () => {
+    expect(applyManeuverGrants(['2FB'], [grant(-1), grant(1)])).toEqual(['2FB']);
+    expect(applyManeuverGrants(['2FB'], [grant(1), grant(-1)])).toEqual(['2FB']);
+    expect(applyManeuverGrants(['2FB'], [grant(1), grant(1)])).toEqual(['2FR']);
+  });
+
   it('applies every grant, and leaves the dial alone without any', () => {
     expect(applyManeuverGrants(['2FR'], [grant(-1), grant(-1)])).toEqual(['2FB']);
     expect(applyManeuverGrants(['2FR'], [])).toEqual(['2FR']);
+  });
+});
+
+describe('getBaseDial', () => {
+  it("is the pilot's dial if it has one, else the ship's", () => {
+    const ship = create(ShipSchema, { dial: ['2FR'] });
+
+    expect(getBaseDial({ pilot: create(PilotSchema), ship })).toEqual(['2FR']);
+    expect(getBaseDial({ pilot: create(PilotSchema, { dial: ['1TR'] }), ship })).toEqual(['1TR']);
   });
 });
 
@@ -107,9 +123,12 @@ describe('getShipDial', () => {
       maneuvers: [create(ManeuverGrantSchema, { amount: -1 })],
     }),
   });
-  const makeSquadShip = (overrides: Partial<SquadShip> & { dial?: string[] } = {}): SquadShip => ({
+  const makeSquadShip = ({
+    dial = [],
+    ...overrides
+  }: Partial<SquadShip> & { dial?: string[] } = {}): SquadShip => ({
     id: 's1',
-    pilot: create(PilotSchema, { dial: overrides.dial ?? [] }),
+    pilot: create(PilotSchema, { dial }),
     ship,
     slots: [],
     upgrades: {},

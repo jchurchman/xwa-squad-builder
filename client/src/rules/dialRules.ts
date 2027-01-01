@@ -95,38 +95,46 @@ function parseManeuver(code: string, printed: ReadonlySet<string>): Maneuver | u
 /** Difficulty codes a grant can move between, easiest first. Purple never changes. */
 const GRANTABLE_DIFFICULTIES = ['B', 'W', 'R'];
 
-function applyManeuverGrant(code: string, { amount, bearings, speeds }: ManeuverGrant): string {
+function applyGrantsToManeuver(code: string, grants: readonly ManeuverGrant[]): string {
   const [, speed = '', bearing = '', difficulty = ''] = MANEUVER_CODE.exec(code) ?? [];
   const index = GRANTABLE_DIFFICULTIES.indexOf(difficulty);
-  const matches =
-    index >= 0 &&
-    (speeds.length === 0 || speeds.includes(Number(speed))) &&
-    (bearings.length === 0 || bearings.includes(bearing));
-  if (!matches) {
+  if (index < 0) {
     return code;
   }
+  const amount = grants
+    .filter(
+      (grant) =>
+        (grant.speeds.length === 0 || grant.speeds.includes(Number(speed))) &&
+        (grant.bearings.length === 0 || grant.bearings.includes(bearing))
+    )
+    .reduce((sum, grant) => sum + grant.amount, 0);
   const next = Math.min(Math.max(index + amount, 0), GRANTABLE_DIFFICULTIES.length - 1);
   return `${speed}${bearing}${GRANTABLE_DIFFICULTIES[next]}`;
 }
 
-/** The dial with each grant's difficulty change applied, e.g. a -1 turns a red maneuver white. */
+/**
+ * The dial with the grants' difficulty changes applied, e.g. a -1 turns a red maneuver white. The
+ * changes to a maneuver are added up before it is held between blue and red, so grant order
+ * doesn't matter.
+ */
 export function applyManeuverGrants(
   dial: readonly string[],
   grants: readonly ManeuverGrant[]
 ): string[] {
-  return grants.reduce(
-    (current, grant) => current.map((code) => applyManeuverGrant(code, grant)),
-    [...dial]
-  );
+  return dial.map((code) => applyGrantsToManeuver(code, grants));
 }
 
-/**
- * The dial the ship has in a list: the pilot's own if it has one, else the ship's, with the
- * maneuver grants of the equipped upgrades applied.
- */
-export function getShipDial({ pilot, ship, upgrades }: SquadShip): string[] {
-  const grants = Object.values(upgrades).flatMap((upgrade) => upgrade.grants?.maneuvers ?? []);
-  return applyManeuverGrants(pilot.dial.length > 0 ? pilot.dial : ship.dial, grants);
+/** The dial before grants: the pilot's own if it has one, else the ship's. */
+export function getBaseDial({ pilot, ship }: Pick<SquadShip, 'pilot' | 'ship'>): string[] {
+  return pilot.dial.length > 0 ? pilot.dial : ship.dial;
+}
+
+/** The ship's dial in a list: its base dial with the equipped upgrades' maneuver grants applied. */
+export function getShipDial(squadShip: SquadShip): string[] {
+  const grants = Object.values(squadShip.upgrades).flatMap(
+    (upgrade) => upgrade.grants?.maneuvers ?? []
+  );
+  return applyManeuverGrants(getBaseDial(squadShip), grants);
 }
 
 /**
