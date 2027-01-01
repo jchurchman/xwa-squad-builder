@@ -379,6 +379,17 @@ describe('canEquipUpgrade', () => {
     expect(canEquipUpgrade(ooo, makeContext(withVader))).toBe(true);
   });
 
+  it('does not count a ship ability toward the limited count', () => {
+    const loadoutPilot = create(PilotSchema, {
+      name: 'Ace',
+      shipAbility: 'R2-D2',
+      standardLoadout: [r2d2.xws],
+      xws: 'ace',
+    });
+    const squad = [makeSquadShip('a', xwing, luke), makeSquadShip('b', xwing, loadoutPilot)];
+    expect(canEquipUpgrade(r2d2, makeContext(squad, { slotId: 'astromech-0' }))).toBe(true);
+  });
+
   it('checks the ship has a required action', () => {
     expect(
       canEquipUpgrade(l4er5, makeContext([makeSquadShip('a', yt1300, han)], { slotId: 'x' }))
@@ -822,5 +833,42 @@ describe('fitsRestrictedListAsPilot', () => {
     ];
     expect(fits(loadoutPilot, squad)).toBe(false);
     expect(fits(loadoutPilot, [makeSquadShip('a', xwing, luke)])).toBe(true);
+  });
+
+  describe('ship abilities', () => {
+    const abilityPoints = indexPointsVersion(
+      create(PointsVersionSchema, {
+        restrictedEntries: [
+          create(RestrictedEntrySchema, { faction: REBELS, maxCopies: 1, name: 'Merciless' }),
+        ],
+      })
+    );
+    const withAbility = (standardLoadout: string[]) =>
+      create(PilotSchema, { name: 'Ace', shipAbility: 'Merciless', standardLoadout, xws: 'ace' });
+    const fitsAbility = (pilot: typeof luke, squad: SquadShip[]) =>
+      fitsRestrictedListAsPilot(pilot, 'a', {
+        factionXws: REBELS,
+        points: abilityPoints,
+        squad,
+        upgradesByXws,
+      });
+    const heldByLoadoutPilot = [makeSquadShip('b', xwing, withAbility([r2d2.xws]))];
+
+    it('counts a standard loadout pilot by its ship ability', () => {
+      expect(fitsAbility(withAbility([r2d2.xws]), heldByLoadoutPilot)).toBe(false);
+      expect(fitsAbility(withAbility([r2d2.xws]), [])).toBe(true);
+    });
+
+    it('does not count a pilot with no standard loadout by its ship ability', () => {
+      expect(fitsAbility(withAbility([]), heldByLoadoutPilot)).toBe(true);
+      expect(
+        fitsAbility(withAbility([r2d2.xws]), [makeSquadShip('b', xwing, withAbility([]))])
+      ).toBe(true);
+    });
+  });
+
+  it('does not skip a loadout upgrade that is not loaded', () => {
+    const loadoutPilot = create(PilotSchema, { standardLoadout: ['nosuchupgrade'], xws: 'blue' });
+    expect(() => fits(loadoutPilot, [])).toThrow('nosuchupgrade');
   });
 });

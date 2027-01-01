@@ -232,6 +232,14 @@ function getCardNames(squad: SquadShip[]): string[] {
   ]);
 }
 
+/** The names the restricted list counts: a standard loadout pilot also counts by its ship ability. */
+function getRestrictedNames(squad: SquadShip[]): string[] {
+  const abilityNames = squad.flatMap(({ pilot }) =>
+    pilot.standardLoadout.length > 0 && pilot.shipAbility ? [pilot.shipAbility] : []
+  );
+  return [...getCardNames(squad), ...abilityNames];
+}
+
 function hasAction(actions: Action[], required: Action): boolean {
   return actions.some(
     (action) =>
@@ -371,7 +379,8 @@ function isWithinNameLimit(upgrade: Upgrade, squad: SquadShip[]): boolean {
 
 /**
  * Whether the points version's restricted list lets the squad take these cards' names on top of
- * those it holds. Pilots and upgrades with a name count together (docs/architecture.md, D8).
+ * those it holds. Pilots, upgrades and the ship abilities of standard loadout pilots with a name
+ * count together (docs/architecture.md, D8).
  */
 export function fitsRestrictedList(
   names: string[],
@@ -379,7 +388,7 @@ export function fitsRestrictedList(
   points: PointsIndex,
   factionXws: string
 ): boolean {
-  const held = getCardNames(squad);
+  const held = getRestrictedNames(squad);
   return points.restricted.every((entry) => {
     const added = names.filter((name) => name === entry.name).length;
     if (added === 0 || (entry.faction !== factionXws && entry.faction !== RESTRICTED_GENERIC)) {
@@ -406,12 +415,18 @@ export function fitsRestrictedListAsPilot(
   shipId: string,
   context: PilotChoiceContext
 ): boolean {
-  const loadoutNames = pilot.standardLoadout.flatMap(
-    (xws) => context.upgradesByXws.get(xws)?.name ?? []
-  );
+  const loadoutNames = pilot.standardLoadout.map((xws) => {
+    const upgrade = context.upgradesByXws.get(xws);
+    if (!upgrade) {
+      throw new Error(`Pilot ${pilot.xws} has standard loadout upgrade ${xws} that is not loaded`);
+    }
+    return upgrade.name;
+  });
+  const abilityNames =
+    pilot.standardLoadout.length > 0 && pilot.shipAbility ? [pilot.shipAbility] : [];
   const otherShips = context.squad.filter((squadShip) => squadShip.id !== shipId);
   return fitsRestrictedList(
-    [pilot.name, ...loadoutNames],
+    [pilot.name, ...abilityNames, ...loadoutNames],
     otherShips,
     context.points,
     context.factionXws
