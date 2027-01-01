@@ -63,6 +63,8 @@ message Pilot {
   // Flavour text, or the rules text of a pilot with no ability.
   string text = 12;
   string ship_ability_text = 13;
+  // Replaces the ship's dial for this pilot when not empty, in the same format. Empty if none.
+  repeated string dial = 14;
 }
 
 message Action {
@@ -104,6 +106,17 @@ message UpgradeGrants {
   repeated string force_sides = 3;
   repeated SlotGrant slots = 4;
   repeated StatGrant stats = 5;
+  repeated ManeuverGrant maneuvers = 6;
+}
+
+// A change to the difficulty of some of the ship's dial maneuvers.
+message ManeuverGrant {
+  // Speeds the change applies to. Empty means every speed.
+  repeated int32 speeds = 1;
+  // Bearing codes, as in Ship.dial. Empty means every bearing.
+  repeated string bearings = 2;
+  // Difficulty steps: -1 decreases, +1 increases. Blue can't go lower and red can't go higher.
+  int32 amount = 3;
 }
 
 // Upgrade slots an upgrade adds to a ship, or removes when amount is negative.
