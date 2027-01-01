@@ -8,7 +8,7 @@ import { useUpgrades } from '@/hooks/useUpgrades';
 import { selectShipOrderIds } from '@/state/selectors/list';
 import { addShip } from '@/state/slices/listSlice';
 import { COPY_LIST_TEXT, COPY_XWS, DOWNLOAD_XWS } from '@/strings/listText';
-import { droppedCardsLabel, UNREADABLE_LIST_LABEL } from '@/strings/listUrl';
+import { droppedCardsLabel, removedUpgradesLabel, UNREADABLE_LIST_LABEL } from '@/strings/listUrl';
 import { listPointsLabel } from '@/strings/points';
 
 import { FormatSelect } from './FormatSelect';
@@ -44,6 +44,9 @@ export function ListForm() {
       {!urlProblems.readable && <Alert message={UNREADABLE_LIST_LABEL} type="warning" />}
       {urlProblems.droppedXws.length > 0 && (
         <Alert message={droppedCardsLabel(urlProblems.droppedXws)} type="warning" />
+      )}
+      {urlProblems.removedUpgrades.length > 0 && (
+        <Alert message={removedUpgradesLabel(urlProblems.removedUpgrades)} type="warning" />
       )}
       <Button onClick={startNewList}>New List</Button>
       {contextHolder}
