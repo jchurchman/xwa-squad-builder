@@ -24,6 +24,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+/** The list URL separates ships and upgrades with "_" and ".", so an ID holding either would split. No card ID does; the changed ID is reported as not found. */
+function urlSafe(xws: string): string {
+  return xws.replace(/[._]/g, '-');
+}
+
 function strings(value: unknown): string[] {
   return Array.isArray(value)
     ? value.filter((item): item is string => typeof item === 'string' && item !== '')
@@ -32,7 +37,9 @@ function strings(value: unknown): string[] {
 
 /** The upgrade IDs of an XWS pilot, in slot order as written. Slot keys are not used: placing finds the slot. */
 function pilotUpgradeXws(pilot: Record<string, unknown>): string[] {
-  return isRecord(pilot.upgrades) ? Object.values(pilot.upgrades).flatMap(strings) : [];
+  return isRecord(pilot.upgrades)
+    ? Object.values(pilot.upgrades).flatMap(strings).map(urlSafe)
+    : [];
 }
 
 /**
@@ -63,7 +70,7 @@ export function xwsToListUrl(text: string): XwsImportResult {
       const upgradeXws = pilotUpgradeXws(pilot);
       ships.push({
         id: String(ships.length),
-        pilotXws: pilot.id,
+        pilotXws: urlSafe(pilot.id),
         upgrades: Object.fromEntries(upgradeXws.map((xws, index) => [String(index), xws])),
       });
     }

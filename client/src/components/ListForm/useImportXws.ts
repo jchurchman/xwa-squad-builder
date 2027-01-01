@@ -11,7 +11,9 @@ import {
 
 import { XWS_IMPORT_ERROR, xwsToListUrl } from './listXwsImport';
 
-const ERROR_LABELS: Record<string, string> = {
+import type { XwsImportError } from './listXwsImport';
+
+const ERROR_LABELS: Record<XwsImportError, string> = {
   [XWS_IMPORT_ERROR.INVALID_JSON]: IMPORT_ERROR_INVALID_JSON,
   [XWS_IMPORT_ERROR.NO_PILOTS]: IMPORT_ERROR_NO_PILOTS,
   [XWS_IMPORT_ERROR.UNKNOWN_FACTION]: IMPORT_ERROR_UNKNOWN_FACTION,
@@ -51,5 +53,10 @@ export function useImportXws() {
     });
   }, [format, lang, navigate, text]);
 
-  return { close, error, isOpen, open, setText, submit, text };
+  const changeText = useCallback((value: string) => {
+    setText(value);
+    setError(undefined);
+  }, []);
+
+  return { changeText, close, error, isOpen, open, submit, text };
 }

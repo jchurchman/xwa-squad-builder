@@ -27,7 +27,7 @@ export function ImportXwsModal({ importXws }: ImportXwsModalProps) {
       {importXws.error && <Alert message={importXws.error} type="error" />}
       <Input.TextArea
         onChange={(event) => {
-          importXws.setText(event.target.value);
+          importXws.changeText(event.target.value);
         }}
         placeholder={IMPORT_XWS_PLACEHOLDER}
         rows={10}

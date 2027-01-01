@@ -112,6 +112,14 @@ describe('xwsToListUrl', () => {
     ]);
   });
 
+  it('reports an ID holding a URL separator instead of splitting the list on it', () => {
+    const text = JSON.stringify({
+      faction: 'rebelalliance',
+      pilots: [{ id: 'wedge_antilles', upgrades: { astromech: ['r2.d2'] } }],
+    });
+    expect(load(text).droppedXws).toEqual(['wedge-antilles']);
+  });
+
   it.each([
     ['not json', XWS_IMPORT_ERROR.INVALID_JSON],
     ['[1]', XWS_IMPORT_ERROR.INVALID_JSON],
