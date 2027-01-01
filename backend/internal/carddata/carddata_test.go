@@ -26,7 +26,8 @@ const testXWing = `{
 		"cost": 6, "loadout": 10, "standard": true, "extended": true, "epic": true,
 		"slots": ["Force Power", "Astromech"], "keywords": ["X-wing"],
 		"ability": "After you [Focus], gain 1 force.", "text": "A farm boy.",
-		"force": {"value": 2, "side": ["light"]}
+		"force": {"value": 2, "side": ["light"]},
+		"dial": ["1TW", "2FB"]
 	}]
 }`
 
@@ -43,6 +44,13 @@ const testUpgrades = `[
 	{
 		"xws": "combatboardingtube", "name": "Combat Boarding Tube", "cost": {"value": "?"}, "epic": true,
 		"sides": [{"type": "Command", "slots": ["Command"]}]
+	},
+	{
+		"xws": "tiedefenderelite", "name": "TIE Defender Elite",
+		"sides": [{"title": "TIE Defender Elite", "type": "Title", "slots": ["Title"], "grants": [
+			{"type": "maneuver", "value": {"bearings": ["T", "Y"]}, "amount": -1},
+			{"type": "maneuver", "value": {"speeds": [3, 4], "bearings": ["K"]}, "amount": 1}
+		]}]
 	},
 	{
 		"xws": "delta7b", "name": "Delta-7B",
@@ -94,7 +102,7 @@ func TestLoadShipsAndPilots(t *testing.T) {
 		{
 			XWS: "lukeskywalker", Name: "Luke Skywalker", Initiative: 5, Limited: 1, ShipXWS: "t65xwing", FactionXWS: "rebelalliance",
 			Slots: []string{"Force Power", "Astromech"}, Keywords: []string{"X-wing"}, ForceSides: []string{"light"},
-			Ability: "After you [Focus], gain 1 force.", Text: "A farm boy.",
+			Ability: "After you [Focus], gain 1 force.", Text: "A farm boy.", Dial: []string{"1TW", "2FB"},
 		},
 		{
 			XWS: "blacksquadronace", Name: "Black Squadron Ace", Initiative: 3, ShipXWS: "tielnfighter", FactionXWS: "galacticempire",
@@ -129,6 +137,16 @@ func TestLoadUpgrades(t *testing.T) {
 			Sides: []UpgradeSide{{}},
 		},
 		{XWS: "combatboardingtube", Name: "Combat Boarding Tube", Slots: []string{"Command"}, Sides: []UpgradeSide{{}}},
+		{
+			XWS: "tiedefenderelite", Name: "TIE Defender Elite", Slots: []string{"Title"},
+			Grants: Grants{
+				Maneuvers: []ManeuverGrant{
+					{Bearings: []string{"T", "Y"}, Amount: -1},
+					{Speeds: []int{3, 4}, Bearings: []string{"K"}, Amount: 1},
+				},
+			},
+			Sides: []UpgradeSide{{Title: "TIE Defender Elite"}},
+		},
 		{
 			XWS: "delta7b", Name: "Delta-7B", Slots: []string{"Configuration"},
 			Grants: Grants{
@@ -165,6 +183,7 @@ func TestLoadAMGPoints(t *testing.T) {
 		Upgrades: []UpgradeCost{
 			{UpgradeXWS: "000", Cost: intPtr(3), Formats: []Format{FormatExtended, FormatEpic}},
 			{UpgradeXWS: "combatboardingtube"},
+			{UpgradeXWS: "tiedefenderelite"},
 			{UpgradeXWS: "delta7b"},
 		},
 	}
@@ -241,6 +260,7 @@ func TestLoadRejectsGrantsItCannotRead(t *testing.T) {
 		wantErr string
 	}{
 		{name: "unknown type", grant: `{"type": "dial", "value": "1"}`, wantErr: `unknown grant type "dial"`},
+		{name: "unknown maneuver key", grant: `{"type": "maneuver", "value": {"speed": [1]}, "amount": -1}`, wantErr: "speed"},
 		{name: "unknown key", grant: `{"type": "slot", "value": "Crew", "amount": 1, "faction": "x"}`, wantErr: "faction"},
 		{name: "unknown slot", grant: `{"type": "slot", "value": "Shield", "amount": 1}`, wantErr: `unknown slot "Shield"`},
 	}

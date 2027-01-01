@@ -72,11 +72,11 @@ func (s *Store) ReplaceCards(ctx context.Context, cards *carddata.Cards) error {
 		if _, err := tx.ExecContext(ctx, `
 			INSERT INTO pilots (xws, name, initiative, limited, ship_xws, faction_xws, slots,
 				standard_loadout, keywords, ship_ability, ship_actions, force_sides, ability, text,
-				ship_ability_text)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+				ship_ability_text, dial)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 			p.XWS, p.Name, p.Initiative, p.Limited, p.ShipXWS, p.FactionXWS, mustMarshalJSON(p.Slots),
 			mustMarshalJSON(p.StandardLoadout), mustMarshalJSON(p.Keywords), p.ShipAbility, mustMarshalJSON(p.ShipActions),
-			mustMarshalJSON(p.ForceSides), p.Ability, p.Text, p.ShipAbilityText,
+			mustMarshalJSON(p.ForceSides), p.Ability, p.Text, p.ShipAbilityText, mustMarshalJSON(p.Dial),
 		); err != nil {
 			return fmt.Errorf("inserting pilot %q: %w", p.XWS, err)
 		}
@@ -118,7 +118,7 @@ func (s *Store) ListShips(ctx context.Context, factionXWS string) ([]FactionShip
 	rows, err := s.db.QueryContext(ctx, `
 		SELECT s.xws, s.name, s.size, s.actions, s.arcs, s.dial,
 			p.xws, p.name, p.initiative, p.limited, p.slots, p.standard_loadout, p.keywords,
-			p.ship_ability, p.ship_actions, p.force_sides, p.ability, p.text, p.ship_ability_text
+			p.ship_ability, p.ship_actions, p.force_sides, p.ability, p.text, p.ship_ability_text, p.dial
 		FROM pilots p
 		JOIN ships s ON s.xws = p.ship_xws
 		WHERE p.faction_xws = ?
@@ -133,13 +133,13 @@ func (s *Store) ListShips(ctx context.Context, factionXWS string) ([]FactionShip
 		var ship carddata.Ship
 		var shipActions, shipArcs, shipDial string
 		pilot := carddata.Pilot{FactionXWS: factionXWS}
-		var slots, standardLoadout, keywords, pilotActions, forceSides string
+		var slots, standardLoadout, keywords, pilotActions, forceSides, pilotDial string
 
 		if err := rows.Scan(
 			&ship.XWS, &ship.Name, &ship.Size, &shipActions, &shipArcs, &shipDial,
 			&pilot.XWS, &pilot.Name, &pilot.Initiative, &pilot.Limited, &slots, &standardLoadout,
 			&keywords, &pilot.ShipAbility, &pilotActions, &forceSides, &pilot.Ability, &pilot.Text,
-			&pilot.ShipAbilityText,
+			&pilot.ShipAbilityText, &pilotDial,
 		); err != nil {
 			return nil, err
 		}
@@ -154,6 +154,7 @@ func (s *Store) ListShips(ctx context.Context, factionXWS string) ([]FactionShip
 			jsonColumn{keywords, &pilot.Keywords},
 			jsonColumn{pilotActions, &pilot.ShipActions},
 			jsonColumn{forceSides, &pilot.ForceSides},
+			jsonColumn{pilotDial, &pilot.Dial},
 		); err != nil {
 			return nil, fmt.Errorf("pilot %q: %w", pilot.XWS, err)
 		}

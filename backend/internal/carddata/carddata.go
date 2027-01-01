@@ -51,6 +51,8 @@ type Pilot struct {
 	// ShipActions replaces the ship's actions for this pilot when not empty.
 	ShipActions []Action
 	ForceSides  []string
+	// Dial replaces the ship's dial for this pilot when not empty, in the same format.
+	Dial []string
 }
 
 // Upgrade is an upgrade card. Slots and Grants come from its first side; Sides has the text of
@@ -80,6 +82,17 @@ type Grants struct {
 	ForceSides []string    `json:"forceSides,omitempty"`
 	Slots      []SlotGrant `json:"slots,omitempty"`
 	Stats      []StatGrant `json:"stats,omitempty"`
+	// Maneuvers change the difficulty of some of the ship's dial maneuvers.
+	Maneuvers []ManeuverGrant `json:"maneuvers,omitempty"`
+}
+
+// ManeuverGrant changes the difficulty of the dial maneuvers it matches by Amount steps: -1
+// decreases it and +1 increases it. Blue can't go lower and red can't go higher. An empty Speeds
+// or Bearings matches every speed or bearing. Bearings use the dial's own codes.
+type ManeuverGrant struct {
+	Speeds   []int    `json:"speeds,omitempty"`
+	Bearings []string `json:"bearings,omitempty"`
+	Amount   int      `json:"amount"`
 }
 
 // StatGrant changes one of the ship's stats by Amount, e.g. Hull Upgrade's hull +1. Force a Force
@@ -161,6 +174,7 @@ type pilotEntry struct {
 		Text string `json:"text"`
 	} `json:"shipAbility"`
 	ShipActions []Action `json:"shipActions"`
+	Dial        []string `json:"dial"`
 	Force       *struct {
 		Side []string `json:"side"`
 	} `json:"force"`
@@ -201,11 +215,12 @@ type rawRestriction struct {
 
 // Grant types in xwing-data2's grants.
 const (
-	grantAction = "action"
-	grantArc    = "arc"
-	grantForce  = "force"
-	grantSlot   = "slot"
-	grantStat   = "stat"
+	grantAction   = "action"
+	grantArc      = "arc"
+	grantForce    = "force"
+	grantManeuver = "maneuver"
+	grantSlot     = "slot"
+	grantStat     = "stat"
 
 	// forceStat is the stat a Force grant's amount changes.
 	forceStat = "force"
@@ -301,6 +316,7 @@ func pilotEntryToPilot(p pilotEntry, shipXWS, factionXWS string) Pilot {
 		Ability:         p.Ability,
 		Text:            p.Text,
 		ShipActions:     p.ShipActions,
+		Dial:            p.Dial,
 	}
 	if p.ShipAbility != nil {
 		pilot.ShipAbility = p.ShipAbility.Name
@@ -402,6 +418,16 @@ func addGrant(grants *Grants, raw json.RawMessage) error {
 		if err = json.Unmarshal(g.Value, &force); err == nil {
 			grants.ForceSides = append(grants.ForceSides, force.Side...)
 			grants.Stats = append(grants.Stats, StatGrant{Stat: forceStat, Amount: g.Amount})
+		}
+	case grantManeuver:
+		var maneuver struct {
+			Speeds   []int    `json:"speeds"`
+			Bearings []string `json:"bearings"`
+		}
+		if err = decodeStrict(g.Value, &maneuver); err == nil {
+			grants.Maneuvers = append(grants.Maneuvers, ManeuverGrant{
+				Speeds: maneuver.Speeds, Bearings: maneuver.Bearings, Amount: g.Amount,
+			})
 		}
 	case grantSlot:
 		var slot string

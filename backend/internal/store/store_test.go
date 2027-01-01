@@ -24,6 +24,7 @@ var (
 		Slots: []string{"Force Power", "Astromech"}, Keywords: []string{"X-wing"},
 		ForceSides: []string{"light"},
 		Ability:    "After you [Focus], gain 1 force.", Text: "A farm boy.",
+		Dial: []string{"1TW", "2FB"},
 	}
 	testEscort = carddata.Pilot{
 		XWS: "bluesquadronescort", Name: "Blue Squadron Escort", Initiative: 2,
@@ -52,6 +53,7 @@ var (
 			ForceSides: []string{"dark"},
 			Slots:      []carddata.SlotGrant{{Slot: "Crew", Amount: -1}},
 			Stats:      []carddata.StatGrant{{Stat: "attack", Amount: 1, Arc: "Front Arc"}, {Stat: "hull", Amount: 1}},
+			Maneuvers:  []carddata.ManeuverGrant{{Speeds: []int{3}, Bearings: []string{"T", "B"}, Amount: -1}},
 		},
 		Sides: []carddata.UpgradeSide{
 			{Title: "0-0-0", Ability: "Front.", Text: "A droid."},

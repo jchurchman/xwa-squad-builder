@@ -57,7 +57,7 @@ func TestListShipsConvertsShips(t *testing.T) {
 		Pilots: []carddata.Pilot{{
 			XWS: "lukeskywalker", Name: "Luke Skywalker", Initiative: 5, Limited: 1,
 			Slots: []string{"Force Power"}, ForceSides: []string{"light"},
-			Ability: "After you [Focus], gain 1 force.", Text: "A farm boy.",
+			Ability: "After you [Focus], gain 1 force.", Text: "A farm boy.", Dial: []string{"1TW"},
 			ShipAbility: "Autothrusters", ShipAbilityText: "After you perform an action, you may perform a red [Boost].",
 		}},
 	}}})
@@ -77,6 +77,9 @@ func TestListShipsConvertsShips(t *testing.T) {
 		t.Errorf("dial = %v, want [1TW 2BB]", got)
 	}
 	pilot := ship.GetPilots()[0]
+	if got := pilot.GetDial(); len(got) != 1 || got[0] != "1TW" {
+		t.Errorf("pilot dial = %v, want [1TW]", got)
+	}
 	if pilot.GetLimited() != 1 || pilot.GetSlots()[0] != "Force Power" || pilot.GetForceSides()[0] != "light" {
 		t.Errorf("unexpected pilot %v", pilot)
 	}
@@ -121,6 +124,7 @@ func TestListUpgradesConvertsGrants(t *testing.T) {
 			ForceSides: []string{"dark"},
 			Slots:      []carddata.SlotGrant{{Slot: "Sensor", Amount: 1}, {Slot: "Crew", Amount: -1}},
 			Stats:      []carddata.StatGrant{{Stat: "attack", Amount: 1, Arc: "Front Arc"}},
+			Maneuvers:  []carddata.ManeuverGrant{{Speeds: []int{3}, Bearings: []string{"T"}, Amount: -1}, {Amount: 1}},
 		},
 	}}})
 
@@ -140,6 +144,11 @@ func TestListUpgradesConvertsGrants(t *testing.T) {
 	stats := grants.GetStats()
 	if len(stats) != 1 || stats[0].GetStat() != "attack" || stats[0].GetAmount() != 1 || stats[0].GetArc() != "Front Arc" {
 		t.Errorf("stat grants = %v, want Front Arc attack +1", stats)
+	}
+	maneuvers := grants.GetManeuvers()
+	if len(maneuvers) != 2 || maneuvers[0].GetSpeeds()[0] != 3 || maneuvers[0].GetBearings()[0] != "T" ||
+		maneuvers[0].GetAmount() != -1 || maneuvers[1].GetAmount() != 1 {
+		t.Errorf("maneuver grants = %v, want speed 3 turns -1 and all +1", maneuvers)
 	}
 }
 
